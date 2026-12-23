@@ -2,7 +2,7 @@ using System.Collections.Generic;using System.IO;using System.Text;using UnityEn
 namespace SK{
 /// <summary>Köşe verisi: konum, normal (w = malzeme türü), renk (a = 255 ise boyanabilir).</summary>
 public class HamMesh{
- public Vector3[] p;public uint[] n;public Color32[] c;public int[] op,tr;
+ public Vector3[] p;public uint[] n;public Color32[] c;public int[] op,tr,yp;
  static uint[] U(BinaryReader r,int n){var b=r.ReadBytes(n*4);var u=new uint[n];System.Buffer.BlockCopy(b,0,u,0,b.Length);return u;}
  static int[] I(BinaryReader r,int n,bool genis){var o=new int[n];if(genis){var b=r.ReadBytes(n*4);System.Buffer.BlockCopy(b,0,o,0,b.Length);}else{var b=r.ReadBytes(n*2);for(int i=0;i<n;i++)o[i]=b[i*2]|b[i*2+1]<<8;}return o;}
  public static HamMesh Oku(BinaryReader r){int n=r.ReadInt32();var h=new HamMesh{p=new Vector3[n],c=new Color32[n]};var f=new float[n*3];System.Buffer.BlockCopy(r.ReadBytes(n*12),0,f,0,n*12);for(int i=0;i<n;i++)h.p[i]=new Vector3(f[i*3],f[i*3+1],f[i*3+2]);h.n=U(r,n);var c=r.ReadBytes(n*4);for(int i=0;i<n;i++)h.c[i]=new Color32(c[i*4],c[i*4+1],c[i*4+2],c[i*4+3]);int a=r.ReadInt32(),b=r.ReadInt32();h.op=I(r,a,n>65535);h.tr=I(r,b,n>65535);return h;}
@@ -12,7 +12,7 @@ public class HamMesh{
  public static readonly VertexAttributeDescriptor[] VD={new(VertexAttribute.Position,VertexAttributeFormat.Float32,3,0),new(VertexAttribute.Normal,VertexAttributeFormat.SNorm8,4,1),new(VertexAttribute.Color,VertexAttributeFormat.UNorm8,4,2)};
  public const MeshUpdateFlags YOK=MeshUpdateFlags.DontValidateIndices|MeshUpdateFlags.DontRecalculateBounds;
  public Mesh Kur(Mesh m=null,bool sabit=false){m??=new Mesh();int v=p.Length;m.Clear();m.SetVertexBufferParams(v,VD);if(v>0){m.SetVertexBufferData(p,0,0,v,0,YOK);m.SetVertexBufferData(n,0,0,v,1,YOK);m.SetVertexBufferData(c,0,0,v,2,YOK);}
-  m.indexFormat=v>65535?IndexFormat.UInt32:IndexFormat.UInt16;m.subMeshCount=2;m.SetIndices(op,MeshTopology.Triangles,0,false);m.SetIndices(tr,MeshTopology.Triangles,1,false);
+  m.indexFormat=v>65535?IndexFormat.UInt32:IndexFormat.UInt16;m.subMeshCount=yp!=null?3:2;if(yp!=null)m.SetIndices(yp,MeshTopology.Triangles,2,false);m.SetIndices(op,MeshTopology.Triangles,0,false);m.SetIndices(tr,MeshTopology.Triangles,1,false);
   if(v>0){Vector3 a=p[0],b=p[0];foreach(var q in p){a=Vector3.Min(a,q);b=Vector3.Max(b,q);}var bo=new Bounds();bo.SetMinMax(a,b);m.bounds=bo;}
   if(sabit)m.UploadMeshData(true);return m;}
  public HamMesh Ortala(out Vector3 o,out float h){if(p.Length==0){o=Vector3.zero;h=.1f;return this;}Vector3 a=p[0],b=p[0];foreach(var q in p){a=Vector3.Min(a,q);b=Vector3.Max(b,q);}o=(a+b)/2;var s=b-a;h=Mathf.Min(s.x,Mathf.Min(s.y,s.z))/2+.02f;var y=Kopya();for(int i=0;i<y.p.Length;i++)y.p[i]-=o;return y;}
@@ -44,11 +44,11 @@ public class Govde{
 }
 public static class Depo{
  public static readonly Dictionary<string,AracModel> Oyuncu=new(),Trafik=new();public static readonly Dictionary<string,Mesh> Diger=new();
- public static Material Dunya,Arac,Saydam,Isik,Parca,Gok;public static Shader YaziS,DuzS,AlevS;
+ public static Material Dunya,Arac,Saydam,Isik,Parca,Gok,Yaprak;public static Shader YaziS,DuzS,AlevS,SonS;
  public static string Yazi(BinaryReader r){int n=r.ReadInt32();return Encoding.UTF8.GetString(r.ReadBytes(n));}
  static BinaryReader Ac(string n){var t=Resources.Load<TextAsset>("Veri/"+n);var b=t.bytes;Resources.UnloadAsset(t);return new BinaryReader(new MemoryStream(b));}
  static Shader S(string n)=>Resources.Load<Shader>("Golge/"+n);
- public static void Malzeme(){Dunya=new Material(S("Dunya"));Arac=new Material(Dunya);Arac.SetFloat("_Arac",1);Arac.SetFloat("_Yuz",0);Saydam=new Material(S("Saydam"));Isik=new Material(Saydam);Isik.SetFloat("_Hep",1);Parca=new Material(S("Parca"));Gok=new Material(S("Gokyuzu"));YaziS=S("Yazi");DuzS=S("Duz");AlevS=S("Alev");}
+ public static void Malzeme(){Dunya=new Material(S("Dunya"));Arac=new Material(Dunya);Arac.SetFloat("_Arac",1);Arac.SetFloat("_Yuz",0);Saydam=new Material(S("Saydam"));Isik=new Material(Saydam);Isik.SetFloat("_Hep",1);Parca=new Material(S("Parca"));Gok=new Material(S("Gokyuzu"));YaziS=S("Yazi");DuzS=S("Duz");AlevS=S("Alev");SonS=S("Son");Yaprak=new Material(S("Yaprak"));Shader.SetGlobalTexture("_SkYuzey",Resources.Load<Texture2DArray>("Doku/yuzey"));Shader.SetGlobalTexture("_SkBulut",Resources.Load<Texture2D>("Doku/bulut"));Shader.SetGlobalTexture("_SkYaprak",Resources.Load<Texture2D>("Doku/yaprak"));}
  /// <summary>Modelleri kare kare yükler; her adımda ilerleme döner.</summary>
  public static IEnumerable<float> Yukle(){Malzeme();yield return .02f;
   {var a=Resources.Load<TextAsset>("Veri/rota");var b=Resources.Load<TextAsset>("Veri/cevre");Harita.Yukle(a.bytes,b.bytes);Resources.UnloadAsset(a);Resources.UnloadAsset(b);}yield return .1f;

@@ -3,8 +3,8 @@ namespace SK{
 /// <summary>Köşe köşe geometri kurucu. Yüz yönü verilen dış doğrultuya göre düzeltilir. İş parçacığında çalışabilir.</summary>
 public class Insa{
  // malzeme türleri (gölgelendiricideki k ile aynı)
- public const int DUZ=0,PARLAK=1,LAMBA=2,ISIK=3,ASFALT=5,SU=6,GOLGE=8,APT=9,CAMKULE=10,SAC=11,CIM=12,BETON=13,YAPRAK=14,TAS=15,YAZIK=3;
- readonly List<Vector3> P=new(4096);readonly List<uint> N=new(4096);readonly List<Color32> C=new(4096);readonly List<int> O=new(8192),T=new(256);
+ public const int DUZ=0,PARLAK=1,LAMBA=2,ISIK=3,ASFALT=5,SU=6,GOLGE=8,APT=9,CAMKULE=10,SAC=11,CIM=12,BETON=13,YAPRAK=14,TAS=15,KIREMIT=17,SIVA=18,PENCERE=19,DUKKAN=20,YAZIK=3;
+ readonly List<Vector3> P=new(4096);readonly List<uint> N=new(4096);readonly List<Color32> C=new(4096);readonly List<int> O=new(8192),T=new(256),Y=new(1024);
  public int Adet=>P.Count;
  public static Color32 R(uint h)=>new((byte)(h>>16),(byte)(h>>8),(byte)h,0);
  public static Color32 Ton(Color32 c,float k)=>new(B(c.r*k),B(c.g*k),B(c.b*k),c.a);static byte B(float v)=>(byte)(v<0?0:v>255?255:v);
@@ -28,6 +28,12 @@ public class Insa{
  /// <summary>Çevresinde döndürülmüş profil (kubbe, minare, varil).</summary>
  public void Tornado(float x,float y,float z,Vector2[] pr,int n,Color32 c,int m=0){for(int k=0;k+1<pr.Length;k++)for(int i=0;i<n;i++){float a=i*Mathf.PI*2/n,b=(i+1)*Mathf.PI*2/n;Vector3 V(float q,Vector2 p)=>new(x+Mathf.Cos(q)*p.x,y+p.y,z+Mathf.Sin(q)*p.x);var d=new Vector3(Mathf.Cos((a+b)/2),0,Mathf.Sin((a+b)/2));var e=pr[k+1]-pr[k];d=d*e.y+Vector3.down*-1*(-e.x);if(d.sqrMagnitude<1e-9f)d=Vector3.up;
    var A=V(a,pr[k]);var B_=V(b,pr[k]);var C_=V(b,pr[k+1]);var D_=V(a,pr[k+1]);if(pr[k+1].x<.01f)Uc(A,B_,D_,d,c,m);else if(pr[k].x<.01f)Uc(A,C_,D_,d,c,m);else Dort(A,B_,C_,D_,d,c,m);}}
+ /// <summary>Yaprak kartı: s ve u yarım kenarlar, kare 0 geniş yaprak, 1 iğne, 2 ot, 3 çalı. Normaller mer noktasından dışarı.</summary>
+ public void Kart(Vector3 o,Vector3 s,Vector3 u,int kare,Color32 c,Vector3 mer){int i=P.Count;for(int k=0;k<4;k++){var p=o+s*(k==1||k==2?1:-1)+u*(k>=2?1:-1);c.a=(byte)(kare*4+k);var n=p-mer;n=n.sqrMagnitude<1e-4f?Vector3.up:n.normalized;K(p,Pk((n+Vector3.up*.35f).normalized,YAPRAK),c);}Y.Add(i);Y.Add(i+2);Y.Add(i+1);Y.Add(i);Y.Add(i+3);Y.Add(i+2);}
+ /// <summary>Duvar üstünde pencere ya da dükkân: renk = (u,v,rastgele), alfa = boy türü.</summary>
+ public void Pencere(Vector3 o,Vector3 sag,Vector3 dis,float w,float h,int tur,float rs,int m=PENCERE){uint q=Pk(dis,m);byte r=(byte)(rs*255),t=(byte)tur;var s=sag*(w/2);var u=Vector3.up*h;int i=K(o-s,q,new Color32(0,0,r,t));K(o+s,q,new Color32(255,0,r,t));K(o+s+u,q,new Color32(255,255,r,t));K(o-s+u,q,new Color32(0,255,r,t));O.Add(i);O.Add(i+2);O.Add(i+1);O.Add(i);O.Add(i+3);O.Add(i+2);}
+ /// <summary>Duvara dayalı yönlü kutu: o alt orta nokta (duvarda), d dışa taşma. Arka yüz çizilmez.</summary>
+ public void Cikma(Vector3 o,Vector3 sag,Vector3 dis,float w,float h,float d,Color32 r,int m=0,bool alt=true){var s=sag*(w/2);var u=Vector3.up*h;var f=dis*d;Vector3 a=o-s,b=o+s;Dort(a+f,b+f,b+f+u,a+f+u,dis,r,m);Dort(a+u,b+u,b+f+u,a+f+u,Vector3.up,r,m);if(alt)Dort(a,b,b+f,a+f,Vector3.down,Ton(r,.8f),m);Dort(a,a+f,a+f+u,a+u,-sag,r,m);Dort(b,b+f,b+f+u,b+u,sag,r,m);}
  /// <summary>Kenarı yumuşak ağaç tacı: normaller merkezden dışarı, gövde altı koyu.</summary>
  public void Tac(Vector3 o,float r,float h,Color32 c,int tohum,int n=6,bool sivri=false){int[] hal=new int[(sivri?2:3)*n];int kat=sivri?2:3;
   for(int k=0;k<kat;k++){float v=sivri?k*.45f:(k+.55f)/kat,q=sivri?(k==0?1f:.62f):Mathf.Sin(v*Mathf.PI*.94f+.12f);for(int i=0;i<n;i++){float a=(i+(k&1)*.5f)*Mathf.PI*2/n,e=.7f+.5f*H(tohum+k*31+i*7);var d=new Vector3(Mathf.Cos(a)*q*r*e,(sivri?v:v-.5f)*h,Mathf.Sin(a)*q*r*e);var nn=new Vector3(d.x/r,sivri?.45f:(v-.42f)*1.7f,d.z/r).normalized;hal[k*n+i]=K(o+d,Pk(nn,YAPRAK),Ton(c,(sivri?.72f+.3f*k:.58f+.29f*k)*(.82f+.36f*H(tohum+i*13+k))));}}
@@ -38,6 +44,6 @@ public class Insa{
  public void Golge(float x0,float x1,float z0,float z1,float y,byte k)=>Dort(new(x0,y,z0),new(x1,y,z0),new(x1,y,z1),new(x0,y,z1),Vector3.up,new Color32(k,k,k,0),GOLGE,true);
  /// <summary>Gece yere düşen lamba ışığı.</summary>
  public void Havuz(float x,float z,float rx,float rz,float y,Color32 c){int o=K(new(x,y,z),Pk(Vector3.up,4),c);var s=new Color32(0,0,0,0);const int n=10;for(int i=0;i<n;i++){float a=i*Mathf.PI*2/n;K(new(x+Mathf.Cos(a)*rx,y,z+Mathf.Sin(a)*rz),Pk(Vector3.up,4),s);}for(int i=0;i<n;i++){T.Add(o);T.Add(o+1+(i+1)%n);T.Add(o+1+i);}}
- public HamMesh Bitir()=>new(){p=P.ToArray(),n=N.ToArray(),c=C.ToArray(),op=O.ToArray(),tr=T.ToArray()};
+ public HamMesh Bitir()=>new(){p=P.ToArray(),n=N.ToArray(),c=C.ToArray(),op=O.ToArray(),tr=T.ToArray(),yp=Y.Count>0?Y.ToArray():null};
 }
 }
