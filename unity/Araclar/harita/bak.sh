@@ -1,0 +1,1 @@
+cd /tmp/w/dn/shim && dotnet build -c Release -v q -nologo 2>&1 | grep -E "error" | sort -u | head; ./bin/Release/net8.0/shim hepsi | sed -n 2p; ./bin/Release/net8.0/shim $(for a in "$@"; do echo "${a%%:*}"; done | sort -u) ; /tmp/w/gor/coklu.sh "$@" 2>&1 | grep -vE "Driver|^$"

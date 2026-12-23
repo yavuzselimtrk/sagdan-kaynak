@@ -6,7 +6,7 @@ public partial class Oyun{
  public Akro TR_=new();float mbr=1,mus_,hd=.8f,kt,ks,wt,wtT,wp_;bool fww,kd;int ws=1;Deb rdD;public MeshRenderer pSurucu;
  void MotoSifirla(){TR_=new Akro();P.wh=P.whv=P.ln=P.lv=P.dv=P.dvv=P.la=P.lr=P.fw=P.fall=0;mbr=1;mus_=kt=0;kd=false;wt=wtMax=0;if(pSurucu)pSurucu.enabled=true;if(rdD!=null){rdD.Kapat();rdD=null;}}
  void TrFail(string s){Pop(s);TR_=new Akro();Crash(12,null,P.vx>0?'R':'L');}
- bool MotoYatis(float dt,bool gas,bool bo,bool air,float v_,float ac,float gr,float cap){float Lm=pv.lm,v5=Cl(v_/55,0,1),lw=Cl((v_-3)/5,0,1),wet=Le(1,mu,.8f),tL=Mathf.Min(Lm,Mathf.Atan(.84f*cap/9.8f)),eR=Mathf.Max(0,9.95f-pvw-.35f-P.x),eL=Mathf.Max(0,P.x+7.1f-pvw-.35f);const float eb=3.6f;
+ bool MotoYatis(float dt,bool gas,bool bo,bool air,float v_,float ac,float gr,float cap){float Lm=pv.lm,v5=Cl(v_/55,0,1),lw=Cl((v_-3)/5,0,1),wet=Le(1,mu,.8f),tL=Mathf.Min(Lm,Mathf.Atan(.84f*cap/9.8f)),eR=Mathf.Max(0,Yol.Sag(P.s)-pvw-.35f-P.x),eL=Mathf.Max(0,P.x-Yol.Sol(P.s)-pvw-.35f);const float eb=3.6f;
   float tv=Cl(P.st*Mathf.Min(v_*.36f,6.6f)*Mathf.Min(1.1f,gr)*(P.wh>.25f?.3f:1)*(1-.55f*TR_.hf),-Mathf.Sqrt(2*eb*eL*.75f),Mathf.Sqrt(2*eb*eR*.75f)),w=Le(25,22,v5)*pv.ag;hd=Le(hd,.84f+(gas||bo?-.06f:.06f),M1(dt*2.5f));float sc_=9.8f*Mathf.Tan(Le(.66f,.55f,v5)),vp=P.vx+(P.ax-ac)*2.5f/w;
   // gövdenin gecikmesi önceden hesaba katılır, motor karşıya savrulmadan doğrulur
   bool ters=(tv-vp)*P.vx<0;if(ters){sc_*=1.5f;tL=Mathf.Min(Lm,Mathf.Atan(1.2f*cap/9.8f));}/* yön değiştirirken ve bırakınca hızlı doğrulma */float aD=Cl((tv-vp)*5,-sc_,sc_)+ac*hd*(P.wh>.25f?.4f:1);{float D_=P.vx>0?eR:eL,V=Mathf.Abs(P.vx),nd=V*.42f+V*V/9;if(V>.6f&&D_<nd)aD=-Sg(P.vx)*V*V/(2*Mathf.Max(.2f,D_-V*.15f))+ac;}

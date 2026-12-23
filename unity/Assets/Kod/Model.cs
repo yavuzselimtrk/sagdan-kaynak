@@ -43,21 +43,19 @@ public class Govde{
  public void Sil(){if(m)Object.Destroy(m);m=null;}
 }
 public static class Depo{
- public static readonly Dictionary<string,AracModel> Oyuncu=new(),Trafik=new();public static readonly Dictionary<string,Mesh> Diger=new();static readonly Dictionary<string,Mesh> yol=new();
- public static Material Dunya,Arac,Saydam,Isik,Parca,Gok;public static Shader YaziS,DuzS,AlevS;static readonly string[] anahtar=new string[Yol.Tot];
+ public static readonly Dictionary<string,AracModel> Oyuncu=new(),Trafik=new();public static readonly Dictionary<string,Mesh> Diger=new();
+ public static Material Dunya,Arac,Saydam,Isik,Parca,Gok;public static Shader YaziS,DuzS,AlevS;
  public static string Yazi(BinaryReader r){int n=r.ReadInt32();return Encoding.UTF8.GetString(r.ReadBytes(n));}
  static BinaryReader Ac(string n){var t=Resources.Load<TextAsset>("Veri/"+n);var b=t.bytes;Resources.UnloadAsset(t);return new BinaryReader(new MemoryStream(b));}
  static Shader S(string n)=>Resources.Load<Shader>("Golge/"+n);
- public static void Malzeme(){Dunya=new Material(S("Dunya"));Arac=new Material(Dunya);Arac.SetFloat("_Arac",1);Arac.SetFloat("_Yuz",0);Saydam=new Material(S("Saydam"));Isik=new Material(Saydam);Isik.SetFloat("_Hep",1);Parca=new Material(S("Parca"));Gok=new Material(S("Gokyuzu"));YaziS=S("Yazi");DuzS=S("Duz");AlevS=S("Alev");
-  for(int c=0;c<Yol.Tot;c++){var k=Yol.At(c*40f+1);bool u=k.z.k is"kopru"or"tunel"or"sahil";anahtar[c]=k.i+"_"+(u?k.c:k.c==0?5:k.c==k.z.len-1?6:k.c%5);}}
+ public static void Malzeme(){Dunya=new Material(S("Dunya"));Arac=new Material(Dunya);Arac.SetFloat("_Arac",1);Arac.SetFloat("_Yuz",0);Saydam=new Material(S("Saydam"));Isik=new Material(Saydam);Isik.SetFloat("_Hep",1);Parca=new Material(S("Parca"));Gok=new Material(S("Gokyuzu"));YaziS=S("Yazi");DuzS=S("Duz");AlevS=S("Alev");}
  /// <summary>Modelleri kare kare yükler; her adımda ilerleme döner.</summary>
  public static IEnumerable<float> Yukle(){Malzeme();yield return .02f;
-  using(var r=Ac("diger")){int n=r.ReadInt32();for(int i=0;i<n;i++){string a=Yazi(r);Diger[a]=HamMesh.Oku(r).Kur();}}yield return .06f;
-  for(int z=0;z<8;z++){using var r=Ac("bolge"+z);int n=r.ReadInt32();for(int i=0;i<n;i++){string a=Yazi(r);yol[a]=HamMesh.Oku(r).Kur(null,true);if(i%6==5)yield return .06f+.44f*(z+(float)i/n)/8;}}
-  using(var r=Ac("trafik")){int n=r.ReadInt32();for(int i=0;i<n;i++){string a=Yazi(r);bool b=r.ReadInt32()==1;var m=AracModel.Oku(r,a);m.boyali=b;Trafik[a]=m;if(i%3==2)yield return .5f+.25f*i/n;}}
-  using(var r=Ac("oyuncu")){int n=r.ReadInt32();for(int i=0;i<n;i++){string a=Yazi(r);var m=AracModel.Oku(r,a);m.boyali=true;m.teker=HamMesh.Oku(r).Kur();if(m.moto){m.tekerArka=HamMesh.Oku(r).Kur();m.surucuH=HamMesh.Oku(r);m.surucu=m.surucuH.Kur();m.lm=r.ReadSingle();m.ag=r.ReadSingle();float ex=r.ReadSingle(),ey=r.ReadSingle(),ez=r.ReadSingle();m.egz=new Vector3(ex,ey,-ez);m.altGolge=HamMesh.Oku(r).Kur();}else m.tekX=r.ReadSingle();Oyuncu[a]=m;if(i%3==2)yield return .75f+.25f*i/n;}}
+  {var a=Resources.Load<TextAsset>("Veri/rota");var b=Resources.Load<TextAsset>("Veri/cevre");Harita.Yukle(a.bytes,b.bytes);Resources.UnloadAsset(a);Resources.UnloadAsset(b);}yield return .1f;
+  using(var r=Ac("diger")){int n=r.ReadInt32();for(int i=0;i<n;i++){string a=Yazi(r);Diger[a]=HamMesh.Oku(r).Kur();}}yield return .16f;
+  using(var r=Ac("trafik")){int n=r.ReadInt32();for(int i=0;i<n;i++){string a=Yazi(r);bool b=r.ReadInt32()==1;var m=AracModel.Oku(r,a);m.boyali=b;Trafik[a]=m;if(i%3==2)yield return .16f+.4f*i/n;}}
+  using(var r=Ac("oyuncu")){int n=r.ReadInt32();for(int i=0;i<n;i++){string a=Yazi(r);var m=AracModel.Oku(r,a);m.boyali=true;m.teker=HamMesh.Oku(r).Kur();if(m.moto){m.tekerArka=HamMesh.Oku(r).Kur();m.surucuH=HamMesh.Oku(r);m.surucu=m.surucuH.Kur();m.lm=r.ReadSingle();m.ag=r.ReadSingle();float ex=r.ReadSingle(),ey=r.ReadSingle(),ez=r.ReadSingle();m.egz=new Vector3(ex,ey,-ez);m.altGolge=HamMesh.Oku(r).Kur();}else m.tekX=r.ReadSingle();Oyuncu[a]=m;if(i%3==2)yield return .56f+.4f*i/n;}}
   yield return 1;}
- public static Mesh YolParca(int c){c%=Yol.Tot;if(c<0)c+=Yol.Tot;return yol[anahtar[c]];}
  static readonly Material[] mD=new Material[2],mA=new Material[2],mI=new Material[2];
  public static MeshRenderer Nesne(string ad,Mesh m,Transform ust,int tur=0){var g=new GameObject(ad);g.transform.SetParent(ust,false);g.AddComponent<MeshFilter>().sharedMesh=m;var r=g.AddComponent<MeshRenderer>();mD[0]=Dunya;mA[0]=Arac;mI[0]=Dunya;mD[1]=mA[1]=Saydam;mI[1]=Isik;r.sharedMaterials=tur==1?mA:tur==2?mI:mD;r.shadowCastingMode=ShadowCastingMode.Off;r.lightProbeUsage=LightProbeUsage.Off;r.reflectionProbeUsage=ReflectionProbeUsage.Off;return r;}
  /// <summary>Üç boyut dönüşü: orijinaldeki sağ el açıları, z ekseni ters.</summary>
