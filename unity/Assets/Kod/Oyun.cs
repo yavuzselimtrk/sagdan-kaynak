@@ -19,7 +19,7 @@ public partial class Oyun:MonoBehaviour{
  public int HV=>D.hava==4?hvn:D.hava;public int hvn;float GR=1;
  public Arayuz ui;public float popT,sayT,yuk;
  public void Pop(string a,string b="",float s=1.1f){ui.Pop(a,b);popT=s;}public void Say(string a,float s=2.6f){ui.Soyle(a);sayT=s;}
- IEnumerator Start(){I=this;Application.targetFrameRate=60;Screen.sleepTimeout=SleepTimeout.NeverSleep;Kayit.Yukle();gameObject.AddComponent<Ses>();ui=gameObject.AddComponent<Arayuz>();ui.Hazirla();ui.Yukleniyor(0);yield return null;
+ IEnumerator Start(){I=this;Application.targetFrameRate=60;QualitySettings.maxQueuedFrames=1;Titresim.KenarSerbest();Screen.sleepTimeout=SleepTimeout.NeverSleep;Kayit.Yukle();gameObject.AddComponent<Ses>();ui=gameObject.AddComponent<Arayuz>();ui.Hazirla();ui.Yukleniyor(0);yield return null;
   foreach(var q in Depo.Yukle()){yuk=q;ui.Yukleniyor(q);yield return null;}
   GorselKur();TrafikKur();ModKur();GorevDoldur();Grafik();SetTime();SetCar();AracKur(D.arac);Menu();SesAyar();}
  public void SesAyar(){Ses.Ana=D.ses;Ses.Muzik=D.muzik*.5f;Ses.Istasyon=D.istasyon;}
@@ -60,13 +60,13 @@ public partial class Oyun:MonoBehaviour{
   float q=Rq(P.gr);P.rp=Le(P.rp,Cl(.13f+q*.85f+(P.v<3&&gas?.25f:0),.13f,1.03f),M1(dt*(P.sh>0?16:9)));float pw=1-Mathf.Pow(P.v/vm,1.6f);
   if(c.vt){bool on=P.rp>.72f&&(gas||bo)&&P.sh<=0;if(on){pw=Mathf.Max(pw,.08f)*1.34f;if(!vtOn){Ses.Gurultu(.1f,2600,.18f);shake=Mathf.Max(shake,.1f);}}vtOn=on;}if(!c.ev&&q>1.04f)pw=-.25f;
   P.v+=(gas||bo?P.a*(bo?1.7f:1)*pw:-1.6f)*dt;if(K.down||dur)P.v-=P.br*(pv.moto?mbr:1)*Le(1,mu,.85f)*(1-.45f*P.sl)*dt;if(P.v>1&&P.y<.05f)P.v-=9.8f*Yol.Egim(P.s)*.75f*dt;P.v=Mathf.Max(0,P.v);
-  float hedef=K.dir!=0?K.dir:(K.right?1:0)-(K.left?1:0);P.st=Le(P.st,hedef,M1(dt*(hedef!=0?6:9)));bool air=P.y>.05f;float v_=P.v,kp=Yol.KX(P.s)*2,ac=air?0:kp*v_*v_,gr=P.g*Le(1,mu,.62f)*(1-.5f*P.sl)*(air?.45f:1),hv=Mathf.Pow(4.6f/Mathf.Max(4.6f,pvL),.6f);
+  float hedef=K.dir!=0?K.dir:(K.right?1:0)-(K.left?1:0);{float dg=slow>0?dt/.3f:dt;if(hedef*P.st<0)P.st=0;P.st=Le(P.st,hedef,M1(dg*(hedef!=0?22:18)));}bool air=P.y>.05f;float v_=P.v,kp=Yol.KX(P.s)*2,ac=air?0:kp*v_*v_,gr=P.g*Le(1,mu,.62f)*(1-.5f*P.sl)*(air?.45f:1),hv=Mathf.Pow(4.6f/Mathf.Max(4.6f,pvL),.6f);
   // ağırlık aktarımı: fren önü bastırır, gaz önü hafifletir
   P.wt=Le(P.wt,K.down?1:gas||bo?-.7f:.4f,M1(dt*4));float cap=9.8f*Cl(P.g,.7f,1.5f)*Le(1,mu,.8f)*(1+.16f*P.wt)*(air?.15f:1),z_=Cl((Mathf.Abs(ac)/cap-.5f)/.6f,0,1);us=z_*z_*(3-2*z_);
   if(pv.moto){if(P.fall<=0&&!MotoYatis(dt,gas,bo,air,v_,ac,gr,cap))return;}
-  else{float sd=Mathf.Sin(-P.sy)*v_*.42f*P.sl,ky=1-.7f*P.sl,tv=P.st*Mathf.Min(v_*.42f,8.8f)*gr*(1-.5f*us)+sd,axT=Cl((tv-P.vx)*8.5f*hv*Mathf.Min(1.2f,gr)*ky,-cap*1.3f,cap*1.3f);P.ax=Le(P.ax,axT,M1(dt*16*hv));P.vx+=P.ax*dt;
-   P.x+=(P.vx-ac*.27f*(1+1.7f*us))*dt;if(v_>8&&!air)P.v-=(us*2+Mathf.Pow(M1(Mathf.Abs(P.ax)/cap),2)*.9f)*dt;
-   sq=!air&&(us>.3f||Mathf.Abs(P.ax)>cap*1.05f);if(sq&&v_>9&&HV!=1&&HV!=3){sk-=dt;if(sk<0){sk=.09f;Ses.Ton(780+us*160+R()*200,0,.12f,.02f+us*.014f,Ses.Dalga.Testere);}if(R()<dt*(16+us*20))Puff(P.x+(kp>0||kp==0&&P.ax>0?-1:1)*pvw*.8f,.15f,P.s+(us>.3f?pvL*.3f:-pvL*.3f),C_acik,(R()-.5f)*2,.6f,v_*.3f,.6f,.3f,1.3f);}}
+  else{float sd=Mathf.Sin(-P.sy)*v_*.42f*P.sl,ky=1-.7f*P.sl,tv=P.st*Mathf.Min(v_*.42f,8.8f)*gr*(1-.5f*us)+sd,fark=tv-P.vx,snr=cap*(fark*P.vx<0?2.8f:2f),axT=Cl(fark*10*hv*Mathf.Min(1.2f,gr)*ky,-snr,snr);P.ax=Le(P.ax,axT,M1(dt*36*hv));/* telefonda anında tepki: tutuş hesabı eski sınıra göre ölçeklenir */float axG=P.ax*1.3f*cap/snr;P.vx+=P.ax*dt;
+   P.x+=(P.vx-ac*.27f*(1+1.7f*us))*dt;if(v_>8&&!air)P.v-=(us*2+Mathf.Pow(M1(Mathf.Abs(axG)/cap),2)*.9f)*dt;
+   sq=!air&&(us>.3f||Mathf.Abs(axG)>cap*1.05f);if(sq&&v_>9&&HV!=1&&HV!=3){sk-=dt;if(sk<0){sk=.09f;Ses.Ton(780+us*160+R()*200,0,.12f,.02f+us*.014f,Ses.Dalga.Testere);}if(R()<dt*(16+us*20))Puff(P.x+(kp>0||kp==0&&P.ax>0?-1:1)*pvw*.8f,.15f,P.s+(us>.3f?pvL*.3f:-pvL*.3f),C_acik,(R()-.5f)*2,.6f,v_*.3f,.6f,.3f,1.3f);}}
   if(us>.45f&&v_>14&&!uw&&++uwn<4){uw=true;Say(pv.moto?"Viraja hızlı girdin, dik tut ve frenle":"Viraja hızlı girdin, gazı kes",1.5f);}if(us<.1f)uw=false;
   if((uwT-=dt)<0){uwT=.12f;float m=0;for(int i=1;i<8;i++)m=Mathf.Max(m,Mathf.Abs(Yol.KX(P.s+v_*i*.4f)));vr=v_>13&&m*2*v_*v_>(pv.moto?Mathf.Min(cap,9.8f*Mathf.Tan(pv.lm))*.72f:cap*.62f);}
   Tutus(dt,gas,bo);if(st!=Durum.Oyun)return;if(pv.moto){MotoPlay(dt,gas||bo);if(st!=Durum.Oyun)return;}
@@ -110,8 +110,10 @@ public partial class Oyun:MonoBehaviour{
 public static class Titresim{
 #if UNITY_ANDROID && !UNITY_EDITOR
  static AndroidJavaObject v;public static void Kisa(long ms){try{if(v==null){using var p=new AndroidJavaClass("com.unity3d.player.UnityPlayer");using var a=p.GetStatic<AndroidJavaObject>("currentActivity");v=a.Call<AndroidJavaObject>("getSystemService","vibrator");}v?.Call("vibrate",ms);}catch(Exception){}}
+ // Ekran kenarındaki geri kaydırma hareketi, sol tuşa basışı bekletmesin
+ public static void KenarSerbest(){try{using var s=new AndroidJavaClass("android.os.Build$VERSION");if(s.GetStatic<int>("SDK_INT")<29)return;using var p=new AndroidJavaClass("com.unity3d.player.UnityPlayer");var a=p.GetStatic<AndroidJavaObject>("currentActivity");int n=Mathf.Max(Display.main.systemWidth,Display.main.systemHeight);a.Call("runOnUiThread",new AndroidJavaRunnable(()=>{try{using var w=a.Call<AndroidJavaObject>("getWindow");using var d=w.Call<AndroidJavaObject>("getDecorView");using var l=new AndroidJavaObject("java.util.ArrayList");using var r=new AndroidJavaObject("android.graphics.Rect",0,0,n,n);l.Call<bool>("add",r);d.Call("setSystemGestureExclusionRects",l);}catch(Exception){}}));}catch(Exception){}}
 #else
- public static void Kisa(long ms){}
+ public static void Kisa(long ms){}public static void KenarSerbest(){}
 #endif
  // Unity'nin titreşim iznini bildirime eklemesi için
  static void Izin()=>Handheld.Vibrate();
