@@ -11,7 +11,7 @@ public class GorevTanim{public readonly string k,m;public readonly int[] n;publi
 [Serializable]public class Yukseltme{public string k;public int[] u=new int[8];}
 [Serializable]public class Rekor{public string k;public int v;}
 [Serializable]public class Kayit{
- public int para,xp,semt,hava,kamera,istasyon,yazi;public List<string> garaj=new(){"poyraz","sehir","emektar","naked"};public string arac="poyraz",renk="#c9262c",saat="sabah",mod="mesai",sonGorev="",neon="",plaka="34 SK 034";
+ public int para,xp,semt,hava,kamera,istasyon,yazi;public List<string> garaj=new(){"poyraz","sehir","emektar","naked"};public string arac="poyraz",renk="#c9262c",saat="sabah",mod="mesai",sonGorev="",neon="",plaka="34 SK 034",camYazi="MAŞALLAH";
  public List<string> parca=new();
  public List<Yukseltme> gel=new();public List<Gorev> gorev=new();public List<Rekor> rekor=new();public bool[] fx=new bool[9];
  public float ses=.7f,muzik=.5f;public int grafik=1,kontrol=0;public bool otoGaz,titresim=true,hasar=true,yavas=true,sarsinti=true,fps;
