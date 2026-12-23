@@ -26,7 +26,7 @@ public partial class Oyun{
  TextMesh Harf(Transform ust,Vector3 yer,TextAnchor yasla){var g=new GameObject("Harf");g.transform.SetParent(ust,false);g.transform.localPosition=yer;var t=g.AddComponent<TextMesh>();t.font=font;t.fontSize=64;t.anchor=yasla;t.alignment=yasla==TextAnchor.MiddleRight?TextAlignment.Right:yasla==TextAnchor.MiddleLeft?TextAlignment.Left:TextAlignment.Center;t.characterSize=.1f;t.lineSpacing=.92f;var r=g.GetComponent<MeshRenderer>();r.sharedMaterial=harfM;r.shadowCastingMode=ShadowCastingMode.Off;return t;}
  float En(string s){font.RequestCharactersInTexture(s,64);float en=0;foreach(var q in s.Split('\n')){float e=0;foreach(char c in q)if(font.GetCharacterInfo(c,out var ci,64))e+=ci.advance;en=Mathf.Max(en,e);}return en*.01f;}
  // yazıyı verilen genişliğe ve harf boyuna sığdırır
- void Sigdir(TextMesh t,string s,float en,float boy){t.text=s;float o=boy/.64f,e=En(s)*o;t.transform.localScale=new Vector3(e>en?o*en/e:o,o,1);t.GetComponent<MeshRenderer>().localBounds=DEV;}
+ void Sigdir(TextMesh t,string s,float en,float boy){t.text=s;float o=boy/.64f,e=En(s)*o;if(e>en){float k=Mathf.Max(en/e,.68f);o*=k;e*=k;}t.transform.localScale=new Vector3(e>en?o*en/e:o,o,1);t.GetComponent<MeshRenderer>().localBounds=DEV;}
  bool Dikilir(double s){int i=(int)(s/10);for(int j=-2;j<3;j++)if(Harita.TurI(i+j)>Yol.VIYADUK||(Harita.Bayrak(i+j)&2)!=0)return false;return true;}
  void TabelaKur(){harfM=new Material(Depo.YaziS){mainTexture=font.material.mainTexture,renderQueue=2453};harfM.SetFloat("_Harf",1);harfM.SetFloat("_Isikli",1);Font.textureRebuilt+=f=>{if(f==font&&harfM)harfM.mainTexture=f.material.mainTexture;};
   Color Zemin(double s)=>s<36400||s>170000?SEHIR:OTOYOL;

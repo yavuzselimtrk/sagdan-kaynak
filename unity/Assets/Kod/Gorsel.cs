@@ -93,7 +93,7 @@ public partial class Oyun{
   // ışık
   dark=Le(dark,zk=="tunel"?1:0,ilk?1:M1(dt*2.5f));Shader.SetGlobalFloat(G_[17],tm.s*SK_[HV]*(1-dark*.95f));Shader.SetGlobalFloat(G_[16],Le(tm.h*(HV==1?.95f:1),.62f,dark));var fc=Color.Lerp(cF,tF,dark*.8f);Shader.SetGlobalVector(G_[5],new Vector4(fc.r,fc.g,fc.b,1));
   Kamera(dt,mn);acc=Le(acc,(P.v-lvv)/Mathf.Max(dt,.004f),M1(dt*6));lvv=P.v;var kp=kamT.position;float bas=Mathf.Max(0,kp.z);Yol.Bukum(P.s+bas,false);Shader.SetGlobalVectorArray(G_[18],Yol.N);Shader.SetGlobalVectorArray(G_[22],Yol.Z);Shader.SetGlobalFloat(G_[19],bas);Shader.SetGlobalFloat(G_[20],Mathf.Repeat(P.s,1024));Shader.SetGlobalFloat(G_[21],Time.time%2000);
-  float ux=kp.x*.9f+Yol.X(430)*.6f,uy=Cl(Yol.Y(430)*.55f,-34,26)+(zk=="kopru"?-14:0);for(int i=0;i<2;i++){ufuk[i].enabled=dark<.6f;ufuk[i].transform.localPosition=new Vector3(ux,uy,i==0?640:560);}gok.position=kp;pBrake.enabled=plB.gameObject.activeSelf&&(K.down||ab||st==Durum.Bitti);FxTick(dt);ParcaTick(dt);ilk=false;}
+  float ux=kp.x*.9f+Yol.X(430)*.6f,uy=Cl(Yol.Y(430)*.55f,-34,26)+(zk=="kopru"?-46:0);double hs=(P.s+Yol.Ds)%Harita.TUR;bool su=hs<46000||hs>168000;/* şehir ufku yalnız merkez kesimlerinde */for(int i=0;i<2;i++){ufuk[i].enabled=dark<.6f&&su;ufuk[i].transform.localPosition=new Vector3(ux,uy,i==0?640:560);}gok.position=kp;pBrake.enabled=plB.gameObject.activeSelf&&(K.down||ab||st==Durum.Bitti);FxTick(dt);ParcaTick(dt);ilk=false;}
  float plX;
  void Kay(float k,float kx=0){cam.ResetProjectionMatrix();if(k!=0||kx!=0){var m=cam.projectionMatrix;m[1,2]=-2*k;m[0,2]=2*kx;cam.projectionMatrix=m;}}
  void Kamera(float dt,bool mn){float w_=Screen.width,h_=Screen.height;bool nar=w_/h_<.8f,gz=true;float fov=cam.fieldOfView,kay=0;cam.aspect=w_/h_;var tr=kamT;

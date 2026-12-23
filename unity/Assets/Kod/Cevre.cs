@@ -42,7 +42,7 @@ public class Cevre{
    for(int k=sr>=4?0:1;k<(sr==2?2:3);k++){float x=-3.4f+k*3.4f;Serit(x,x,z0+1,z0+5,.15f,BEYAZ);}
    if(Karsi(j)){float a=KX(j),d=KX(j+1);int t=Tr(j),n=t==Harita.K15?2:3;float h=KarsiSerit(t);Serit(a+h-.4f,d+h-.4f,z0,z1,.18f,BEYAZ);Serit(a-h+.3f,d-h+.3f,z0,z1,.18f,BEYAZ);for(int k=0;k<n;k++){float o=n==2?-1.75f+k*3.5f:-3.4f+k*3.4f;Serit(a+o,d+o,z0+1,z0+5,.15f,BEYAZ);}}
    // emniyet şeridi ayrılma alanı taraması
-   if((Harita.Bayrak(i0+j)&2)!=0&&sr>=3&&Tr(j)<2)for(int k=0;k<4;k++)b.Dort(new(7.3f,.012f,z0+k*2.5f),new(7.3f,.012f,z0+k*2.5f+.5f),new(9.6f,.012f,z0+k*2.5f+2),new(9.6f,.012f,z0+k*2.5f+1.5f),Vector3.up,BEYAZ);}}
+   if((Harita.Bayrak(i0+j)&2)!=0&&sr>=3&&Tr(j)<2)for(int k=0;k<4;k++)b.Dort(new(7.3f,.012f,z0+k*2.5f),new(7.3f,.012f,z0+k*2.5f+.3f),new(9.6f,.012f,z0+k*2.5f+2.1f),new(9.6f,.012f,z0+k*2.5f+1.8f),Vector3.up,BEYAZ);}}
  /* ---------- arazi ve deniz ---------- */
  float SolKen(int j)=>Karsi(j)||Harita.KarsiI(i0+j)<0?Harita.KarsiI(i0+j)-KarsiSerit(Tr(j))-2:L(j)-.7f;
  float Yuk(int i,int k){float h=Harita.Arazi(i,k);return Harita.Su(i,k)?Mathf.Min(h,-Harita.KotI(i)-1.6f):h;}
@@ -143,7 +143,7 @@ public class Cevre{
    b.Dort(new(a0+k*.9f,3.32f,z0),new(a1+k*.9f,3.32f,z1),new(a1+k*.86f,3.46f,z1),new(a0+k*.86f,3.46f,z0),ic,ser,ISIK);
    float xl=k<0?l0+2.1f:g0-2.1f;b.Kutu(xl,hy-.22f,z0+5,.42f,.1f,7.5f,KOYU);b.Dort(new(xl-.2f,hy-.23f,z0+1.3f),new(xl+.2f,hy-.23f,z0+1.3f),new(xl+.2f,hy-.23f,z0+8.7f),new(xl-.2f,hy-.23f,z0+8.7f),Vector3.down,R(0xfff6de),ISIK);}
   b.Dort(new(l0+.9f,hy,z0),new(g0-.9f,hy,z0),new(g1-.9f,hy,z1),new(l1+.9f,hy,z1),Vector3.down,ust);int e=i0+j;
-  if(e%10==3){float x=(l0+g0)/2;foreach(float q in av?new[]{0f}:new[]{-2.2f,2.2f})b.Cubuk(new(x+q,hy-.62f,z0+2),new(x+q,hy-.62f,z0+5.5f),.42f,.42f,10,CELIK,PARLAK);}
+  if(e%10==3){float x=(l0+g0)/2;foreach(float q in av?new[]{0f}:new[]{-2.2f,2.2f}){var m=new Vector3(x+q,hy-.62f,z0+2);b.Cubuk(m,m+Vector3.forward*3.5f,.42f,.42f,10,CELIK,PARLAK);for(int k=0;k<10;k++){float u=k*Mathf.PI/5,v=u+Mathf.PI/5;b.Uc(m,m+new Vector3(Mathf.Cos(u),Mathf.Sin(u),0)*.42f,m+new Vector3(Mathf.Cos(v),Mathf.Sin(v),0)*.42f,Vector3.back,k%2==0?KOYU:Ton(KOYU,.7f));}}}
   if(e%20==7){b.Kutu(g0+.93f,.28f,z0+5,.16f,2.3f,1.3f,R(0x1d8f4e),ISIK);b.Dort(new(g0+.6f,2.75f,z0+4.3f),new(g0+.6f,2.75f,z0+5.7f),new(g0+.6f,3.25f,z0+5.7f),new(g0+.6f,3.25f,z0+4.3f),Vector3.left,R(0x25c06a),ISIK);}
   if(e%16==11){float x=(l0+g0)/2;foreach(float q in new[]{-1.7f,1.7f}){b.Kutu(x+q,hy-.95f,z0+5,.75f,.75f,.1f,KOYU);b.Dort(new(x+q-.06f,hy-.85f,z0+4.94f),new(x+q+.06f,hy-.85f,z0+4.94f),new(x+q+.06f,hy-.3f,z0+4.94f),new(x+q-.06f,hy-.3f,z0+4.94f),Vector3.back,R(0x2fe07a),ISIK);b.Dort(new(x+q-.24f,hy-.62f,z0+4.94f),new(x+q+.24f,hy-.62f,z0+4.94f),new(x+q,hy-.88f,z0+4.94f),new(x+q,hy-.88f,z0+4.94f),Vector3.back,R(0x2fe07a),ISIK);}}}
  // y: +1 tünelden çıkış, -1 giriş. Giriş yüzü oyuncuya bakar

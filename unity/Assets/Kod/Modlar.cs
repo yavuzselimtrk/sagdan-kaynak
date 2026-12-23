@@ -27,7 +27,7 @@ public partial class Oyun{
  public void CopKapat(){COP.on=false;COP.Gor(false);ekipL(5,true).enabled=ekipL(5,false).enabled=false;}
  public void CopGo(){if(COP.on||st!=Durum.Oyun||mode=="yaris"||mode=="polis")return;Dress(COP,"polis");COP.on=true;COP.hit=COP.rot=COP.vx=0;COP.dead=false;COP.ln=1;COP.off=0;COP.lc=1;COP.s=P.s-70;COP.x=Yol.LN[1];COP.v=P.v+6;COP.vt=50;copT=26;copB=copSi=0;cr=0;Say("Polis peşinde! 26 saniye kaç, ya da dur.",3);}
  void Siren(float v){Ses.Ton(680,0,.28f,v,Ses.Dalga.Ucgen,1150);Ses.Ton(1150,.28f,.28f,v,Ses.Dalga.Ucgen,680);}
- float StopAt(float a){while(Yol.K(a)is"tunel"or"kopru"||!Yol.Omuz(a)||!Yol.Omuz(a-40)||RmpVar(a-25,a+45))a+=40;foreach(var q in ARZ)if(q.s>a-75&&q.s<a+95)q.s=a+130+R()*60;return a;}
+ float StopAt(float a){while(Yol.K(a)is"tunel"or"kopru"||!Yol.Omuz(a)||!Yol.Omuz(a-40)||RmpVar(a-25,a+45))a+=40;foreach(var q in ARZ)if(q.s>a-75&&q.s<a+95)PutArz(q,a+130+R()*60);return a;}
  void NewFare(){fare=new Yolcu{s=StopAt(P.s+300+R()*260)};time+=Mathf.Round(Mathf.Max(0,fare.s-P.s-600)/23);fareVar=true;}
  /* ---------- rampa, karpuz, düğün, polis ---------- */
  void TickFun(float dt){bool on=false;if(pv.moto)foreach(var q in act)if(!q.r&&q.x>6.6f&&q.s-P.s>70)foreach(var r in RMP)if(q.s-r.s>-60&&q.s-r.s<140)q.s=P.s-900;
