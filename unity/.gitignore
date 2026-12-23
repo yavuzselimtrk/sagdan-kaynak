@@ -7,3 +7,6 @@ Yapim/
 *.apk
 *.csproj
 *.sln
+__pycache__/
+**/shim/bin/
+**/shim/obj/

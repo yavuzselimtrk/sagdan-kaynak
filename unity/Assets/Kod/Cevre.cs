@@ -157,10 +157,10 @@ public class Cevre{
   foreach(var (x,s) in new[]{(a,-1),(e,1)}){float t=Yer(x,d);b.Kutu(x+s*1.2f,t-.5f,d,2.6f,y+4-t,2.6f,R(0xc5cdd0),PARLAK);b.Kutu(x+s*1.2f,y+3.5f,d,2.8f,.3f,2.8f,KOYU);float yon=d<20?1:-1;int n=(int)((y-t)/.36f);for(int k=0;k<n;k++)b.Kutu(x,y-.36f*(k+1),d+yon*(w+.3f+k*.45f),2,.36f,.47f,BET2,BETON);foreach(int q in new[]{-1,1})b.Cubuk(new(x+q,y+.95f,d+yon*w),new(x+q,t+1.1f,d+yon*(w+.3f+n*.45f)),.05f,.05f,4,g);dolu.Add(new Vector4(x,d+yon*5,5,0));}}
  /* ---------- tünel ---------- */
  void Tunel(int j){float z0=j*10,z1=z0+10,s=s0+z0;bool av=s<8000||s>Harita.TUR-4000,alt=av&&Harita.Kot(s)<-30;float l0=L(j)-.35f,l1=L(j+1)-.35f,g0=G(j)+.35f,g1=G(j+1)+.35f;b.Dort(new(l0,0,z0),new(g0,0,z0),new(g1,0,z1),new(l1,0,z1),Vector3.up,R(0x55565a),ASFALT);
-  float hy=av?5.3f:6.6f;var pan=av?R(0xe7e8e4):R(0xd9d7cd);var ust=R(0x4a4d53);var ser=alt?(((i0+j)/6&1)==0?R(0x2b7bff):R(0x19b6d8)):R(0xffe2a8);
+  float hy=av?5.3f:6.6f;var pan=av?R(0xe7e8e4):R(0xd9d7cd);var ust=R(0x85888c);var ser=alt?(((i0+j)/6&1)==0?R(0x2b7bff):R(0x19b6d8)):R(0xffe2a8);
   for(int k=-1;k<2;k+=2){float a0=k<0?l0:g0,a1=k<0?l1:g1;var ic=new Vector3(-k,0,0);// kaldırım, panel, kavis
    b.Dort(new(a0,.28f,z0),new(a1,.28f,z1),new(a1+k*.8f,.28f,z1),new(a0+k*.8f,.28f,z0),Vector3.up,BET,BETON);b.Dort(new(a0,0,z0),new(a1,0,z1),new(a1,.28f,z1),new(a0,.28f,z0),ic,((i0+j)&1)==0?SARI:KOYU);
-   float[] o={.8f,1.05f,.95f,.35f,-.9f},y={.28f,1.5f,3.3f,hy-.75f,hy};for(int q=0;q<4;q++)b.Dort(new(a0+k*o[q],y[q],z0),new(a1+k*o[q],y[q],z1),new(a1+k*o[q+1],y[q+1],z1),new(a0+k*o[q+1],y[q+1],z0),ic+Vector3.down*(q>1?.6f:0),q<2?(q==0&&av?R(0x3f6e92):pan):q==2?Ton(pan,.62f):ust,q<2?PARLAK:0);
+   float[] o={.8f,1.05f,.95f,.35f,-.9f},y={.28f,1.5f,3.3f,hy-.75f,hy};for(int q=0;q<4;q++)b.Dort(new(a0+k*o[q],y[q],z0),new(a1+k*o[q],y[q],z1),new(a1+k*o[q+1],y[q+1],z1),new(a0+k*o[q+1],y[q+1],z0),ic+Vector3.down*(q>1?.6f:0),q<2?(q==0&&av?R(0x3f6e92):pan):q==2?Ton(pan,.8f):ust,q<2?PARLAK:0);
    b.Dort(new(a0+k*.9f,3.32f,z0),new(a1+k*.9f,3.32f,z1),new(a1+k*.86f,3.46f,z1),new(a0+k*.86f,3.46f,z0),ic,ser,ISIK);
    float xl=k<0?l0+2.1f:g0-2.1f;b.Kutu(xl,hy-.22f,z0+5,.42f,.1f,7.5f,KOYU);b.Dort(new(xl-.2f,hy-.23f,z0+1.3f),new(xl+.2f,hy-.23f,z0+1.3f),new(xl+.2f,hy-.23f,z0+8.7f),new(xl-.2f,hy-.23f,z0+8.7f),Vector3.down,R(0xfff6de),ISIK);}
   b.Dort(new(l0+.9f,hy,z0),new(g0-.9f,hy,z0),new(g1-.9f,hy,z1),new(l1+.9f,hy,z1),Vector3.down,ust);int e=i0+j;

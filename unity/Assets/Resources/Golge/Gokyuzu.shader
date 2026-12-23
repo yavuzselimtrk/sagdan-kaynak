@@ -13,6 +13,6 @@ float4 frag(v2f i):SV_Target{float3 p=normalize(i.v);float3 k=skPus(p);float s=m
   float dk=lerp(2600.,5200.,_SkYildiz);float3 gn=_SkC.rgb*(pow(s,dk)*4.+pow(s,260.)*.38*(1.-_SkYildiz*.6)+pow(s,36.)*.16);k+=gn*ac;
   float4 b=skBulut(p,0.);k=lerp(k,b.rgb+gn*ac*.35,b.a);}
  else{// sahnenin bittiği yerden ufka kadar deniz ya da arazi
-  float t=(_WorldSpaceCameraPos.y+lerp(4.,55.,_SkDeniz))/max(-p.y,.0005);float3 y=lerp(float3(.30,.33,.24),float3(.13,.27,.33),_SkDeniz)*lerp(1.,.3,_SkYildiz);y=lerp(y,k,.35);k=lerp(y,k,1.-exp(-t*.0016));}
+  float t=(_WorldSpaceCameraPos.y+lerp(4.,55.,_SkDeniz))/max(-p.y,.0005);float3 y=lerp(float3(.30,.33,.24),float3(.13,.27,.33),_SkDeniz)*lerp(1.,.3,_SkYildiz);y=lerp(y,k,.35);k=lerp(y,k,1.-exp(-t*.0045));}
  float gr=(hh(p.xy*911.+p.z*73.)-.5)/255.;return float4(lerp(saturate(k),_SkSisR.rgb,_SkTun)+gr,1);}
 ENDCG}}}
