@@ -23,7 +23,7 @@ public struct Kayma{
   if(g.el){float q=Mathf.Sqrt(f*f+ya*ya)+.3f;fb=-.80f*N*f/q;fr=-.80f*N*ya/q;arka=1;}
   else{float x=Mathf.Clamp((motor+fb)/N,-.9f,1.25f),a=Mathf.Atan2(ya,af),t=Mathf.Min(Mathf.Abs(x),.80f);fr=Lastik(a)*N*Mathf.Sqrt(1-t*t);fb=Mathf.Clamp(motor+fb,-N,N);arka=Mathf.Clamp01(Mathf.Max(Mathf.Abs(a)*3.2f-.3f,Mathf.Abs(x)-.9f));}
   float cd=Mathf.Cos(delta),sd=Mathf.Sin(delta),ax=fb+fo*cd-ff*sd-.0009f*f*Mathf.Abs(f),ay=fr+ff*cd+fo*sd;boy=Mathf.Lerp(boy,ax,Mathf.Min(1,h*14));yan=ay;
-  float I=l*l*1.25f/g.ceviklik,ivme=(l*(ff*cd+fo*sd)-l*fr)/I-r*.9f;float b=Aci;if(Mathf.Abs(b)>1.15f)ivme-=(b-Mathf.Sign(b)*1.15f)*16+r*4;// tam tur dönmeye karşı yumuşak sınır
+  float I=l*l*1.25f/g.ceviklik,ivme=(l*(ff*cd+fo*sd)-l*fr)/I-r*.9f;float b=Aci,sn=g.el?1.05f:.72f;if(Mathf.Abs(b)>sn)ivme-=(b-Mathf.Sign(b)*sn)*(g.el?18:13)+(r*b>0?r*5:0);// tam tur dönmeye karşı yumuşak sınır; el freni bırakılınca daralır
   r+=ivme*h;psi=Sar(psi+r*h);vx+=(ax*s+ay*c)*h;v+=(ax*c-ay*s)*h;
   // bariyere savrulurken lastikler biraz fazladan tutar
   float D=vx>0?g.sag:g.sol,V=Mathf.Abs(vx);if(V>.8f&&V*V/11>D)vx-=Mathf.Sign(vx)*Mathf.Min(V,Mathf.Min(9,V*V/(2*Mathf.Max(.25f,D)))*h);if(v<0)v=0;}
@@ -47,7 +47,7 @@ public partial class Oyun{
   if(el&&P.v<=4&&!kayar)P.v=Mathf.Max(0,Mathf.Min(P.v,eskiV)-7*dt);
   if(!kayar&&!air&&P.v>4&&(el||Mathf.Abs(P.sy)>.22f&&P.sl>.3f))KaymaBasla();if(!kayar)return false;
   ky.vx=P.vx;ky.v=eskiV;if(air){ky.psi+=ky.r*dt;P.sy=-ky.psi;P.v=eskiV;P.x+=P.vx*dt;return true;}
-  float l=Mathf.Max(1.05f,pv.wz*pvk);ky.Adim(dt,new Kayma.Girdi{st=P.st,el=el,motor=el?0:motor,fren=fren,mu=Cl(P.g,.7f,1.45f)*.95f*mu,dingil=l,ceviklik=Cl(1.75f/l,.7f,1.5f),yardim=.86f+.012f*P.el,sol=P.x-Yol.Sol(P.s)-yEn,sag=Yol.Sag(P.s)-yEn-P.x});
+  float l=Mathf.Max(1.05f,pv.wz*pvk);ky.Adim(dt,new Kayma.Girdi{st=P.st,el=el,motor=el?0:motor,fren=fren,mu=Cl(P.g,.7f,1.45f)*.95f*mu,dingil=l,ceviklik=Cl(1.9f/l,1,1.6f),yardim=.86f+.012f*P.el,sol=P.x-Yol.Sol(P.s)-yEn,sag=Yol.Sag(P.s)-yEn-P.x});
   P.vx=ky.vx;P.v=ky.v;P.sy=-ky.psi;P.yaw=0;P.ax=Le(P.ax,ky.yan,M1(dt*18));P.x+=(P.vx-ac*.27f*(1+1.7f*us))*dt;if(motor>0&&!el&&ky.arka>.6f)P.rp=Le(P.rp,Mathf.Max(P.rp,.84f),M1(dt*8));
   float b=Mathf.Abs(ky.Aci);kySure+=dt;kyDur=!el&&b<.075f&&Mathf.Abs(ky.r)<.3f?kyDur+dt:0;if(kyDur>.06f||P.v<2.2f&&!el)KaymaBitir();return true;}
  /// <summary>Teker yerleri kayan gövdeyle birlikte döner: yan sağa, boy ileri.</summary>
