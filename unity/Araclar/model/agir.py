@@ -204,6 +204,61 @@ def degistir(m,K,Kl,kalan):
     for k in('bL','bR'):
         if k in g:yeni.append((k,g[k]))
     m['g']=yeni+tek;m['uzak']=arac.birles([sik(dict(kalan))]+[v.bitir() for v in Kl.values()]+[v for _,v in tek]+[g[k] for k in('bL','bR') if k in g])
+LAS=(24,25,27,0,0);LASA=(34,35,37,0,0);JANT=(176,180,186,0,0);JANTK=(120,124,130,0,0);DISK=(92,91,90,0,0);IC=(12,12,14,0,0)
+def cevir(K,pr,n,c,alt=None):
+    """(x,r) kesitini dingil çevresinde döndürür; normaller kesitten yumuşak."""
+    pr=np.array(pr,float);m=len(pr);t=np.gradient(pr,axis=0);nx,nr=t[:,1],-t[:,0];a=np.arange(n+1)/n*2*np.pi;ca,sa=np.cos(a),np.sin(a);P=[];N=[];C=[]
+    for i in range(m):
+        P.append(np.c_[np.full(n+1,pr[i,0]),pr[i,1]*ca,pr[i,1]*sa]);N.append(np.c_[np.full(n+1,nx[i]),nr[i]*ca,nr[i]*sa]);C+=[c[i] if isinstance(c,list) else c]*(n+1)
+    P=np.concatenate(P);N=np.concatenate(N);o=[]
+    for i in range(m-1):
+        for j in range(n):
+            q=i*(n+1)+j;w=q+n+1;e=[q,q+1,w+1,q,w+1,w];v=np.cross(P[q+1]-P[q],P[w+1]-P[q]);v=v if np.linalg.norm(v)>1e-9 else np.cross(P[w+1]-P[q],P[w]-P[q])
+            if np.dot(v,N[q]+N[w])<0:e=[q,w+1,q+1,q,w,w+1]
+            o+=e
+    K.ekle(P,N,C,o)
+def teker(R,x0,x1,stil,n=26,sade=False):
+    """Dış yüzü +x'e bakan tekerlek: yuvarlak omuzlu lastik, jant çemberi, disk, derinlikli kollar."""
+    K=Kur();g=x1-x0;rj=R*(.70 if stil!='kapak' else .64) if stil!='agir' else R*.62;X=lambda t:x1-g*t
+    if sade:cevir(K,[(X(.98),rj),(X(1.),R*.88),(X(.90),R),(X(.10),R),(X(.02),R*.94),(X(.0),R*.86),(X(.08),rj)],n,[LAS,LAS,LASA,LASA,LAS,LASA,LAS])
+    else:cevir(K,[(X(.98),rj),(X(1.),R*.86),(X(.96),R*.955),(X(.86),R),(X(.52),R*1.),(X(.50),R*.985),(X(.48),R),(X(.14),R),(X(.05),R*.955),(X(.0),R*.86),(X(.03),rj*1.03),(X(.10),rj)],n,[LAS,LAS,LAS,LASA,LASA,LAS,LASA,LASA,LAS,LASA,LAS,LAS])
+    if stil=='agir':
+        cevir(K,[(X(.04),rj*1.02),(X(.06),rj*.93),(X(.42),rj*.86),(X(.46),rj*.55),(X(.20),rj*.44),(X(.16),rj*.30),(X(.02),rj*.26),(X(.0),rj*.16),(X(0),.001)],n,[JANT,JANT,JANTK,JANT,JANT,JANT,JANTK,JANTK,JANTK])
+        for i in range(8):
+            a=i/8*2*np.pi;c=np.array([X(.435),0,0]);e=np.array([0,np.cos(a),np.sin(a)]);t=np.array([0,-np.sin(a),np.cos(a)]);r=rj*.71;h=rj*.085;K.dort([c+e*(r-h)-t*h,c+e*(r-h)+t*h,c+e*(r+h)+t*h,c+e*(r+h)-t*h],[1,0,0],IC)
+        for i in range(10):
+            a=(i+.5)/10*2*np.pi;e=np.array([0,np.cos(a),np.sin(a)])*rj*.37;K.kutu([X(.17),e[1]-.013,e[2]-.013],[X(.10),e[1]+.013,e[2]+.013],JANTK)
+        return K.bitir()
+    if stil=='kapak':
+        cevir(K,[(X(.04),rj*1.03),(X(.02),rj*.96),(X(.10),rj*.90),(X(.02),rj*.62),(X(-.02),rj*.30),(X(-.05),rj*.16),(X(-.05),.001)],n,[JANTK,JANT,JANTK,JANT,JANT,JANT,JANT])
+        for i in range(9):
+            a=i/9*2*np.pi;e=np.array([0,np.cos(a),np.sin(a)]);t=np.array([0,-np.sin(a),np.cos(a)]);p=lambda r,s,x:np.array([X(x),0,0])+e*r*rj+t*s*rj;K.dort([p(.60,-.05,.005),p(.60,.05,.005),p(.84,.10,.06),p(.84,-.10,.06)],[1,0,0],IC)
+        return K.bitir()
+    cevir(K,[(X(.03),rj*1.03),(X(.02),rj*.975),(X(.07),rj*.93),(X(.125),rj*.90)],n,[JANT,JANT,JANTK,IC]);cevir(K,[(X(.132),rj*.92),(X(.132),.001)],n,IC);cevir(K,[(X(.12),rj*.74),(X(.12),rj*.34)],n,DISK)
+    kol={'on':[(i/10,0,.055,.050) for i in range(10)],'bes':[(i/5,0,.15,.115) for i in range(5)],'cift':[(i/5+s*.030,s*.0,.062,.050) for i in range(5) for s in(-1,1)],'spor':[(i/7+s*.022,0,.050,.036) for i in range(7) for s in(-1,1)]}[stil]
+    for f,_,g0,g1 in kol:
+        a=f*2*np.pi;e=np.array([0,np.cos(a),np.sin(a)]);t=np.array([0,-np.sin(a),np.cos(a)]);p=lambda r,s,x:np.array([X(x),0,0])+e*r*rj+t*s*rj
+        for (r0,h0,x0_),(r1,h1,x1_) in(((.12,g0*.9,.075),(.55,(g0+g1)/2,.062)),((.55,(g0+g1)/2,.062),(.955,g1*1.15,.02))):
+            K.dort([p(r0,-h0,x0_),p(r0,h0,x0_),p(r1,h1,x1_),p(r1,-h1,x1_)],[1,0,0],JANT)
+            for s in(-1,1):K.dort([p(r0,s*h0,x0_),p(r1,s*h1,x1_),p(r1,s*h1*.7,x1_+.05),p(r0,s*h0*.7,x0_+.05)],t*s,JANTK)
+    cevir(K,[(X(.12),rj*.24),(X(.055),rj*.215),(X(.05),rj*.12),(X(.035),rj*.10),(X(.033),.001)],14,[JANTK,JANT,JANT,KOYU,KOYU])
+    for i in range(5):
+        a=(i+.5)/5*2*np.pi;e=np.array([0,np.cos(a),np.sin(a)])*rj*.165;K.kutu([X(.06),e[1]-.008,e[2]-.008],[X(.045),e[1]+.008,e[2]+.008],IC)
+    return K.bitir()
+STIL=dict(sedan='kapak',serce='kapak',station='kapak',hatch='on',poyraz='spor',devir='cift',modern='cift',suv='bes',cross='bes',ev='on',perf='spor',ticari='kapak',mini='cift',pikap='bes',arazi='bes',kupe='spor',kabrio='cift',kamyonet='bes',klasik0='kapak',makam0='on',limo0='on',taksi0='kapak',taksi1='on',polis='spor',polis2='bes',emektar='kapak',sehir='cift',taksi='cift',cross_='bes',kargo='kapak',dolmus='kapak',volt='on',makam='on',ucan='spor',klasik='kapak',otobus='agir',ambulans='kapak',limo='on',gt='spor',hyper='spor')
+def stil(a):return 'agir' if a.startswith(('otobus','metrobus','kamyon')) and a!='kamyonet' or a.startswith('tir') else STIL.get(a,'kapak')
+def tekerle(T,O):
+    # trafikte sade lastik, oyuncuda dişli lastik
+    for a,m in T.items():
+        if m['k'][1]:continue
+        for i,(n,x) in enumerate(m['g']):
+            if not n.startswith('w'):continue
+            q=x['p'];lo,hi=q.min(0),q.max(0);s=1 if lo[0]+hi[0]>0 else -1;R=(hi[1]-lo[1])/2;t=teker(R,*sorted((abs(lo[0]),abs(hi[0]))),stil(a),16 if stil(a)=='agir' else 18,True)
+            if s<0:t['p'][:,0]*=-1;t['n'][:,0]=-t['n'][:,0];t['op']=t['op'].reshape(-1,3)[:,[0,2,1]].ravel()
+            t['p']+=np.array([0,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2],'f4');m['g'][i]=(n,t)
+    for a,m in O.items():
+        if m['k'][1]:continue
+        q=m['tk']['p'];m['tk']=teker(q[:,1].max(),q[:,0].min(),q[:,0].max(),stil(a),32)
 def isle(gir,cik):
     T=arac.oku('trafik',gir);O=arac.oku('oyuncu',gir);B=lambda r,g,b:(r,g,b,100,0)
     for m,by,sr,us,kr in((T['otobus0'],B(231,176,22),None,B(236,236,232),0),(T['otobus1'],B(196,44,34),None,B(236,236,232),0),(T['metrobus'],B(226,228,230),B(190,26,32),B(190,26,32),1),(O['otobus'],(128,128,128,255,0),None,None,0)):
@@ -222,6 +277,7 @@ def isle(gir,cik):
         for n,x in m['g']+[('uz',m['uzak'])]:
             if n.startswith('w'):continue
             for q in al:x['c'][(x['c'][:,:3]==q).all(1)&(x['c'][:,3]==0)&(x['n'][:,3]==0),3]=100
+    tekerle(T,O)
     for d,L in(('trafik',T),('oyuncu',O)):
         w=open(cik+'/'+d+'.bytes','wb');I=lambda i:w.write(struct.pack('<i',i))
         def S(s):b=s.encode();I(len(b));w.write(b)
@@ -238,5 +294,5 @@ def isle(gir,cik):
                 if m['k'][1]:M(m['tka']);M(m['sur']);F(*m['q']);M(m['ag'])
                 else:F(m['tx'])
         w.close()
-    for a in('otobus0','metrobus','kamyon0','tir0'):print(a,sum(len(x['op'])//3 for _,x in T[a]['g']),len(T[a]['uzak']['op'])//3)
+    for a in('sedan','modern','poyraz','otobus0','metrobus','kamyon0','tir0'):print(a,len(T[a]['g'][-1][1]['op'])//3,sum(len(x['op'])//3 for _,x in T[a]['g']),len(T[a]['uzak']['op'])//3)
 if __name__=='__main__':isle(sys.argv[1].rstrip('/')+'/',sys.argv[2])

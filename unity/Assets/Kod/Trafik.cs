@@ -5,10 +5,15 @@ public class Zincir{public int n,sh;public float t;public bool pl;public HashSet
 public class Arac{
  public string k,n;public AracModel v_;public float s,x,v,vt,L=4,w=.9f,off,lc,hit,rot,vx,rv,ps,ay,vy,ra,rr,fs,dk,sv,svx,cdn,pd;public int ln,tow,dg,fin,i;public bool dead,fell,kz,ask,r,arz,cu,cop,blk,on,br;
  public Zincir ch;public Yama lt;public float go,sx,dm,atk,st,ak,sd=1;public int ro;public bool ku;public bool cayan;
- public Transform t;public MeshFilter mf;public MeshRenderer mr,bk;public Govde gov;public GameObject rb;public Vector4 iz1,iz2;MeshFilter bkf;int bolge=-1;bool uzakta;static MaterialPropertyBlock pb;
+ public Transform t;public MeshFilter mf;public MeshRenderer mr,bk;public Govde gov;public GameObject rb;public Vector4 iz1,iz2;MeshFilter bkf;int bolge=-1;bool uzakta;static MaterialPropertyBlock pb;float ta;static readonly int TEKER=Shader.PropertyToID("_Teker"),BOYA=Shader.PropertyToID("_Boya");
  public Color renk;
  public Arac(Transform ust,string ad="Araç"){mr=Depo.Nesne(ad,null,ust,1);t=mr.transform;mf=mr.GetComponent<MeshFilter>();bk=Depo.Nesne("Fren",null,t,2);bkf=bk.GetComponent<MeshFilter>();Gor(false);bk.enabled=false;}
- public void Boya(MeshRenderer q,Color c){pb??=new MaterialPropertyBlock();pb.SetColor("_Boya",c);q.SetPropertyBlock(pb);}
+ public void Boya(MeshRenderer q,Color c){pb??=new MaterialPropertyBlock();pb.SetColor(BOYA,c);pb.SetVector(TEKER,new Vector4(1,0,0,0));q.SetPropertyBlock(pb);}
+ /// <summary>Görünen dönüş hızı: yavaşken gerçek, hızlıyken doygun; yoksa kare hızı yüzünden jant duruyor ya da geri dönüyor gibi görünür.</summary>
+ public static float Donus(float v,float r){float w=v/Mathf.Max(.1f,r);return 17*(float)System.Math.Tanh(w/17);}
+ public static float Bulanik(float v)=>Mathf.SmoothStep(0,.82f,(Mathf.Abs(v)-5)/20);
+ public void TekerBoya(MeshRenderer q,float r,float b){pb??=new MaterialPropertyBlock();pb.SetColor(BOYA,Color.white);pb.SetVector(TEKER,new Vector4(1,0,b,r));q.SetPropertyBlock(pb);}
+ public void Don(float hiz,float dt){if(uzakta||hiz==0&&sonB==0)return;hiz=Mathf.Abs(hiz);ta=(ta+Donus(hiz,v_.tr)*dt)%(Mathf.PI*2);sonB=Bulanik(hiz);pb??=new MaterialPropertyBlock();pb.SetColor(BOYA,renk);pb.SetVector(TEKER,new Vector4(Mathf.Cos(ta),Mathf.Sin(ta),sonB,0));mr.SetPropertyBlock(pb);}float sonB;
  public void Model(AracModel m,Color c){Onar();v_=m;L=m.L;w=m.w;renk=c;mf.sharedMesh=m.tam;bkf.sharedMesh=m.fren;uzakta=false;bolge=-1;Boya(mr,c);}
  public void Onar(){if(gov==null)return;gov.Sil();gov=null;if(v_!=null)mf.sharedMesh=v_.tam;}
  public void Gor(bool g){if(mr.enabled!=g){mr.enabled=g;if(!g)bk.enabled=false;}}
@@ -62,10 +67,10 @@ public partial class Oyun{
     if(t.sv>0){t.x+=t.svx*dt;t.rot=-t.svx*.05f;}float a=Cl((vt-t.v)*.9f,-5,t.r?7:2.6f),sf=2.5f+t.v*(t.r?.5f:.85f);if(gap<sf+Mathf.Max(0,(t.v-lv)*1.3f))a=Mathf.Min(a,Cl((lv-t.v)*1.6f-(sf-gap)*.7f,t.cu?-10.5f:t.r?-13:t.dk>this.t?0:hv==3||hv==1?-7:-10.5f,1));t.v=Mathf.Max(0,t.v+a*dt);t.br=a<-1.2f;
     t.lc-=dt*(gap<25?2.2f:1);if(t.lc<0||t.ask){int q0=R()<.5f?-1:1;bool ok=false;for(int j=0;j<2;j++){int l=t.ln+(j==0?q0:-q0);if(l<ilk_||l>son_)continue;if(LaneFree(t,Yol.LN[l]+t.off,t.r?9:12,t.r?5:t.k=="minibus"?3:9)){t.ln=l;ok=true;break;}}t.lc=t.r?.35f+R()*.5f:ok?5+R()*9:1.5f;if(t.r&&gap>40)t.lc=1;if(t.k=="minibus"&&!J&&R()<.18f&&t.ln==son_)t.ps=1.6f;t.ask=false;}
     if(FX(deli)&&!t.r&&R()<dt*.5f)t.lc=-1;float tx=t.sv>0?t.x:t.cop&&Mathf.Abs(t.s-P.s)<26?t.cu?Cl(P.x+t.sx,Yol.Sol(t.s)+1,Yol.Sag(t.s)-1.05f):P.x:Yol.LN[t.ln]+t.off,dx=tx-t.x,lv2=Cl(dx*1.6f,-1,1)*(t.r?4.6f:mo?2.6f:1.9f)*Mathf.Min(1,t.v/6);t.x=Cl(t.x+lv2*dt,Yol.Sol(t.s)+t.w,Yol.Sag(t.s)-t.w);t.rot=Le(t.rot,-lv2/Mathf.Max(8,t.v)*.9f,M1(dt*8));t.s+=t.v*dt;}
-   {float q=t.s-P.s;bool g=Gorunur(q);t.Gor(g);if(g){t.t.localPosition=new Vector3(t.x,t.ay+RollY(t.ra,t.fell?.2f:t.w,t.v_.r),q);t.t.localRotation=Depo.Y(t.rot)*Depo.Z(t.ra);t.bk.enabled=t.br||t.dead||gece||t.hit>0;t.Uzaklik(q,golge);}if(t.dead&&R()<dt*3&&q<150)Puff(t.x,1,t.s-t.L*.4f,C_duman,(R()-.5f)*2,1.2f,0,1.3f,.7f,1.5f);}}
+   {float q=t.s-P.s;bool g=Gorunur(q);t.Gor(g);if(g){t.t.localPosition=new Vector3(t.x,t.ay+RollY(t.ra,t.fell?.2f:t.w,t.v_.r),q);t.t.localRotation=Depo.Y(t.rot)*Depo.Z(t.ra);t.bk.enabled=t.br||t.dead||gece||t.hit>0;t.Uzaklik(q,golge);t.Don(t.fell?0:t.v,dt);}if(t.dead&&R()<dt*3&&q<150)Puff(t.x,1,t.s-t.L*.4f,C_duman,(R()-.5f)*2,1.2f,0,1.3f,.7f,1.5f);}}
   ChainTick(dt);
-  for(int i=0;i<OP.Length;i++){var o=OP[i];o.s+=o.v*dt;float k=o.s-P.s;if(k<-115)o.s=P.s+430+R()*60;if(k>520)o.s=P.s+R()*400;k=o.s-P.s;bool g=Gorunur(k)&&KarsiX(o)&&!(seyrek&&i%2>0);o.Gor(g);if(g){o.t.localPosition=new Vector3(o.x,0,k);o.Uzaklik(k,false);}}
-  foreach(var o in MB){o.s+=o.v*dt;float k=o.s-P.s;if(k<-120)o.s=P.s+430+R()*150;if(k>620)o.s=P.s-110;k=o.s-P.s;bool g=Gorunur(k-10)&&Yol.Metrobus(o.s-14)&&Yol.Metrobus(o.s)&&Yol.Metrobus(o.s+14);o.Gor(g);if(g){o.t.localPosition=new Vector3(o.x,0,k);o.Uzaklik(k,false);}}}
+  for(int i=0;i<OP.Length;i++){var o=OP[i];o.s+=o.v*dt;float k=o.s-P.s;if(k<-115)o.s=P.s+430+R()*60;if(k>520)o.s=P.s+R()*400;k=o.s-P.s;bool g=Gorunur(k)&&KarsiX(o)&&!(seyrek&&i%2>0);o.Gor(g);if(g){o.t.localPosition=new Vector3(o.x,0,k);o.Uzaklik(k,false);o.Don(o.v,dt);}}
+  foreach(var o in MB){o.s+=o.v*dt;float k=o.s-P.s;if(k<-120)o.s=P.s+430+R()*150;if(k>620)o.s=P.s-110;k=o.s-P.s;bool g=Gorunur(k-10)&&Yol.Metrobus(o.s-14)&&Yol.Metrobus(o.s)&&Yol.Metrobus(o.s+14);o.Gor(g);if(g){o.t.localPosition=new Vector3(o.x,0,k);o.Uzaklik(k,false);o.Don(o.v,dt);}}}
  /* ---------- hasar ---------- */
  Deb Debris(Mesh g,Color? boya,float h,float x,float y,float s,float yaw,float vx,float vy,float vs){Deb d=DB[di++%DB.Length];for(int i=0;i<8&&d.on&&(d.rdr||d.surucu);i++)d=DB[di++%DB.Length];d.on=true;d.rdr=d.wk=d.surucu=false;d.l=14;d.h=h;d.x=x;d.y=Mathf.Max(h,y);d.s=s;d.vx=vx;d.vy=vy;d.vs=vs;d.ax=(R()-.5f)*14;d.ay=(R()-.5f)*9;d.az=(R()-.5f)*14;d.kc=.35f;d.rx=d.rz=0;d.ry=yaw;d.mf.sharedMesh=g;d.mr.enabled=true;T[0].Boya(d.mr,boya??Color.white);return d;}
  void Fly(AracModel v,int i,Color c,float x,float y,float s,float yaw,float hiz,float dx,float dz){var(m,o,h)=v.Kopuk(i);float cs=Mathf.Cos(yaw),sn=Mathf.Sin(yaw),oz=-o.z,px=o.x*cs+oz*sn,pz_=oz*cs-o.x*sn;Debris(m,c,h,x+px,y+o.y,s-pz_,yaw,dx*(2+R()*4)+(R()-.5f)*3,2.5f+R()*4.5f,hiz*(.75f+R()*.35f)-dz*(1+R()*3));}

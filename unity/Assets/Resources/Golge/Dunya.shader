@@ -1,12 +1,14 @@
 // Bütün dünya yüzeyleri. Malzeme türü normal.w içinde (Insa sabitleri), dokular tek dizide (_SkYuzey).
 Shader "SK/Dunya"{
-Properties{_Boya("Boya",Color)=(1,1,1,1) _Arac("Araç",Float)=0 _Parlak("Parlaklık",Float)=.6 _SisK("Sis uzaklık çarpanı",Float)=1 [Enum(UnityEngine.Rendering.CullMode)]_Yuz("Yüz",Float)=2}
+Properties{_Boya("Boya",Color)=(1,1,1,1) _Arac("Araç",Float)=0 _Parlak("Parlaklık",Float)=.6 _Teker("Teker (cos,sin,bulanıklık,yarıçap)",Vector)=(1,0,0,0) _SisK("Sis uzaklık çarpanı",Float)=1 [Enum(UnityEngine.Rendering.CullMode)]_Yuz("Yüz",Float)=2}
 SubShader{Tags{"RenderType"="Opaque" "Queue"="Geometry"}
 CGINCLUDE
 #pragma target 3.5
 #include "Ortak.cginc"
-float4 _Boya;float _Arac,_Parlak;
-struct appdata{float4 vertex:POSITION;float4 normal:NORMAL;float4 color:COLOR;};
+float4 _Boya,_Teker;float _Arac,_Parlak;
+struct appdata{float4 vertex:POSITION;float4 normal:NORMAL;float4 color:COLOR;float2 dingil:TEXCOORD0;};
+// Teker köşeleri: dingil = (yarıçap, z). Ayrı teker nesnesinde _Teker.w yarıçaptır ve dönüş nesneden gelir.
+float tekerDon(inout float3 p,inout float3 n,float2 q){if(_Arac<.5)return 0.;if(_Teker.w>0.)return length(p.yz)/_Teker.w;if(q.x<.01)return 0.;float2 e=p.yz-q,c=_Teker.xy;if(dot(c,c)<.5)c=float2(1.,0.);p.yz=q+float2(e.x*c.x-e.y*c.y,e.x*c.y+e.y*c.x);n.yz=float2(n.y*c.x-n.z*c.y,n.y*c.y+n.z*c.x);return length(e)/q.x;}
 ENDCG
 Pass{Tags{"LightMode"="ForwardBase"} Cull [_Yuz]
 CGPROGRAM
@@ -14,13 +16,13 @@ CGPROGRAM
 #pragma fragment frag
 #pragma multi_compile_fwdbase nolightmap nodynlightmap nodirlightmap novertexlight
 #include "AutoLight.cginc"
-struct v2f{float4 pos:SV_POSITION;float4 col:TEXCOORD4;float4 w:TEXCOORD0;float4 n:TEXCOORD1;float3 gor:TEXCOORD2;SHADOW_COORDS(3)};
-v2f vert(appdata v){v2f o;float3 w=mul(unity_ObjectToWorld,float4(v.vertex.xyz,1.)).xyz,b=skBuk(w);
+struct v2f{float4 pos:SV_POSITION;float4 col:TEXCOORD4;float4 w:TEXCOORD0;float4 n:TEXCOORD1;float4 gor:TEXCOORD2;SHADOW_COORDS(3)};
+v2f vert(appdata v){v2f o;float tk=tekerDon(v.vertex.xyz,v.normal.xyz,v.dingil);float3 w=mul(unity_ObjectToWorld,float4(v.vertex.xyz,1.)).xyz,b=skBuk(w);
  float3 n=normalize(mul((float3x3)unity_ObjectToWorld,v.normal.xyz));
  o.w=float4(w,skSisK(b));o.n=float4(n,v.normal.w*127.);
  // boyalı köşelerde renk çarpan olarak saklı: 0,5 = boyanın kendisi
  o.col=float4(v.color.a>.5?saturate(_Boya.rgb*v.color.r*2.):v.color.rgb,v.color.a*255.);
- o.gor=b-_WorldSpaceCameraPos;
+ o.gor=float4(b-_WorldSpaceCameraPos,tk);
  v.vertex=mul(unity_WorldToObject,float4(b,1.));o.pos=UnityWorldToClipPos(b);TRANSFER_SHADOW(o);return o;}
 // Pencere: q cam içi 0..1, boy metre, rs rastgele, vt bakışın duvar düzlemindeki eğimi. Söve derinliği ve perde ötelemeyle hesaplanır.
 void pencere(float2 q,float2 boy,float rs,float2 vt,float2 fw,out float3 alb,out float cam,out float isikli){
@@ -34,7 +36,7 @@ void pencere(float2 q,float2 boy,float rs,float2 vt,float2 fw,out float3 alb,out
  alb=lerp(yan,lerp(oda,cerc,cr),rv);cam=rv*(1.-cr);isikli=cam*(.35+.65*max(per,1.-z.y*.6));}
 float4 frag(v2f i,fixed yuz:VFACE):SV_Target{
  int k=(int)(i.n.w+.5);float3 n=normalize(i.n.xyz);if(_Arac>.5&&yuz<0.)n=-n;float3 n0=n;
- float3 w=i.w.xyz,ek=float3(0.,0.,0.);float2 gp=float2(w.x,w.z+_SkS);float uzk=length(i.gor);float3 vd=i.gor/uzk;
+ float3 w=i.w.xyz,ek=float3(0.,0.,0.);float2 gp=float2(w.x,w.z+_SkS);float uzk=length(i.gor.xyz);float3 vd=i.gor.xyz/uzk;
  float golge=SHADOW_ATTENUATION(i);float3 sisR=skSisR(vd);
  if(k==3)return float4(lerp(i.col.rgb,sisR,i.w.w*.85),1.);
  float3 d=i.col.rgb*i.col.rgb;
@@ -47,11 +49,12 @@ float4 frag(v2f i,fixed yuz:VFACE):SV_Target{
  float yk=0.,yl=2.,sp=0.,spk=0.,sg=60.,ao=1.;float3 f0=1.;
  #define EG(s) n=normalize(n+(ust>.5?float3(tn.x,0.,tn.y):float3(T.x*tn.x,tn.y,T.y*tn.x))*(s))
  if(_Arac>.5){
+  if(i.gor.w>0.&&i.gor.w<.72){float q=i.gor.w;d=lerp(d,float3(1.,1.,1.)*(lerp(.40,.16,smoothstep(.12,.55,q))+.22*smoothstep(.62,.66,q)),_Teker.z);}// hızlı dönen jant
   float boyali=step(50.,i.col.a);float v0=saturate(dot(-vd,n)),fr=pow(1.-v0,5.);ao=saturate(.30+w.y*1.15);
   if(k==1){// cam ve far camı: koyu, keskin yansımalı
-   float kir=max(d.r-max(d.g,d.b)*1.6,0.);bool far=(d.r+d.g+d.b)>.6;d=far?d*.5:kir>.01?d*float3(1.1,.7,.7):d*.35;if(kir>.01)ek=float3(.16,.006,.008)*(.6+.4*step(.5,frac(w.y*28.)));yk=far?.5:.10+.90*fr;yl=0.;spk=3.;sg=420.;
+   float kir=max(d.r-max(d.g,d.b)*1.6,0.);bool far=(d.r+d.g+d.b)>.6;d=far?d*.5:kir>.01?d*float3(.62,.3,.3):d*.35;if(kir>.01)ek=float3(.10,.003,.004)*(.6+.4*step(.5,frac(w.y*28.)));yk=far?.5:.10+.90*fr;yl=0.;spk=3.;sg=420.;
   }else if(boyali>.5){// boya: metalik pul, vernik, kenarlarda koyulaşma
-   float pul=hh(floor(w.xy*420.+w.z*310.));d*=.80+.30*v0;d*=lerp(1.,.86+.28*pul,saturate(1.4-uzk*.12)*.6);yk=(.045+.90*fr)*_Parlak*1.25;yl=1.;spk=2.2*_Parlak;sg=380.;sp=.10*_Parlak;
+   float pul=hh(floor(w.xy*420.+w.z*310.));d*=.80+.30*v0;d*=lerp(1.,.86+.28*pul,saturate(1.4-uzk*.12)*.6);yk=(.06+.90*fr)*_Parlak*1.25;yl=.6;spk=2.2*_Parlak;sg=380.;sp=.10*_Parlak;
   }else{float pr=max(d.r,max(d.g,d.b));float mt=smoothstep(.28,.5,pr)*(1.-step(.12,pr-min(d.r,min(d.g,d.b))));yk=lerp(.02+.18*fr,.42,mt);d*=1.-mt*.45;yl=lerp(4.5,3.,mt);spk=lerp(.10,1.,mt);sg=lerp(18.,90.,mt);}
  }else if(k==5){// asfalt: agrega, teker izi, yama, çatlak
   float yakin=saturate(1.3-uzk*.03);float ln=abs(frac((gp.x+6.8)/3.4)-.5),iz=smoothstep(.13,.0,abs(ln-.24));float mk=mz-1.;d*=lerp(1.,bz,.85)*(1.+mk*.75)*(1.-iz*.20);

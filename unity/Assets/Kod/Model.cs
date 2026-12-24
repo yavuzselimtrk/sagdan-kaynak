@@ -2,20 +2,23 @@ using System.Collections.Generic;using System.IO;using System.Text;using UnityEn
 namespace SK{
 /// <summary>Köşe verisi: konum, normal (w = malzeme türü), renk (a = 255 ise boyanabilir).</summary>
 public class HamMesh{
- public Vector3[] p;public uint[] n;public Color32[] c;public int[] op,tr,yp;
+ public Vector3[] p;public uint[] n;public Color32[] c;public int[] op,tr,yp;/// <summary>Teker köşelerinde (yarıçap, dingil z); yoksa null.</summary>
+ public Vector2[] u;
  static uint[] U(BinaryReader r,int n){var b=r.ReadBytes(n*4);var u=new uint[n];System.Buffer.BlockCopy(b,0,u,0,b.Length);return u;}
  static int[] I(BinaryReader r,int n,bool genis){var o=new int[n];if(genis){var b=r.ReadBytes(n*4);System.Buffer.BlockCopy(b,0,o,0,b.Length);}else{var b=r.ReadBytes(n*2);for(int i=0;i<n;i++)o[i]=b[i*2]|b[i*2+1]<<8;}return o;}
  public static HamMesh Oku(BinaryReader r){int n=r.ReadInt32();var h=new HamMesh{p=new Vector3[n],c=new Color32[n]};var f=new float[n*3];System.Buffer.BlockCopy(r.ReadBytes(n*12),0,f,0,n*12);for(int i=0;i<n;i++)h.p[i]=new Vector3(f[i*3],f[i*3+1],f[i*3+2]);h.n=U(r,n);var c=r.ReadBytes(n*4);for(int i=0;i<n;i++)h.c[i]=new Color32(c[i*4],c[i*4+1],c[i*4+2],c[i*4+3]);int a=r.ReadInt32(),b=r.ReadInt32();h.op=I(r,a,n>65535);h.tr=I(r,b,n>65535);return h;}
- public HamMesh Kopya()=>new(){p=(Vector3[])p.Clone(),n=(uint[])n.Clone(),c=(Color32[])c.Clone(),op=op,tr=tr};
+ public HamMesh Kopya()=>new(){p=(Vector3[])p.Clone(),n=(uint[])n.Clone(),c=(Color32[])c.Clone(),op=op,tr=tr,u=u};
  public static HamMesh Birles(IList<HamMesh> l,bool[] var=null){int n=0,a=0,b=0;for(int i=0;i<l.Count;i++){if(var!=null&&!var[i])continue;n+=l[i].p.Length;a+=l[i].op.Length;b+=l[i].tr.Length;}
-  var h=new HamMesh{p=new Vector3[n],n=new uint[n],c=new Color32[n],op=new int[a],tr=new int[b]};n=a=b=0;for(int i=0;i<l.Count;i++){if(var!=null&&!var[i])continue;var x=l[i];x.p.CopyTo(h.p,n);x.n.CopyTo(h.n,n);x.c.CopyTo(h.c,n);for(int k=0;k<x.op.Length;k++)h.op[a+k]=x.op[k]+n;for(int k=0;k<x.tr.Length;k++)h.tr[b+k]=x.tr[k]+n;n+=x.p.Length;a+=x.op.Length;b+=x.tr.Length;}return h;}
+  var h=new HamMesh{p=new Vector3[n],n=new uint[n],c=new Color32[n],op=new int[a],tr=new int[b],u=new Vector2[n]};n=a=b=0;for(int i=0;i<l.Count;i++){if(var!=null&&!var[i])continue;var x=l[i];x.p.CopyTo(h.p,n);x.n.CopyTo(h.n,n);x.c.CopyTo(h.c,n);x.u?.CopyTo(h.u,n);for(int k=0;k<x.op.Length;k++)h.op[a+k]=x.op[k]+n;for(int k=0;k<x.tr.Length;k++)h.tr[b+k]=x.tr[k]+n;n+=x.p.Length;a+=x.op.Length;b+=x.tr.Length;}return h;}
  public static readonly VertexAttributeDescriptor[] VD={new(VertexAttribute.Position,VertexAttributeFormat.Float32,3,0),new(VertexAttribute.Normal,VertexAttributeFormat.SNorm8,4,1),new(VertexAttribute.Color,VertexAttributeFormat.UNorm8,4,2)};
+ static readonly VertexAttributeDescriptor[] VT={VD[0],VD[1],VD[2],new(VertexAttribute.TexCoord0,VertexAttributeFormat.Float32,2,3)};
+ public HamMesh Dingil(){if(p.Length==0)return this;Vector3 a=p[0],b=p[0];foreach(var q in p){a=Vector3.Min(a,q);b=Vector3.Max(b,q);}var d=new Vector2((a.y+b.y)/2,(a.z+b.z)/2);u=new Vector2[p.Length];System.Array.Fill(u,d);return this;}
  public const MeshUpdateFlags YOK=MeshUpdateFlags.DontValidateIndices|MeshUpdateFlags.DontRecalculateBounds;
- public Mesh Kur(Mesh m=null,bool sabit=false){m??=new Mesh();int v=p.Length;m.Clear();m.SetVertexBufferParams(v,VD);if(v>0){m.SetVertexBufferData(p,0,0,v,0,YOK);m.SetVertexBufferData(n,0,0,v,1,YOK);m.SetVertexBufferData(c,0,0,v,2,YOK);}
+ public Mesh Kur(Mesh m=null,bool sabit=false){m??=new Mesh();int v=p.Length;m.Clear();m.SetVertexBufferParams(v,u!=null?VT:VD);if(v>0){m.SetVertexBufferData(p,0,0,v,0,YOK);m.SetVertexBufferData(n,0,0,v,1,YOK);m.SetVertexBufferData(c,0,0,v,2,YOK);if(u!=null)m.SetVertexBufferData(u,0,0,v,3,YOK);}
   m.indexFormat=v>65535?IndexFormat.UInt32:IndexFormat.UInt16;m.subMeshCount=yp!=null?3:2;if(yp!=null)m.SetIndices(yp,MeshTopology.Triangles,2,false);m.SetIndices(op,MeshTopology.Triangles,0,false);m.SetIndices(tr,MeshTopology.Triangles,1,false);
   if(v>0){Vector3 a=p[0],b=p[0];foreach(var q in p){a=Vector3.Min(a,q);b=Vector3.Max(b,q);}var bo=new Bounds();bo.SetMinMax(a,b);m.bounds=bo;}
   if(sabit)m.UploadMeshData(true);return m;}
- public HamMesh Ortala(out Vector3 o,out float h){if(p.Length==0){o=Vector3.zero;h=.1f;return this;}Vector3 a=p[0],b=p[0];foreach(var q in p){a=Vector3.Min(a,q);b=Vector3.Max(b,q);}o=(a+b)/2;var s=b-a;h=Mathf.Min(s.x,Mathf.Min(s.y,s.z))/2+.02f;var y=Kopya();for(int i=0;i<y.p.Length;i++)y.p[i]-=o;return y;}
+ public HamMesh Ortala(out Vector3 o,out float h){if(p.Length==0){o=Vector3.zero;h=.1f;return this;}Vector3 a=p[0],b=p[0];foreach(var q in p){a=Vector3.Min(a,q);b=Vector3.Max(b,q);}o=(a+b)/2;var s=b-a;h=Mathf.Min(s.x,Mathf.Min(s.y,s.z))/2+.02f;var y=Kopya();y.u=null;for(int i=0;i<y.p.Length;i++)y.p[i]-=o;return y;}
  static uint Paket(Vector3 v,uint eski)=>(uint)(byte)(sbyte)Mathf.RoundToInt(v.x*127)|(uint)(byte)(sbyte)Mathf.RoundToInt(v.y*127)<<8|(uint)(byte)(sbyte)Mathf.RoundToInt(v.z*127)<<16|eski&0xff000000u;
  static float H3(float x,float y,float z){float s=Mathf.Sin(x*127.1f+y*311.7f+z*74.7f)*4375.85f;return(s-Mathf.Floor(s))*2-1;}
  /// <summary>Darbe noktasının çevresini içeri göçertir.</summary>
@@ -26,12 +29,12 @@ public class HamMesh{
 }
 public class AracModel{
  public string ad;public float L,w,r,wr,wz,H,plakaY,pz;public bool kasa,moto,boyali;public HamMesh[] par;public string[] parAd;public Mesh tam,fren,uzak;
- public Mesh teker,tekerArka,surucu,altGolge;public HamMesh surucuH;public float lm=.8f,ag=1,tekX;public Vector3 egz;
+ public float tr=.34f;public Mesh teker,tekerArka,surucu,altGolge;public HamMesh surucuH;public float lm=.8f,ag=1,tekX;public Vector3 egz;
  readonly Dictionary<int,(Mesh,Vector3,float)> kop=new();
  public (Mesh m,Vector3 c,float h) Kopuk(int i){if(!kop.TryGetValue(i,out var k)){var h=par[i].Ortala(out var c,out var y);k=(h.Kur(),c,y);kop[i]=k;}return k;}
  public int Par(string a)=>System.Array.IndexOf(parAd,a);
  public static AracModel Oku(BinaryReader r,string ad){var m=new AracModel{ad=ad,L=r.ReadSingle(),w=r.ReadSingle(),r=r.ReadSingle(),wr=r.ReadSingle(),wz=r.ReadSingle(),H=r.ReadSingle(),plakaY=r.ReadSingle(),pz=r.ReadSingle(),kasa=r.ReadInt32()==1,moto=r.ReadInt32()==1};
-  var g=HamMesh.Oku(r);int n=r.ReadInt32();m.par=new HamMesh[n+1];m.parAd=new string[n+1];m.par[0]=g;m.parAd[0]="";for(int i=1;i<=n;i++){m.parAd[i]=Depo.Yazi(r);m.par[i]=HamMesh.Oku(r);}
+  var g=HamMesh.Oku(r);int n=r.ReadInt32();m.par=new HamMesh[n+1];m.parAd=new string[n+1];m.par[0]=g;m.parAd[0]="";for(int i=1;i<=n;i++){m.parAd[i]=Depo.Yazi(r);m.par[i]=HamMesh.Oku(r);if(m.parAd[i][0]=='w')m.par[i].Dingil();if(m.parAd[i][0]=='w'&&m.par[i].u?.Length>0)m.tr=m.par[i].u[0].x;}
   m.fren=HamMesh.Oku(r).Kur(null,true);m.uzak=HamMesh.Oku(r).Kur(null,true);m.tam=HamMesh.Birles(m.par).Kur(null,true);return m;}
 }
 /// <summary>Bir aracın ezilebilen, parça kaybedebilen kendine ait gövdesi.</summary>
