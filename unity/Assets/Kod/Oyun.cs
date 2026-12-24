@@ -31,7 +31,7 @@ public partial class Oyun:MonoBehaviour{
   t=sc=cash=ct=km=shake=slow=horn=us=cln=evt=wtMax=oc=0;combo=nm=kay=fin=cr=emn=hur=tas=chMax=0;em=0;ab=false;uw=false;uwn=0;mu=1;pt="";slw=false;slh=0;cnt=0;wnd=false;dyn=22;hvn=0;arm=false;bomb=0;fareVar=false;wed=20+R()*25;mel=0;lg=0;sq=false;vr=false;cn=0;ptT=12;chT=25+R()*25;
   Yol.Ds=z.s*40.0;Sifirla(45,1.7f);foreach(var d in DB)d.Kapat();CopKapat();PolSifirla();MotoSifirla();if(D.hava==4)SetTime();YamaSifirla();IzSil();YolSifirla();zi=Yol.At(P.s).i;s0=P.s;time=Mathf.Max(58,Mathf.Round(Yol.Kalan(P.s)/26)+8);cd=3.2f;P.v=0;eds=P.s+700;edsOk=1;if(m=="kaos")time=90;
   if(m=="yaris")YarisKur();foreach(var q in T)if(Mathf.Abs(q.s-P.s)<60)Dogur(q,120,430);ui.Goster("hud");
-  Say(m switch{"mesai"=>"Patron aradı, masanı soruyor. Bas!","sonsuz"=>"Yol senin. Kaportaya dikkat.","polis"=>"Polis peşinde! Durma, yavaşlarsan yakalanırsın.","kaos"=>"90 saniye! Ne kadar hurda, o kadar para.","bomba"=>"Arabada hız bombası var. 80’in altına düşme!","yolcu"=>"Işıklı halkada bekleyen yolcuyu al.",_=>"5 kilometre. İlk üçe ödül var."},3.5f);}
+  Say(m switch{"mesai"=>"Patron aradı, masanı soruyor. Bas!","sonsuz"=>"Yol senin. Kaportaya dikkat.","polis"=>"İleride devriye var. 110’u geçersen peşine takılır.","kaos"=>"90 saniye! Ne kadar hurda, o kadar para.","bomba"=>"Arabada hız bombası var. 80’in altına düşme!","yolcu"=>"Işıklı halkada bekleyen yolcuyu al.",_=>"5 kilometre. İlk üçe ödül var."},3.5f);}
  public void MolaVer(){if(st!=Durum.Oyun)return;st=Durum.Mola;K.Sil();SesKes();ui.Goster("mola");}
  public void Devam(){if(st!=Durum.Mola)return;st=Durum.Oyun;Kayit.Yaz();ui.Goster("hud");}
  void OnApplicationPause(bool p){if(p&&st!=Durum.Yukleniyor){MolaVer();Kayit.Yaz();}}
@@ -83,7 +83,7 @@ public partial class Oyun:MonoBehaviour{
   if(mode=="yaris"){float L=s0+5000;foreach(var r in RV)if(r.fin==0&&r.s>=L)r.fin=++fin;if(P.s>=L){int p=fin+1;Over(p==1?"Birinci geldin":p+". bitirdin",p<4?"Ödül cebinde, çaylar senden.":"Trafik vardı dersin.",p);}}}
  /* oyuncunun trafikle teması ve kıl payı geçişler */
  void Temas(){for(int n=0;n<act.Count;n++){var o=act[n];if(st!=Durum.Oyun)return;if(P.y>o.v_.r*.7f+o.ay){o.pd=o.s-P.s;continue;}float d=o.s-P.s,dx=o.x-P.x,ol=o.L/2+yBoy,ow=o.w+yEn;
-   if(Mathf.Abs(d)<ol-.1f&&Mathf.Abs(dx)<ow-.06f){float px=ow-Mathf.Abs(dx),pz=ol-Mathf.Abs(d),rv=P.v-o.v;
+   if(Mathf.Abs(d)<ol-.1f&&Mathf.Abs(dx)<ow-.06f){float px=ow-Mathf.Abs(dx),pz=ol-Mathf.Abs(d),rv=P.v-o.v;if(PolTemas(o,d,dx,ol,ow)){o.pd=o.s-P.s;continue;}
     if(px<pz&&px<.9f){float s=dx>0?1:-1;P.x-=s*px*.6f;o.x+=s*px*.5f;if(P.inv<=0){Link(o,null,true);float q=4+Mathf.Abs(P.vx)*1.2f;SmashT(o,q,s>0?'L':'R',-d*.5f);Crash(q,o,s>0?'R':'L',-d*.5f);P.inv=.6f;}P.vx=-s*2.5f;if(!o.r){o.hit=1;o.vx=s*3;o.rv=s*.4f*(R()-.2f);}}
     else if(d>0){P.s=o.s-ol;if(P.inv<=0&&rv>2){Link(o,null,true);SmashT(o,rv,'B',-dx*.5f);if(rv>9&&R()<.3f)Launch(o,rv);Crash(rv,o,'F',dx*.5f);P.inv=1;}if(rv>9){o.dead=false;o.hit=2;o.vx=(dx!=0?dx:R()-.5f)>0?3:-3;o.rv=o.r?0:(R()-.5f)*3.4f;}float mp=PlKG(),mt=Kg(o),nv=o.v+rv*Mathf.Max(.12f,(mp-.15f*mt)/(mp+mt));if(rv>1)o.v=Mathf.Max(o.v,o.v+rv*1.15f*mp/(mp+mt));if(rv>6&&rv<=9&&!o.r)o.ps=3;P.v=Mathf.Max(0,Mathf.Min(P.v,nv));}
     else if(d<0){o.s=P.s-ol;if(P.inv<=0&&o.v-P.v>5){float q=o.v-P.v;SmashT(o,q,'F',-dx*.5f);Crash(q*.8f,o,'B',dx*.5f);P.inv=1;}o.v=Mathf.Min(o.v,P.v*.9f);}}
