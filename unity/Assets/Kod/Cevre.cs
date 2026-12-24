@@ -82,7 +82,7 @@ public class Cevre{
   int ilk=y.on?1:0,son=n-1-(y.son?1:0);var asf=y.k<6?ASF2:R(0x58585a);var rozet=Ton(BET,.92f);
   if(y.kapB)YolSonu(p[0]+Vector3.up*(h[0]-p[0].y),p[0]-p[1],w);if(y.kapS)YolSonu(p[n-1]+Vector3.up*(h[n-1]-p[n-1].y),p[n-1]-p[n-2],w);
   for(int i=ilk;i<son;i++){var a=p[i];var d=p[i+1];if(bag){float m_=(a.z+d.z)/2;if(m_<0||m_>=40)continue;}a.y=h[i];d.y=h[i+1];var na=Y(i);var nd=Y(i+1);var A=a-na*w;var B=a+na*w;var C=d+nd*w;var D=d-nd*w;var m=(a+d)/2;float ux=Mathf.Abs(m.x),uzun=(d-a).magnitude;
-   Orta(a,d,w);b.Dort(A,B,C,D,Vector3.up,asf,ASFALT);float yr=Yer(m.x,m.z);int ic=Mathf.Clamp((int)(m.z/10),0,3);bool viy=Tr(ic)==1,k=y.kop[i]&&y.kop[i+1]&&(m.y-yr>1.5f||viy);bool yakin=ux<80;
+   Orta(a,d,w);b.Dort(A,B,C,D,Vector3.up,asf,ASFALT);float yr=Yer(m.x,m.z);int ic=Mathf.Clamp((int)(m.z/10),0,3);bool viy=Tr(ic)==1,k=y.kop[i]&&y.kop[i+1]&&(m.y-yr>1.5f||viy);{float yk=w*Mathf.Abs(na.x)+Mathf.Abs(d.x-a.x)*.5f+.6f;if(!bag&&m.y>3.2f&&m.x-yk<G(ic)+1.5f&&m.x+yk>SolKen(ic)-1.2f)k=true;}bool yakin=ux<80;
    if(yakin&&y.k<6&&uzun>1){// yol çizgileri
     void Cz(float x,float g,float t0,float t1){var o=Vector3.up*.014f;Vector3 P(Vector3 e,Vector3 nn,float q)=>e+nn*(x+q);var e0=Vector3.Lerp(a,d,t0);var e1=Vector3.Lerp(a,d,t1);var n0=Vector3.Lerp(na,nd,t0);var n1=Vector3.Lerp(na,nd,t1);b.Dort(P(e0,n0,-g)+o,P(e0,n0,g)+o,P(e1,n1,g)+o,P(e1,n1,-g)+o,Vector3.up,BEYAZ);}
     foreach(int s in new[]{-1,1}){if(!BaskaYol(m+na*(s*(w-.25f)),y,.1f))Cz(s*(w-.28f),.07f,0,1);}
