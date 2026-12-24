@@ -37,5 +37,19 @@ float3 skYansi(float3 r,float lod){float3 k=skPus(r);if(r.y>0.){float4 b=skBulut
  if(_SkTun>.01){float q=abs(r.x)/max(r.y,.02);float3 t=.05+float3(1.6,1.45,1.15)*smoothstep(.12,.0,abs(q-.55))*step(.02,r.y);k=lerp(k,t,_SkTun);}return k;}
 // gece yol lambaları: direkler her 40 metrede bir (Cevre.Lambalar, z=15), ışık yolda havuz havuz düşer
 float3 skLamba(float3 w,float ny){float g=smoothstep(.3,1.,_SkGece)*(1.-_SkTun);if(g<.01)return float3(0.,0.,0.);float d=(frac((w.z+_SkS-15.)/40.+.5)-.5)*40.,x=w.x+2.;return float3(1.,.74,.42)*(g*(.10+.62*exp(-d*d/150.))*exp(-x*x/300.)*saturate((12.5-w.y)*.12)*(ny*.45+.55));}
+// gece yansımada geçip giden yol lambaları (araç, cam ve ıslak yol)
+float3 skLambaY(float3 w,float3 r){float g=smoothstep(.3,1.,_SkGece)*(1.-_SkTun);if(g<.01||r.y<.04)return float3(0.,0.,0.);float t=(11.5-w.y)/r.y,x=w.x+r.x*t,z=w.z+_SkS+r.z*t;float dz=(frac((z-15.)/40.+.5)-.5)*40.,dx=min(abs(x+5.),abs(x-8.));return float3(1.,.72,.40)*(g*7.*exp(-dz*dz/(1.5+t*.10))*exp(-dx*dx/(1.2+t*.05))*saturate(1.6-t*.014));}
+// yansımada yol kenarındaki yapılar: yolla birlikte akar
+float3 skYanY(float3 k,float3 w,float3 r){float ax=abs(r.x)+.002,sg=r.x>0.?1.:-1.,t=(27.-w.x*sg)/ax,h=w.y+r.y*t,u=(w.z+_SkS+r.z*t)/13.,b=floor(u),f=frac(u),rs=hh(float2(b,sg*3.+9.));float H=3.+15.*rs*rs+step(.92,f)*-9.;float ko=smoothstep(H+.7,H-.7,h)*smoothstep(-.4,.2,h)*saturate(2.-t*.012)*(1.-_SkDeniz)*(1.-_SkTun);
+ float3 s=(skOrtam(.2)+skGunes()*(sg*_SkGunesY.x<0.?.55:.12))*lerp(float3(.30,.27,.23),float3(.10,.13,.08),step(.72,frac(rs*7.)));float pn=step(.35,frac(f*4.))*step(.4,frac(h/3.));s*=1.-.45*pn;s+=float3(1.,.6,.25)*(pn*step(.62,hh(float2(b*4.+floor(f*4.),floor(h/3.))))*_SkPencere*.7);return lerp(k,s,ko);}
+// ---- rüzgâr: _SkRuz = yön x, yön z, güç, alınan yol. Esinti yol boyunca dalga dalga ilerler ----
+float4 _SkRuz,_SkRuzP;
+float skEsinti(float2 p){float F=_SkRuz.w;return saturate(.42+.30*sin(p.y*.0736311+p.x*.11-F*.9)+.24*sin(p.y*.0282252-p.x*.06-F*.52+1.7)+.12*sin(p.y*.2098447+p.x*.31-F*2.1));}
+// h: bitkinin kökünden yükseklik (m), yum: dal yumuşaklığı (ot ve çalı)
+float3 skEg(float3 w,float h,float yum){float2 p=float2(w.x,w.z+_SkS),y=_SkRuz.xy;float s=_SkRuz.z,g=skEsinti(p),f=p.x*.23+p.y*.2098447;float b=(h*sqrt(h)*.017+min(h,1.6)*yum)*s,q=b*(.20+1.05*g+.24*sin(_SkT*2.1+f)*(.35+g)),l=b*.20*sin(_SkT*1.43+f*1.3);
+ float2 e=y*q+float2(-y.y,y.x)*l;if(yum>.05){float dz=w.z+4.;e.x+=sign(w.x-_SkRuzP.x)*min(h,.8)*.55*_SkRuzP.y*exp(-dz*dz*.012)*saturate(1.6-abs(w.x-_SkRuzP.x)*.12)*(.6+.4*sin(_SkT*17.+f*9.));}
+ w.xz+=e;w.y-=dot(e,e)/(h*2.+.8);return w;}
+// su birikintisinde yağmur halkaları
+float2 skHalka(float2 p){float2 c=floor(p),f=frac(p)-.5;float h=hh(c+.7),t=frac(_SkT*1.15+h*7.);float2 v=f-(float2(hh(c+3.1),hh(c+7.7))-.5)*.5;float l=length(v),r=t*.42;return v/(l+.01)*(sin((l-r)*46.)*smoothstep(.085,0.,abs(l-r))*(1.-t));}
 float3 skSisR(float3 d){return lerp(skPus(d),_SkSisR.rgb,_SkTun);}
 #endif
