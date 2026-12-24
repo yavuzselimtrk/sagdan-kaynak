@@ -11,7 +11,7 @@ public class Paket{public readonly string k,ad,resim;public readonly int elmas,p
 public static class Magaza{
  public static IOdeme Odeme;
  // k: Play Console'da açılacak ürün kimliği
- public static readonly Paket[] Elmas={new("elmas_60","Bir avuç","urun:elmas1",60,0),new("elmas_160","Yığın","urun:elmas2",160,0),new("elmas_360","Kese","urun:elmas3",360,0,"Çok seçilen"),new("elmas_800","Sandık","urun:elmas4",800,0),new("elmas_2000","Hazine","urun:elmas5",2000,0,"En avantajlı")};
+ public static readonly Paket[] Elmas={new("elmas_60","Bir avuç","urun:elmas1",60,0),new("elmas_160","Yığın","urun:elmas2",160,0),new("elmas_360","Kese","urun:elmas3",360,0),new("elmas_800","Sandık","urun:elmas4",800,0),new("elmas_2000","Hazine","urun:elmas5",2000,0,"En büyük")};
  // elmasla alınan oyun parası
  public static readonly Paket[] Para={new("para_1","Harçlık","urun:para1",10,5000),new("para_2","Maaş","urun:para2",40,22000),new("para_3","İkramiye","urun:para3",100,60000),new("para_4","Çanta","urun:para4",250,165000)};
  public static readonly (int para,int elmas)[] Hediye={(500,0),(0,3),(1000,0),(0,5),(2000,0),(0,8),(3000,15)};

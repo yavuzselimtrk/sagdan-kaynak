@@ -20,7 +20,7 @@ float3 oda(float3 r,float yum){float az=atan2(r.x,-r.z),el=asin(clamp(r.y,-1.,1.
  k+=float3(1.,1.,1.)*1.3*smoothstep(1.15-y,1.25+y,el);k+=float3(.9,.95,1.)*1.2*kutuI(float2(abs(az),el),float2(2.75,.35),float2(.5,.12),y);
  return lerp(k,float3(.10,.11,.13)*(1.2+r.y),smoothstep(.03+yum*.3,-.10-yum*.3,r.y));}
 float4 frag(v2f i):SV_Target{int k=(int)(i.n.w+.5);float3 n=normalize(i.n.xyz),v=normalize(i.w-_WorldSpaceCameraPos),d=i.c*i.c;
- if(k==9){float2 p=(i.w.xz-_Golge.xy)/_Golge.zw;float q=dot(p,p),g=exp(-q*1.35)*.86+exp(-q*.35)*.10;float2 e=i.w.xz/_Olcek;float is=exp(-dot(e,e)*.55);float3 z=_Kart.rgb+float3(.150,.165,.185)*is;return float4(z*(1.-g),1.);}
+ if(k==9){float2 p=(i.w.xz-_Golge.xy)/_Golge.zw;float q=dot(p,p),g=exp(-q*1.35)*.86+exp(-q*.35)*.10;float2 e=i.w.xz/_Olcek;float is=exp(-dot(e,e)*.55);float3 z=_Kart.rgb+float3(.150,.165,.185)*is;float2 u=abs(i.pos.xy/_ScreenParams.xy-.5)*2.;return float4(lerp(_Kart.rgb,z*(1.-g),smoothstep(1.,.66,max(u.x,u.y))),1.);}
  if(k==6)return float4(skTon(d*2.2),1.);
  float gr=hh(floor(i.o.xy*340.)+floor(i.o.z*290.)),nz=nn(i.o.xz*34.+i.o.y*27.);float yum=.5,met=0.,f0=.04;float3 al=d;
  if(k==0){yum=.72;al*=.80+.3*nz;}
@@ -30,7 +30,7 @@ float4 frag(v2f i):SV_Target{int k=(int)(i.n.w+.5);float3 n=normalize(i.n.xyz),v
  else if(k==4){float2 q=abs(n.y)>.6?i.o.xz:abs(n.x)>.6?i.o.zy:i.o.xy;q*=46.;float2 h=floor(q);float t=fmod(abs(h.x+h.y),2.);float2 f=frac(q)-.5;al=lerp(float3(.010,.011,.013),float3(.055,.060,.068),t)*(1.-.5*dot(f,f));yum=.02;f0=.05;n=normalize(n+(t>.5?float3(.06,0.,.02):float3(-.02,.04,-.06)));}
  else if(k==5){float3 r=reflect(v,n),q=refract(v,n,.62);float3 ic=0.;for(int j=0;j<3;j++){float3 e=normalize(float3(hh(float2(j*3.1,floor(dot(n,float3(7.,13.,5.))*3.))),hh(float2(j*5.7,2.)),hh(float2(j,9.)))-.5);q=reflect(q,e);ic+=oda(normalize(q),.06)*(j==0?float3(.55,1.,1.):j==1?float3(.35,.75,1.):float3(.65,.65,1.));}
   float fr=.10+.90*pow(1.-saturate(dot(-v,n)),4.);float3 c=d*(.42+.55*ic)+oda(r,.02)*fr;return float4(skTon(c),1.);}
- else if(k==7){yum=.16;met=1.;al=lerp(al,al*(.85+.3*nz),.7);}
+ else if(k==7){yum=.22;met=.72;al=saturate(al*1.35+float3(.05,.03,0.))*(.92+.16*nz);}
  else if(k==8){yum=.80;al*=.72+.35*gr+.12*nz;}
  else if(k==10){yum=.85;al*=.92+.12*nz;}
  float c0=saturate(dot(-v,n)),fr=pow(1.-c0,5.);float3 L=normalize(float3(-.62,.72,-.62)),L2=normalize(float3(.85,.35,-.25));
