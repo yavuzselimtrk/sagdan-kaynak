@@ -104,7 +104,7 @@ public partial class Oyun{
    else if(m==3){gz=false;tr.position=new Vector3(P.x+jx*.5f,P.y+(big>0?1.75f:1.2f)*pvk+jy*.5f,pvL*.275f);tr.rotation=Depo.Y(P.yaw*.8f)*Depo.X(-.04f)*Depo.Z(pv.moto?P.ln*.5f:P.roll*.4f);fov=(nar?80:64)+P.v*.22f+(bo?8:0);}
    else if(m==4){tr.position=new Vector3(Le(p.x,P.x*.8f,M1(kd*5))+jx,Le(p.y,17+P.y+P.v*.08f,M1(kd*3)),Le(p.z,-10,M1(kd*3)));tr.LookAt(new Vector3(tr.position.x,0,10+P.v*.1f));fov=nar?70:52;}
    else{bool ya=m==1;float h=pv.moto?ya?1.7f:2.35f:ya?2:3.1f+big*.9f,z=(pv.moto?ya?3.6f:5.4f:ya?4.9f:7.4f)+Mathf.Max(0,pvL-4.6f)*.75f;tr.position=new Vector3(Le(p.x,P.x*.9f+P.vx*.05f,M1(kd*7))+jx,Le(p.y,h*(pvk>1?1.35f:1)+P.y*.9f,M1(kd*(P.y>0?7:4)))+jy,Le(p.z,-(z+P.v*.018f),M1(kd*4)));tr.LookAt(new Vector3(Le(tr.position.x,P.x,.6f)+Cl(Yol.X(38)*.21f,-1.6f,1.6f),(ya?1.35f:1.5f)+P.y*.75f,9));if(D.sarsinti)tr.rotation*=Depo.Z(pv.moto?(P.fall>0?0:P.ln*.08f):-P.roll*.32f);fov=genV=Le(genV,(nar?72:56)+P.v*.28f+(bo?9:0),M1(kd*4));}
-   fov=GenisAci(fov,w_/h_);if(!ic)KokpitKapat();if(!ic&&!K.back&&st==Durum.Oyun&&(m<2||m==5))KameraAc();}
+   if(!ic)fov=GenisAci(fov,w_/h_);else if(w_/h_>1.9f)fov=2*Mathf.Rad2Deg*Mathf.Atan(Mathf.Tan(fov*.5f*Mathf.Deg2Rad)*1.9f/(w_/h_));ui.IcGoster(ic&&!pv.moto);if(!ic)KokpitKapat();if(!ic&&!K.back&&st==Durum.Oyun&&(m<2||m==5))KameraAc();}
   if(mn){KokpitKapat();sonKM=-1;}
   cam.fieldOfView=Cl(fov,20,110);Kay(kay,mn?menuKayX:0);if(plB.gameObject.activeSelf!=gz)plB.gameObject.SetActive(gz);foreach(var w in pWheels){bool v=gz&&!w.lost;if(w.r.enabled!=v)w.r.enabled=v;}if(pv.moto)altGolge.GetComponent<MeshRenderer>().enabled=gz;}
 }

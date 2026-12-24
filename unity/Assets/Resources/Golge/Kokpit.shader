@@ -22,7 +22,7 @@ float4 frag(v2f i):SV_Target{
  float v0=saturate(dot(-vd,n)),fr=pow(1.-v0,5.);float2 u=float2(i.p.x+i.p.y*.71,i.p.z-i.p.y*.71);
  float yk=0.,yl=5.,spk=.12,sg=14.;
  if(k==0){d*=.86+.28*nn(u*420.);yk=.02+.10*fr;}
- else if(k==1){float g=nn(u*260.);d*=.80+.36*g;n=normalize(n+(g-.5)*.10);yk=.03+.14*fr;spk=.35;sg=26.;}
+ else if(k==1){float g=nn(u*260.);d*=.80+.36*g;yk=.015+.07*fr;yl=6.;spk=.22;sg=16.;}
  else if(k==2){d*=.55+.10*nn(float2(u.x*30.,u.y*900.));yk=.42+.4*fr;yl=3.;spk=1.3;sg=70.;}
  else if(k==3){yk=.05+.85*fr;yl=1.;spk=2.2;sg=300.;}
  else if(k==4){d*=.90+.18*nn(u*300.);spk=0.;}
