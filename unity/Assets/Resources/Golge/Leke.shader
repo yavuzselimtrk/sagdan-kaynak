@@ -1,7 +1,7 @@
 // Yoldaki su, buz, yağ, kum ve çamur lekesi. Kenar gürültüyle dağılır; yağda gökkuşağı zar, suda gök yansır.
 Shader "SK/Leke"{
 Properties{_Renk("Renk",Color)=(.2,.2,.2,1) _Tur("0 su 1 buz 2 yağ 3 kum 4 çamur",Float)=0}
-SubShader{Tags{"Queue"="Transparent-110" "RenderType"="Transparent"}
+SubShader{Tags{"Queue"="Transparent-110" "RenderType"="Transparent" "DisableBatching"="True"}
 Pass{Blend SrcAlpha OneMinusSrcAlpha ZWrite Off Cull Off Offset -1,-1
 CGPROGRAM
 #pragma target 3.0

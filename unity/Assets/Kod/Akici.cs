@@ -26,7 +26,7 @@ public partial class Oyun{
    else if(kademe<3){onceMs=0;cozYok=false;Hafiflet(++kademe);}else return;bekle=1;AkiciYaz();}
   else{kotu=0;onceMs=0;cozYok=false;if(ms>17.3f){iyi=0;return;}if(++iyi<10)return;iyi=0;float y=Mathf.Min(OL_COK[g],olcek*1.07f);if(y<tavan*.985f||tavan>=OL_COK[g]&&y>olcek+.004f){olcek=y;bekle=1;AkiciYaz();}}}
  /// <summary>Yükleme ekranı açıkken her hava türünü bir kez çizer; gölgelendiriciler ilk yağmurda ya da ilk dumanda oyunu duraklatmaz.</summary>
- IEnumerator Isit(){int hv=D.hava;MenuYer();for(int i=0;i<4;i++){D.hava=i;SetTime();for(int k=0;k<2;k++){EkranTick();st=Durum.Menu;for(int j=0;j<4;j++)Duman(P.x+j-2,1,P.s+4+j,Color.white,.3f,0,.2f,0,1,.3f,.4f);foreach(var a in alev)a.gameObject.SetActive(true);camSu=i==1?1:0;Kare(.016f);if(i==1){Ac(hCam,.9f,Vector3.zero,.016f);Yansimalar();}foreach(var a in alev)a.gameObject.SetActive(k==0);st=Durum.Yukleniyor;yield return null;}}
+ IEnumerator Isit(){int hv=D.hava;MenuYer();for(int i=0;i<4;i++){D.hava=i;SetTime();for(int k=0;k<2;k++){EkranTick();st=Durum.Menu;for(int j=0;j<4;j++)Duman(P.x+j-2,1,P.s+4+j,Color.white,.3f,0,.2f,0,1,.3f,.4f);foreach(var a in alev)a.gameObject.SetActive(true);camSu=i==1?1:0;Kare(.016f);if(i==1){Ac(hCam,.9f,Vector3.zero,.016f);Yansimalar();}foreach(var a in alev)a.gameObject.SetActive(k==0);PTC[0].m.sharedMaterial=yamaM[2];PTC[0].m.transform.localPosition=new Vector3(P.x,.026f,5);PTC[0].m.enabled=true;st=Durum.Yukleniyor;yield return null;}}
   camSu=0;hCam.r.enabled=false;foreach(var a in alev)a.gameObject.SetActive(false);D.hava=hv;SetTime();}
 }
 }
