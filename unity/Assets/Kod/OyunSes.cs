@@ -19,7 +19,7 @@ public partial class Oyun{
   m.Kesici=say&&K.up;m.Devir=T_.rolanti+(T_.kirmizi-T_.rolanti)*rp;m.Gaz=say?K.up?1:0:gas?1:0;m.Hiz=P.v;m.Perde=slow>0?.6f:1;m.Seviye=calis?.62f:0;
   m.Acik=.05f*u[0]+(vtOn&&run?.35f:0);m.TurboEk=T_.elektrik?0:.16f*u[3];
   float v=P.v/60;bool yas=HV==1,hava=P.y>.05f;Ses.RuzgarG=run?v*v*(pv.moto?.34f:sesK=="kabrio"?.28f:.16f)+v*.06f+(yas?.06f:0):0;Ses.YolG=run&&!hava?v*(pv.moto?.1f:.2f):0;Ses.IslakG=run&&yas&&!hava?Mathf.Min(1,v*1.2f):0;Ses.NosG=bo?1:0;
-  bool yakma=TR_.bo>0&&run&&pv.moto;Ses.LastikG=run&&(sq&&P.v>9&&HV!=1&&HV!=3||yakma)?.55f+.45f*Mathf.Min(1,pv.moto?mus_*.6f:us):0;Ses.LastikF=(pv.moto?860:sesK=="otobus"?520:720)+us*160;
+  bool yakma=TR_.bo>0&&run&&pv.moto;Ses.LastikG=run&&(sq&&P.v>(kayar?3:9)&&HV!=1&&HV!=3||yakma||yakar)?.55f+.45f*Mathf.Min(1,pv.moto?mus_*.6f:kayar?ky.arka:us):0;Ses.LastikF=(pv.moto?860:sesK=="otobus"?520:720)+(kayar?-90+Mathf.Min(1,Mathf.Abs(ky.Aci)*1.6f)*170:us*160);
   Ses.KornaG=run&&K.horn?.17f:0;Ses.Tunel=Le(Ses.Tunel,dark,M1(dt*4));
   // havalı fren: ağır araç freni bırakınca tıslar
   if(T_.havaliFren&&run&&frenOnce&&!K.down){Ses.Gurultu(.3f,5200,.55f);Ses.Gurultu(.14f,3100,.3f);}frenOnce=K.down;
