@@ -16,6 +16,8 @@ CGPROGRAM
 #pragma fragment frag
 #pragma multi_compile_fwdbase nolightmap nodynlightmap nodirlightmap novertexlight
 #include "AutoLight.cginc"
+#include "Golge.cginc"
+float _SkDet;
 struct v2f{float4 pos:SV_POSITION;float4 col:TEXCOORD4;float4 w:TEXCOORD0;float4 n:TEXCOORD1;float4 gor:TEXCOORD2;float3 yp:TEXCOORD5;float3 yb:TEXCOORD6;SHADOW_COORDS(3)};
 v2f vert(appdata v){v2f o;float tk=tekerDon(v.vertex.xyz,v.normal.xyz,v.dingil);float3 w=mul(unity_ObjectToWorld,float4(v.vertex.xyz,1.)).xyz;if(_Arac<.5&&v.color.a>.002&&abs(v.normal.w*127.-14.)<.5)w=skEg(w,v.color.a*31.875,0.);float3 b=skBuk(w);
  float3 n=normalize(mul((float3x3)unity_ObjectToWorld,v.normal.xyz));
@@ -43,7 +45,8 @@ void aracCam(float3 p,float3 r,float3 vd,out float3 d,out float3 ek){float3 o=sk
 float4 frag(v2f i,fixed yuz:VFACE):SV_Target{
  int k=(int)(i.n.w+.5);float3 n=normalize(i.n.xyz);if(_Arac>.5&&yuz<0.)n=-n;float3 n0=n;
  float3 w=i.w.xyz,ek=float3(0.,0.,0.);float2 gp=float2(w.x,w.z+_SkS);float uzk=length(i.gor.xyz);float3 vd=i.gor.xyz/uzk;
- float golge=SHADOW_ATTENUATION(i);float3 sisR=skSisR(vd);
+ float3 sisR=skSisR(vd);if(i.w.w>.992&&k!=3)return float4(sisR,1.);// pusun içinde kaybolan yüzey
+ float golge=SK_GOLGE(i,uzk);
  if(k==3)return float4(lerp(i.col.rgb,sisR,i.w.w*.85),1.);
  float3 d=i.col.rgb*i.col.rgb;
  // --- doku yatay yüzeyde yere, duvarda duvar boyunca serilir ---
@@ -72,8 +75,12 @@ float4 frag(v2f i,fixed yuz:VFACE):SV_Target{
  }else if(k==5){// asfalt: agrega, teker izi, yama, çatlak
   float yakin=saturate(1.3-uzk*.03);float ln=abs(frac((gp.x+6.8)/3.4)-.5),iz=smoothstep(.13,.0,abs(ln-.24));float mk=mz-1.;d*=lerp(1.,bz,.85)*(1.+mk*.75)*(1.-iz*.20);
   float2 yh=floor(gp*float2(.294,.0625));float ya=step(.86,hh(yh*7.3+3.));d*=1.-ya*.28;d*=1.-.30*smoothstep(.0,.35,mz-1.16)*step(abs(ln-.0),.18);
-  EG(.55*(1.-iz*.5));float fr=pow(1.-saturate(-vd.y),5.);float pr=1.-t.a;
-  yk=(.015+.20*fr)*(.5+iz*.4);yl=5.5;spk=.045+iz*.07;sg=26.;
+  float zift=0.;if(_SkDet>.5&&uzk<42.){float yk2=saturate((42.-uzk)*.06);// ziftle kapatılmış ek ve çatlaklar, yağ lekesi
+   float sx=gp.x+6.8+(nn(float2(gp.y*.13,3.))-.5)*1.1+(nn(float2(gp.y*1.7,8.))-.5)*.16,sr=floor(sx/3.4);zift=smoothstep(.040,.018,abs(frac(sx/3.4)-.5)*3.4-.012)*step(.50,hh(float2(sr+3.,floor(gp.y*.0390625))));
+   float sy=gp.y+(nn(float2(gp.x*.55,21.))-.5)*2.2+(nn(float2(gp.x*2.9,5.))-.5)*.22;zift=max(zift,smoothstep(.034,.014,abs(frac(sy*.0546875)-.5)*18.29-.010)*step(.42,hh(float2(floor(sy*.0546875),7.))));
+   d*=1.-.62*zift*yk2;d*=1.-.26*yk2*smoothstep(.60,.86,nn(gp*float2(1.3,.45)+31.))*smoothstep(.30,.02,ln);zift*=yk2;}
+  EG(.55*(1.-iz*.5)*(1.-zift*.8));float fr=pow(1.-saturate(-vd.y),5.);float pr=1.-t.a;
+  yk=(.015+.20*fr)*(.5+iz*.4);yl=5.5;spk=.045+iz*.07+zift*.35;sg=26.+zift*40.;
   float isl=_SkIslak*(1.-.75*_SkTun),kr=_SkKar*(1.-_SkTun);
   if(isl>0.){float pud=smoothstep(.46,.62,nn(gp*float2(.42,.13)+9.)*.8+iz*.16+(1.-t.a)*.05);n=normalize(lerp(n,float3(0.,1.,0.),isl*.72));d*=1.-isl*(.42+.25*pud);n=normalize(lerp(n,float3(tn.x*.06+(nn(gp*9.+_SkT*3.)-.5)*.05,1.,tn.y*.06),pud*.9));if(uzk<34.&&_SkTun<.5){float2 hk=(skHalka(gp*2.7)+skHalka(gp*4.3+5.))*(.16*(.25+.75*pud)*saturate(1.5-uzk*.045));n=normalize(n+float3(hk.x,0.,hk.y));}yk=lerp(yk,(.10+.80*pud)*(.10+.90*pow(1.-saturate(-vd.y),3.5)),isl);yl=lerp(3.,1.,pud);spk=.5+2.5*pud;sg=lerp(40.,300.,pud);}
   if(kr>0.)d=lerp(d,float3(.74,.79,.86)*(.8+.2*bz),kr*clamp(.2+.75*smoothstep(.3,.75,nn(gp*float2(.6,.11)+3.))-iz*.62,0.,.85));
@@ -92,7 +99,7 @@ float4 frag(v2f i,fixed yuz:VFACE):SV_Target{
   }else if(k==9){float kt=yuk/3.05,kn=floor(kt),ky=frac(kt),bw=2.7+th*1.1,bn=floor(u/bw),bx=frac(u/bw);float zm=step(yuk,3.05);float rs=hh(float2(bn,kn)+th*17.);float bl=step(.52,hh(float2(floor(bn*.5),th*91.)))*(1.-zm);
    d*=lerp(1.,bz,.7)*(.70+.30*mz);d*=1.-.20*smoothstep(.93,.97,ky)*uz;
    float2 r0=lerp(float2(.2,.28),float2(.10,.0),bl),r1=lerp(float2(.8,.80),float2(.90,.84),bl),bo=(r1-r0)*float2(bw,3.05),q=(float2(bx,ky)-r0)/(r1-r0);float ic=step(0.,min(min(q.x,q.y),min(1.-q.x,1.-q.y)));float3 pa;float cm,isk;
-   float2 q2=bl>.5?q+vt*1.0/bo:q;pencere(saturate(q2),bo,rs,vt,fw,pa,cm,isk);
+   float2 q2=bl>.5?q+vt*1.0/bo:q;pa=float3(.05,.05,.05);cm=.5;isk=.4;if(uz>.02)pencere(saturate(q2),bo,rs,vt,fw,pa,cm,isk);
    if(bl>.5){float yan=step(0.,min(min(q2.x,1.-q2.x),min(q2.y,1.-q2.y)));pa=lerp(d*.35,pa*.55,yan);cm*=yan;isk*=yan;float kor=step(q.y,.36);pa=lerp(pa,frac(th*9.)>.5?d*1.05:lerp(pa,float3(.05,.055,.06),step(.8,frac(u*8.))+step(.33,q.y)),kor);cm*=1.-kor*step(.5,frac(th*9.));pa*=1.-.45*smoothstep(.6,1.,q.y);}
    float ort=lerp(.42,ic,uz);float3 ort3=lerp(d*.35+.02,pa,uz);d=lerp(d,ort3,ort*(1.-zm));cm=lerp(.5,cm,uz);
    d*=1.-(1.-ic)*uz*.22*smoothstep(.34,.0,ky)*step(.2,bx)*step(bx,.8)*mz;
@@ -111,7 +118,10 @@ float4 frag(v2f i,fixed yuz:VFACE):SV_Target{
   yk=cm*(.07+.85*pow(1.-c0,4.));yl=0.;spk=cm*3.;sg=500.;ao=k==20?.8:1.;
  }else if(k==12){// çim ve toprak
   float g2=nn(gp*.071+4.);d*=bz*(.55+.45*mz);float3 kuru=float3(.27,.225,.145)*bz;d=lerp(d,kuru,saturate(t.a*.75+smoothstep(.52,.85,g2)*.35-.05));d*=.72;EG(.6);if(_SkKar>0.)d=lerp(d,float3(.78,.83,.90)*(.8+.2*bz),_SkKar*step(.4,n0.y)*.94);
- }else if(k==13){d*=lerp(1.,bz,.95)*(.58+.42*mz)*lerp(1.,.72,ust);EG(.5);ao=lerp(saturate(.55+w.y*.55),1.,max(ust,step(w.y,-.3)));if(_SkKar>0.)d=lerp(d,float3(.78,.83,.90),_SkKar*step(.4,n0.y)*.94);
+  else if(_SkDet>.5&&uzk<30.){float2 fp=gp*5.,fc=floor(fp);float fh=hh(fc+17.);float2 fv=frac(fp)-.5-(float2(hh(fc+1.9),hh(fc+6.3))-.5)*.6;d=lerp(d,fh>.985?float3(.62,.42,.03):float3(.62,.62,.58),step(.968,fh)*smoothstep(.16,.09,length(fv))*smoothstep(.45,.7,g2)*saturate(2.-uzk*.0667));}
+ }else if(k==13){d*=lerp(1.,bz,.95)*(.58+.42*mz)*lerp(1.,.72,ust);if(_SkDet>.5&&ust<.5&&uzk<48.){// beton blok: 4 m'lik ek yerleri, akma lekesi, lastik sürtmesi, dipte toz
+   float ya2=saturate((48.-uzk)*.06),ek4=abs(frac(u*.25)-.5)*4.;d*=1.-.60*ya2*smoothstep(.030,.012,ek4-.006);d*=1.-.30*ya2*smoothstep(.50,.80,nn(float2(u*3.1,w.y*.55+2.)))*smoothstep(-.2,.7,w.y);
+   float sur=smoothstep(.68,.80,nn(float2(u*.42+5.,w.y*11.)))*smoothstep(.12,.24,w.y)*smoothstep(.72,.55,w.y);d*=1.-.50*ya2*sur;d=lerp(d,float3(.115,.10,.08),ya2*.55*smoothstep(.20,.0,w.y)*step(-.3,w.y));}EG(.5);ao=lerp(saturate(.55+w.y*.55),1.,max(ust,step(w.y,-.3)));if(_SkKar>0.)d=lerp(d,float3(.78,.83,.90),_SkKar*step(.4,n0.y)*.94);
  }else if(k==14){d*=(.35+.5*nn(float2(gp.x*3.1+w.y*2.3,gp.y*3.1-w.y*1.7)));if(_SkKar>0.)d=lerp(d,float3(.80,.85,.92),_SkKar*smoothstep(.1,.7,n.y)*.8);
  }else if(k==15){d*=bz*bz*(.6+.4*mz);EG(1.);ao=lerp(saturate(.6+w.y*.2),1.,ust);
  }else if(k==17){d*=bz*(.62+.38*mz);float2 yn=normalize(n0.xz+1e-4);n=normalize(n+float3(T.x*tn.x-yn.x*tn.y,0.,T.y*tn.x-yn.y*tn.y)*.7);if(_SkKar>0.)d=lerp(d,float3(.80,.85,.92),_SkKar*.9);

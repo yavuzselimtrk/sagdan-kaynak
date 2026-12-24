@@ -14,9 +14,9 @@ public class HamMesh{
  static readonly VertexAttributeDescriptor[] VT={VD[0],VD[1],VD[2],new(VertexAttribute.TexCoord0,VertexAttributeFormat.Float32,2,3)};
  public HamMesh Dingil(){if(p.Length==0)return this;Vector3 a=p[0],b=p[0];foreach(var q in p){a=Vector3.Min(a,q);b=Vector3.Max(b,q);}var d=new Vector2((a.y+b.y)/2,(a.z+b.z)/2);u=new Vector2[p.Length];System.Array.Fill(u,d);return this;}
  public const MeshUpdateFlags YOK=MeshUpdateFlags.DontValidateIndices|MeshUpdateFlags.DontRecalculateBounds;
- public Mesh Kur(Mesh m=null,bool sabit=false){m??=new Mesh();int v=p.Length;m.Clear();m.SetVertexBufferParams(v,u!=null?VT:VD);if(v>0){m.SetVertexBufferData(p,0,0,v,0,YOK);m.SetVertexBufferData(n,0,0,v,1,YOK);m.SetVertexBufferData(c,0,0,v,2,YOK);if(u!=null)m.SetVertexBufferData(u,0,0,v,3,YOK);}
+ public Mesh Kur(Mesh m=null,bool sabit=false,bool sinir=true){m??=new Mesh();int v=p.Length;m.Clear();m.SetVertexBufferParams(v,u!=null?VT:VD);if(v>0){m.SetVertexBufferData(p,0,0,v,0,YOK);m.SetVertexBufferData(n,0,0,v,1,YOK);m.SetVertexBufferData(c,0,0,v,2,YOK);if(u!=null)m.SetVertexBufferData(u,0,0,v,3,YOK);}
   m.indexFormat=v>65535?IndexFormat.UInt32:IndexFormat.UInt16;m.subMeshCount=yp!=null?3:2;if(yp!=null)m.SetIndices(yp,MeshTopology.Triangles,2,false);m.SetIndices(op,MeshTopology.Triangles,0,false);m.SetIndices(tr,MeshTopology.Triangles,1,false);
-  if(v>0){Vector3 a=p[0],b=p[0];foreach(var q in p){a=Vector3.Min(a,q);b=Vector3.Max(b,q);}var bo=new Bounds();bo.SetMinMax(a,b);m.bounds=bo;}
+  if(v>0&&sinir){Vector3 a=p[0],b=p[0];foreach(var q in p){a=Vector3.Min(a,q);b=Vector3.Max(b,q);}var bo=new Bounds();bo.SetMinMax(a,b);m.bounds=bo;}
   if(sabit)m.UploadMeshData(true);return m;}
  public HamMesh Ortala(out Vector3 o,out float h){if(p.Length==0){o=Vector3.zero;h=.1f;return this;}Vector3 a=p[0],b=p[0];foreach(var q in p){a=Vector3.Min(a,q);b=Vector3.Max(b,q);}o=(a+b)/2;var s=b-a;h=Mathf.Min(s.x,Mathf.Min(s.y,s.z))/2+.02f;var y=Kopya();y.u=null;for(int i=0;i<y.p.Length;i++)y.p[i]-=o;return y;}
  static uint Paket(Vector3 v,uint eski)=>(uint)(byte)(sbyte)Mathf.RoundToInt(v.x*127)|(uint)(byte)(sbyte)Mathf.RoundToInt(v.y*127)<<8|(uint)(byte)(sbyte)Mathf.RoundToInt(v.z*127)<<16|eski&0xff000000u;
@@ -65,6 +65,7 @@ public static class Depo{
   using(var r=Ac("trafik")){int n=r.ReadInt32();for(int i=0;i<n;i++){string a=Yazi(r);bool b=r.ReadInt32()==1;var m=AracModel.Oku(r,a);m.boyali=b;Trafik[a]=m;if(i%3==2)yield return .16f+.4f*i/n;}}
   using(var r=Ac("oyuncu")){int n=r.ReadInt32();for(int i=0;i<n;i++){string a=Yazi(r);var m=AracModel.Oku(r,a);m.boyali=true;m.tekerH=HamMesh.Oku(r);m.teker=m.tekerH.Kur();if(m.moto){m.tekerArkaH=HamMesh.Oku(r);m.tekerArka=m.tekerArkaH.Kur();m.surucuH=HamMesh.Oku(r);m.surucu=m.surucuH.Kur();m.lm=r.ReadSingle();m.ag=r.ReadSingle();float ex=r.ReadSingle(),ey=r.ReadSingle(),ez=r.ReadSingle();m.egz=new Vector3(ex,ey,-ez);m.altGolge=HamMesh.Oku(r).Kur();}else m.tekX=r.ReadSingle();Oyuncu[a]=m;if(i%3==2)yield return .56f+.4f*i/n;}}
   yield return 1;}
+ public static void Aniso(int n){foreach(var(a,k)in new[]{("_SkYuzey",n),("_SkYaprak",Mathf.Min(n,2))}){var t=Shader.GetGlobalTexture(a);if(t)t.anisoLevel=k;}}
  static readonly Material[] mD=new Material[2],mA=new Material[2],mI=new Material[2];
  public static MeshRenderer Nesne(string ad,Mesh m,Transform ust,int tur=0){var g=new GameObject(ad);g.transform.SetParent(ust,false);g.AddComponent<MeshFilter>().sharedMesh=m;var r=g.AddComponent<MeshRenderer>();mD[0]=Dunya;mA[0]=Arac;mI[0]=Dunya;mD[1]=mA[1]=Saydam;mI[1]=Isik;r.sharedMaterials=tur==1?mA:tur==2?mI:mD;r.shadowCastingMode=ShadowCastingMode.Off;r.lightProbeUsage=LightProbeUsage.Off;r.reflectionProbeUsage=ReflectionProbeUsage.Off;return r;}
  /// <summary>Üç boyut dönüşü: orijinaldeki sağ el açıları, z ekseni ters.</summary>

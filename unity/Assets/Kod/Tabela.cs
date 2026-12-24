@@ -9,10 +9,10 @@ public partial class Oyun{
  void YolKur(){for(int i=0;i<PARCA;i++){var m=new Mesh();m.MarkDynamic();var r=Depo.Nesne("Yol "+i,m,dunya);r.sharedMaterials=new[]{Depo.Dunya,Depo.Saydam,Depo.Yaprak};r.localBounds=DEV;yolP[i]=new Yolluk{r=r,m=m};}
   // köprü kuleleri sisin ötesinden de seçilsin
   var km=new Material(Depo.Dunya);km.SetFloat("_SisK",.38f);kopru=new MeshRenderer[Harita.Kopruler.Length];for(int i=0;i<kopru.Length;i++){var r=Depo.Nesne("Boğaz köprüsü",Cevre.AskiYapi(Harita.Kopruler[i]).Kur(null,true),dunya);r.sharedMaterials=new[]{km,Depo.Saydam};r.localBounds=DEV;kopru[i]=r;}}
- void Yerles(){int c0=Mathf.FloorToInt(P.s/40)-ARKA,o=(int)System.Math.Round(Yol.Ds/40),n=seyrek?PARCA-4:PARCA,hak=2;bool genis=st==Durum.Menu||D.kamera==4||st==Durum.Bitti;
+ void Yerles(){int c0=Mathf.FloorToInt(P.s/40)-ARKA,o=(int)System.Math.Round(Yol.Ds/40),n=seyrek?PARCA-4:PARCA,hak=1;bool genis=st==Durum.Menu||D.kamera==4||st==Durum.Bitti;
   for(int i=0;i<PARCA;i++){int c=c0+i;var y=yolP[((c%PARCA)+PARCA)%PARCA];int g=((c+o)%Harita.Tot+Harita.Tot)%Harita.Tot;float z=c*40-P.s;
    if(y.istek!=g){y.istek=g;y.hazir=false;y.gorev=Task.Run(()=>Cevre.Kur(g));}
-   if(!y.hazir&&(z<280||hak>0&&y.gorev.IsCompleted)){y.gorev.Result.Kur(y.m);y.r.localBounds=DEV;y.gorev=null;y.hazir=true;hak--;}
+   if(!y.hazir&&(z<280||hak>0&&y.gorev.IsCompleted)){y.gorev.Result.Kur(y.m,false,false);y.r.localBounds=DEV;y.gorev=null;y.hazir=true;hak--;}
    y.r.enabled=y.hazir&&(K.back?i<ARKA+3:i>(ayna?0:genis?1:ARKA-2)&&i<n);{int kt=i<=ARKA-2?Kokpit.ARKA:i>ARKA?Kokpit.ON:0;if(y.r.gameObject.layer!=kt)y.r.gameObject.layer=kt;}y.r.transform.localPosition=new Vector3(0,0,z);/* çevre gölgesi: yalnız yakındaki parçalar */bool gl=golge&&dark<.5f&&z>-90&&z<(D.grafik>1?110:70);var sm=gl?ShadowCastingMode.On:ShadowCastingMode.Off;if(y.r.shadowCastingMode!=sm)y.r.shadowCastingMode=sm;}
   for(int i=0;i<kopru.Length;i++){var k=Harita.Kopruler[i];float d=Yol.Fark(k.s,P.s),a=k.acik/2+420;kopru[i].enabled=d<1500+k.acik/2&&d>-a;kopru[i].transform.localPosition=new Vector3(0,0,d);}
   if(geriSis!=K.back){geriSis=K.back;SetTime();}}

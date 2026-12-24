@@ -19,9 +19,9 @@ public partial class Oyun:MonoBehaviour{
  public int HV=>D.hava==4?hvn:D.hava;public int hvn;float GR=1;
  public Arayuz ui;public float popT,sayT,yuk;
  public void Pop(string a,string b="",float s=1.1f){ui.Pop(a,b);popT=s;}public void Say(string a,float s=2.6f){ui.Soyle(a);sayT=s;}
- IEnumerator Start(){I=this;Application.targetFrameRate=60;QualitySettings.maxQueuedFrames=1;Titresim.KenarSerbest();Screen.sleepTimeout=SleepTimeout.NeverSleep;Kayit.Yukle();gameObject.AddComponent<Ses>();ui=gameObject.AddComponent<Arayuz>();ui.Hazirla();ui.Yukleniyor(0);yield return null;
+ IEnumerator Start(){I=this;Application.targetFrameRate=60;QualitySettings.maxQueuedFrames=2;Titresim.KenarSerbest();Screen.sleepTimeout=SleepTimeout.NeverSleep;Kayit.Yukle();gameObject.AddComponent<Ses>();ui=gameObject.AddComponent<Arayuz>();ui.Hazirla();ui.Yukleniyor(0);yield return null;
   foreach(var q in Depo.Yukle()){yuk=q;ui.Yukleniyor(q);yield return null;}
-  GorselKur();TrafikKur();ModKur();GorevDoldur();Grafik();SetTime();SetCar();AracKur(D.arac);Menu();SesAyar();}
+  GorselKur();TrafikKur();ModKur();GorevDoldur();Grafik();SetTime();SetCar();AracKur(D.arac);yield return Isit();Menu();SesAyar();}
  public void SesAyar(){Ses.Ana=D.ses;Ses.Muzik=D.muzik*.5f;Ses.Istasyon=D.istasyon;}
  public void SetCar(){var c=AracBilgi.Bul(D.arac);var u=D.Gel(D.arac);P.b=c;P.a=c.a*(1+.09f*u[0]+.035f*u[5]);P.vm=c.v*(1+.045f*u[0]);P.br=17*(1+.12f*u[1]+.03f*u[5]);P.g=c.g*(1+.06f*u[2]+.035f*u[4]);P.hpk=c.hp*(1-.13f*u[7]);P.tb=u[3];P.el=u[6];Ses.KornaTuru(D.korna==""?"std":D.korna);}
  void Sifirla(float s,float x){P.s=s;P.x=x;P.v=P.vx=P.st=P.yaw=P.sl=P.sy=P.yr=P.ax=P.wt=P.rv=P.nd=P.nv=P.rp=P.sh=P.inv=P.y=P.vy=P.at=P.pi=P.roll=0;P.gr=0;P.hp=1;P.bo=.35f;TrafikSifirla();}
@@ -98,8 +98,8 @@ public partial class Oyun:MonoBehaviour{
  IEnumerator Sonra(float s,Action a){yield return new WaitForSecondsRealtime(s);a();}
  public void Ev(string k,float n=1,bool abs=false){if(st==Durum.Menu)return;for(int i=0;i<D.gorev.Count;i++){var m=D.gorev[i];if(m.k!=k||m.ok)continue;m.p=abs?Mathf.Max(m.p,n):m.p+n;if(m.p>=m.n){m.ok=true;D.para+=m.r;D.elmas++;D.sonGorev=k;Say("Görev tamam: "+GYazi(m)+"  +₺"+F(m.r),3.2f);Ses.Ding(784,988,1175,1568);D.gorev.Remove(m);GorevDoldur();XpEkle(250);Kayit.Yaz();return;}}}
  /* ---------- kare ---------- */
- float fpsT;int fpsN,dusuk,kademe;public int fps=60;
- void Update(){if(st==Durum.Yukleniyor)return;float dt=Mathf.Min(.05f,Time.unscaledDeltaTime);fpsN++;fpsT+=Time.unscaledDeltaTime;if(fpsT>1){fps=Mathf.RoundToInt(fpsN/fpsT);fpsT=0;fpsN=0;if(st==Durum.Oyun&&!Application.isEditor){if(fps<36){if(++dusuk>=3&&kademe<3){dusuk=0;kademe++;Hafiflet(kademe);}}else dusuk=0;}}
+ float fpsT;int fpsN,kademe;public int fps=60;
+ void Update(){if(st==Durum.Yukleniyor)return;float dt=Mathf.Min(.05f,Time.unscaledDeltaTime);fpsN++;fpsT+=Time.unscaledDeltaTime;if(fpsT>1){fps=Mathf.RoundToInt(fpsN/fpsT);fpsT=0;fpsN=0;}EkranTick();AkiciTick();
   ui.Girdi();if(st!=Durum.Oyun&&Vitrin.Isle())SetTime();if(st==Durum.Mola){Ses.RadyoAcik=true;return;}Kare(dt);}
  public void Kare(float dt){if(slow>0&&st!=Durum.Menu){slow-=dt;dt*=.3f;}
   if(st==Durum.Oyun)Oyna(dt);else if(st==Durum.Bitti){P.v=Mathf.Max(0,P.v-14*dt);P.s+=P.v*dt;if(P.hp<=0&&R()<dt*14)Puff(P.x,1,P.s+1.2f,C_kara,(R()-.5f)*2,2,0,1.5f,.7f,2);}

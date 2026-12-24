@@ -31,7 +31,9 @@ float4 skBulut(float3 p,float lod){float e=max(p.y,.001);float2 uv=float2(atan2(
  a=lerp(a,saturate(.72+.4*t.r),_SkBulutA.w*smoothstep(-.02,.2,p.y));return float4(lerp(golge,isikli,l*(1.-_SkBulutA.w*.55)),a);}
 float3 skGokR(float3 p){return skPus(p);}
 // yansıma ortamı (doğrusal): gök ve bulut, ufukta şehir, altta yol; tünelde lamba şeritleri
-float3 skYansi(float3 r,float lod){float3 k=skPus(r);if(r.y>0.){float4 b=skBulut(r,lod);k=lerp(k,b.rgb,b.a);}k*=k*1.35;
+float3 skYansi(float3 r,float lod){if(lod>=3.9&&_SkTun<.01){// pürüzlü yüzey: yumuşak gök yeter, bulut ve şehir hesaplanmaz
+  float3 k=lerp(skPus(r),lerp(_SkA.rgb,_SkU.rgb,.55)*.92,_SkBulutA.w*.55);k*=k*1.3;return k*lerp(1.,.42,smoothstep(.16,-.02,r.y)*.75*(1.-_SkDeniz));}
+ float3 k=skPus(r);if(r.y>0.){float4 b=skBulut(r,lod);k=lerp(k,b.rgb,b.a);}k*=k*1.35;
  float az=atan2(r.x,r.z),ev=.05+.10*nn(float2(az*5.+3.,2.))+.05*hh(float2(floor(az*22.),7.));float3 sh=(skOrtam(.1)+skGunes()*.25)*float3(.2,.19,.17);k=lerp(k,sh,smoothstep(ev+.03,ev-.03,r.y)*.85);
  float3 yer=(skOrtam(1.)+skGunes()*.7)*lerp(.085,.05,_SkDeniz);k=lerp(k,yer,smoothstep(.02,-.05,r.y));
  if(_SkTun>.01){float q=abs(r.x)/max(r.y,.02);float3 t=.05+float3(1.6,1.45,1.15)*smoothstep(.12,.0,abs(q-.55))*step(.02,r.y);k=lerp(k,t,_SkTun);}return k;}

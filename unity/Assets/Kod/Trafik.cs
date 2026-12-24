@@ -6,7 +6,7 @@ public class Arac{
  public string k,n;public AracModel v_;public float s,x,v,vt,L=4,w=.9f,off,lc,hit,rot,vx,rv,ps,ay,vy,ra,rr,fs,dk,sv,svx,cdn,pd;public int ln,tow,dg,fin,i;public bool dead,fell,kz,ask,r,arz,cu,cop,blk,on,br;
  public Zincir ch;public Yama lt;public float go,sx,dm,atk,st,ak,sd=1;public int ro;public bool ku;public bool cayan;
  public Transform t;public MeshFilter mf;public MeshRenderer mr,bk;public Govde gov;public GameObject rb;public Vector4 iz1,iz2;MeshFilter bkf;int bolge=-1;bool uzakta;static MaterialPropertyBlock pb;float ta;static readonly int TEKER=Shader.PropertyToID("_Teker"),BOYA=Shader.PropertyToID("_Boya");
- public Color renk;
+ public Color renk;public static float UZK=92;
  public Arac(Transform ust,string ad="Araç"){mr=Depo.Nesne(ad,null,ust,1);t=mr.transform;mf=mr.GetComponent<MeshFilter>();bk=Depo.Nesne("Fren",null,t,2);bkf=bk.GetComponent<MeshFilter>();Gor(false);bk.enabled=false;}
  public void Boya(MeshRenderer q,Color c){pb??=new MaterialPropertyBlock();pb.SetColor(BOYA,c);pb.SetVector(TEKER,new Vector4(1,0,0,0));q.SetPropertyBlock(pb);}
  /// <summary>Görünen dönüş hızı: yavaşken gerçek, hızlıyken doygun; yoksa kare hızı yüzünden jant duruyor ya da geri dönüyor gibi görünür.</summary>
@@ -19,7 +19,7 @@ public class Arac{
  public void Gor(bool g){if(mr.enabled!=g){mr.enabled=g;if(!g)bk.enabled=false;}}
  /// <summary>Uzaklığa göre model ayrıntısı, gölge ve kırpma kutusu.</summary>
  public void Uzaklik(float q,bool golge){int b=q>-25&&q<62?0:1;if(b!=bolge){bolge=b;mr.shadowCastingMode=b==0&&golge?ShadowCastingMode.On:ShadowCastingMode.Off;Bounds bb;if(b==0){bb=v_.tam.bounds;bb.Expand(new Vector3(22,6,3));}else bb=new Bounds(Vector3.zero,Vector3.one*3000);mr.localBounds=bb;bk.localBounds=bb;}
-  bool u=uzakta?q>78:q>92;if(gov==null&&u!=uzakta){uzakta=u;mf.sharedMesh=u?v_.uzak:v_.tam;bolge=-1;}}
+  bool u=uzakta?q>UZK-9:q>UZK;if(gov==null&&u!=uzakta){uzakta=u;mf.sharedMesh=u?v_.uzak:v_.tam;bolge=-1;}}
  public void Parcala(){if(gov!=null)return;gov=new Govde(v_);mf.sharedMesh=gov.m;bolge=-1;}
 }
 public class Deb{public bool on;public Transform t;public MeshRenderer mr;public MeshFilter mf;public float l,h,x,y,s,vx,vy,vs,ax,ay,az,rx,ry,rz,kc,wt,gx;public bool rdr,wk,surucu;public void Kapat(){on=rdr=wk=surucu=false;if(mr)mr.enabled=false;}}
