@@ -239,6 +239,16 @@ for tur_ in range(12):
             z['tam']=Q[::-1] if ters else Q;inen+=1
     if not deg:break
 yeni=[z for z in yeni if z is not None]
+# köprüden iner inmez dikine düşen yol: iniş %9 eğimli dolguya çevrilir, uçlar yerinde kalır
+for z in yeni:
+    Q=z['tam'].copy();d_=np.hypot(*np.diff(Q[:,:2],axis=0).T);u=np.r_[0,np.cumsum(d_)];h=Q[:,2].copy()
+    kb=np.convolve(Q[:,3]>.5,np.ones(41),'same')[:len(Q)]>0 if len(Q)>41 else np.full(len(Q),(Q[:,3]>.5).any())
+    if not kb.any():continue
+    for j in range(1,len(h)):
+        if kb[j]:h[j]=max(h[j],h[j-1]-.09*d_[j-1])
+    for j in range(len(h)-2,-1,-1):
+        if kb[j]:h[j]=max(h[j],h[j+1]-.09*d_[j])
+    ek=np.where(z['ust'],0,np.minimum(h-Q[:,2],.08*np.minimum(u,u[-1]-u)));Q[:,2]+=np.maximum(ek,0);z['tam']=Q
 for z in yeni:
         Q=z['tam']
         # seyrelt: düz yerde 12 m, dönüşte sık

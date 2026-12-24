@@ -91,14 +91,17 @@ public class Cevre{
       if(ux<60){var r0=o0-ds*.12f+Vector3.up*1.12f;var r1=o1-ds*.12f+Vector3.up*1.12f;b.Dort(r0-Vector3.up*.05f,r1-Vector3.up*.05f,r1+Vector3.up*.05f,r0+Vector3.up*.05f,ds,CELIK,PARLAK);b.Dort(r0-Vector3.up*.05f,r1-Vector3.up*.05f,r1+Vector3.up*.05f,r0+Vector3.up*.05f,-ds,CELIK,PARLAK);b.Kutu(r0.x,r0.y-.36f,r0.z,.08f,.36f,.08f,CELIK);}}
     var alt=Vector3.down*1.25f;b.Dort(A+alt,B+alt,C+alt,D+alt,Vector3.down,BET2,BETON);
     float sk=SolKen(ic),gk=G(ic);bool bos=m.x>gk+1.7f||m.x<sk-1.2f||Karsi(ic)&&!Mb(ic)&&m.x<L(ic)-1.4f&&m.x>KX(ic)+KarsiSerit(Tr(ic))+1.2f;if(bos&&m.y-yr>3.5f&&i%2==0){float t=Mathf.Min(w*.5f,2.6f);for(int s=-1;s<2;s+=2){if(w<4&&s>0)break;var q=m+(w<4?Vector3.zero:na*t*s);b.Cubuk(new(q.x,yr-1,q.z),new(q.x,m.y-1.1f,q.z),.6f,.6f,8,BET,BETON);}b.Kutu(m.x,m.y-1.75f,m.z,Mathf.Min(w*1.7f,7),.55f,1.3f,BET,BETON,true);}}
-   else if(ux<100)for(int s=-1;s<2;s+=2){var kn=m+na*(s*(w+.5f));if(kn.x>SolKen(ic)&&kn.x<G(ic)+.5f||BaskaYol(kn,y,.15f))continue;var g0=a+na*(w*s);var g1=d+nd*(w*s);
+   else if(ux<100||ux<140&&m.y-yr>1.5f){
+    // köprü ayağı: tabla ile dolgunun birleştiği yerde alın duvarı
+    for(int t=0;t<2;t++){int q=i+t;if(t==0?!(i>0&&y.kop[i-1]&&y.kop[i]):!(i+2<n&&y.kop[i+1]&&y.kop[i+2]))continue;var o=t==0?a:d;var nn=t==0?na:nd;float f=o.y-Yer(o.x,Mathf.Clamp(o.z,0,39.9f))+.6f;if(f<1.6f||o.x>SolKen(ic)-1&&o.x<G(ic)+1)continue;var g=nn*(w+.72f);var al=Vector3.down*f;var yn=(a-d)*(t==0?1:-1);yn.y=0;b.Dort(o-g+al,o+g+al,o+g,o-g,yn.normalized,BET,BETON);}
+    for(int s=-1;s<2;s+=2){var kn=m+na*(s*(w+.5f));if(kn.x>SolKen(ic)&&kn.x<G(ic)+.5f||BaskaYol(kn,y,.15f))continue;var g0=a+na*(w*s);var g1=d+nd*(w*s);
      if(y.k>=2&&y.k!=5&&!viy){// bordür ve kaldırım
       var u=Vector3.up*.16f;var k0=a+na*((w+1.9f)*s)+u;var k1=d+nd*((w+1.9f)*s)+u;b.Dort(g0+u,k0,k1,g1+u,Vector3.up,y.k<4?R(0xb0aaa0):R(0xa8a49b),BETON);if(yakin){b.Dort(g0,g1,g1+u,g0+u,-na*s,R(0xc9c5bb),BETON);b.Dort(k0+Vector3.down*.7f,k1+Vector3.down*.7f,k1,k0,na*s,BET2,BETON);}}
      else{// stabilize banket ve dolgu şevi
       float f0=Mathf.Max(.35f,a.y-Yer(g0.x+na.x*s*2,Mathf.Clamp(g0.z,0,39.9f))+.25f),f1=Mathf.Max(.35f,d.y-Yer(g1.x+nd.x*s*2,Mathf.Clamp(g1.z,0,39.9f))+.25f);bool derin=f0>1.6f||f1>1.6f;var e0=g0+na*(.7f*s)+Vector3.down*.04f;var e1=g1+nd*(.7f*s)+Vector3.down*.04f;b.Dort(g0,e0,e1,g1,Vector3.up,rozet,BETON);
       float ey=derin?.25f:1.3f;b.Dort(e0,e0+na*(s*Mathf.Min(f0,3)*ey)+Vector3.down*f0,e1+nd*(s*Mathf.Min(f1,3)*ey)+Vector3.down*f1,e1,na*s+Vector3.up*(derin?.1f:.8f),derin?BET:R(0x77794f),derin?BETON:CIM);
       // otokorkuluk: dolguda ve kolun burna yakın dış kenarında
-      bool agz=bag&&(kol.tip==0?i>n-9:i<8)&&s*(kol.tip==0?1:1)>0;if(ux<62&&(f0>1.5f||f1>1.5f||agz))Korkuluk(g0+na*(.42f*s),g1+nd*(.42f*s),na*s);}}}}
+      bool agz=bag&&(kol.tip==0?i>n-9:i<8)&&s*(kol.tip==0?1:1)>0;if(ux<62&&(f0>1.5f||f1>1.5f||agz))Korkuluk(g0+na*(.42f*s),g1+nd*(.42f*s),na*s);}}}}}
  // ana yola bağlanmayan yan yolun ucu: beton blok ve kırmızı beyaz engel
  void YolSonu(Vector3 o,Vector3 t,float w){t.y=0;if(t.sqrMagnitude<1e-4f||Mathf.Abs(o.x)>110)return;t=t.normalized;var g=new Vector3(t.z,0,-t.x);o-=t*1.2f;int n=Mathf.Max(3,Mathf.RoundToInt(w*2/1.1f));float e=w*2/n;
   void Yuz(float x0,float x1,float y0,float y1,float d,Vector3 nr,Color32 k,int m){var u=o+t*d;b.Dort(u+g*x0+Vector3.up*y0,u+g*x1+Vector3.up*y0,u+g*x1+Vector3.up*y1,u+g*x0+Vector3.up*y1,nr,k,m);}
