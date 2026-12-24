@@ -7,7 +7,7 @@ public partial class Oyun{
  MeshRenderer neonR;Material neonM;string neonK="";GameObject oda;bool odaAcik;
  void EkKur(AracModel m,Gorunum g){Montaj.Malzeme(pMr.sharedMaterials[0],g,m);EfektKur(g);pBrake.transform.localPosition=new Vector3(0,m.dy,0);if(m.dy!=0)camYazi.transform.localPosition+=new Vector3(0,m.dy,0);
   if(m.kaliper)foreach(var w in pWheels){var r=Depo.Nesne("Kaliper",m.kaliper,w.h,1);r.localBounds=new Bounds(Vector3.zero,Vector3.one*4);T[0].Boya(r,Color.white);r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;}
-  if(!neonR){neonR=Depo.Nesne("Neon",Depo.Diger["neon"],pl,2);neonM=new Material(Depo.Isik);neonR.sharedMaterials=new[]{Depo.Dunya,neonM};neonR.localBounds=new Bounds(Vector3.zero,Vector3.one*30);}neonK=g.Al("neon");neonR.transform.localScale=new Vector3(m.w+.8f,1,m.L/2+.6f);}
+  if(!neonR){neonR=Depo.Nesne("Neon",Depo.Diger["neon"],pl,2);neonM=new Material(Depo.Isik);neonR.sharedMaterials=new[]{Depo.Dunya,neonM};neonR.localBounds=new Bounds(Vector3.zero,Vector3.one*30);}neonK=g.Al("neon");neonR.transform.localScale=new Vector3(m.w+.8f,.3f,m.L/2+.6f);}
  void NeonTick(){if(!neonR)return;bool v=neonK!=""&&plB.gameObject.activeSelf&&P.y<.4f;neonR.enabled=v;if(!v)return;var c=neonK=="gok"?Color.HSVToRGB(Time.unscaledTime*.12f%1,.85f,1):Hex(neonK);float g=odaAcik?1.05f:tmN||dark>.5f?.85f:.30f;neonM.SetColor("_Guc",c*g);neonR.transform.localPosition=new Vector3(0,.028f-P.y,0);}
  // Ön plaka: modeldeki mavi şerit bulunup yanına plaka yazılır; araç ezilince kaybolur
  static readonly Color32 SERITM=new(26,72,176,0);readonly Dictionary<string,Vector4> onYer=new();TextMesh plakaO;

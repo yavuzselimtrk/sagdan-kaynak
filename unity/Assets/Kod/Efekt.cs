@@ -11,7 +11,7 @@ public partial class Oyun{
  void IsikIzi(bool oyun){if(izK==""||!isR)return;bool ac=oyun&&P.v>7&&P.y<.6f&&!pv.moto||oyun&&pv.moto&&P.v>7&&P.fall<=0;if(!ac){isN=0;isR.enabled=false;return;}
   float en=pv.moto?.06f:pvw*.74f,y=(pv.moto?.72f:pv.r*.56f)*pvk+P.y,s0=P.s-pvL*.5f-.02f;Vector3 A(int s)=>new(P.x+(s==0?-en:en),y,s0);
   if(isN==0||s0-isG[1].z>.7f){int k=Mathf.Min(isN,IS-1);for(int s=0;s<2;s++)for(int i=k;i>0;i--)isG[s*IS+i]=isG[s*IS+i-1];isN=k+1;if(isN==1)for(int s=0;s<2;s++)isG[s*IS+1]=A(s);isN=Mathf.Max(2,isN);}
-  for(int s=0;s<2;s++)isG[s*IS]=A(s);var r=EfRenk(izK)*Mathf.Clamp01((P.v-7)/12)*1.15f;for(int s=0;s<2;s++)for(int i=0;i<IS;i++){var p=isG[s*IS+Mathf.Min(i,isN-1)];float t=1-i/(float)(IS-1),h=.03f+.05f*t;int b=(s*IS+i)*2;p.z-=P.s;isV[b]=p-Vector3.right*h;isV[b+1]=p+Vector3.right*h;isC[b]=isC[b+1]=r*(t*t);}
+  for(int s=0;s<2;s++)isG[s*IS]=A(s);float gc=Mathf.Clamp01((P.v-7)/12)*1.15f;bool gk=izK=="gok";var r=EfRenk(izK)*gc;for(int s=0;s<2;s++)for(int i=0;i<IS;i++){var p=isG[s*IS+Mathf.Min(i,isN-1)];float t=1-i/(float)(IS-1),h=.03f+.05f*t;int b=(s*IS+i)*2;if(gk)r=Color.HSVToRGB(Mathf.Repeat(i*.075f-Time.unscaledTime*.35f,1),.85f,1)*gc;p.z-=P.s;isV[b]=p-Vector3.right*h;isV[b+1]=p+Vector3.right*h;isC[b]=isC[b+1]=r*(t*t);}
   isM.vertices=isV;isM.colors=isC;isR.enabled=true;}
 }
 }
