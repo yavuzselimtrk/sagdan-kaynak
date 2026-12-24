@@ -37,7 +37,7 @@ public partial class Oyun:MonoBehaviour{
  void OnApplicationPause(bool p){if(p&&st!=Durum.Yukleniyor){MolaVer();Kayit.Yaz();}}
  void OnApplicationFocus(bool f){if(!f&&!Application.isEditor)MolaVer();}
  public string bitB,bitA;public bool bitRekor;public int bitKazanc,bitSira;Coroutine bitC;
- public void Over(string h,string p,int win=0){if(st!=Durum.Oyun)return;st=Durum.Bitti;int[] od={0,6000,3500,2000,600,300,100};int prize=mode=="yaris"&&win>0?od[Mathf.Min(win,6)]:0,s=Mathf.RoundToInt(sc);bitKazanc=Mathf.Max(0,Mathf.RoundToInt((s/9f+cash+prize)*(FX(turbo)||FX(olmez)||FX(dev)?.5f:1)));D.para+=bitKazanc;if(mode=="yaris"&&win>0&&win<4)Ev("yaris");XpEkle(Mathf.RoundToInt(s/25f)+Mathf.RoundToInt(km/40));bitRekor=s>D.Rek(mode);if(bitRekor)D.RekYaz(mode,s);Kayit.Yaz();bitB=h;bitA=p;bitSira=win;K.Sil();if(bitC!=null)StopCoroutine(bitC);bitC=StartCoroutine(BitGoster(P.hp<=0?3.2f:.9f));CopKapat();}
+ public void Over(string h,string p,int win=0){if(st!=Durum.Oyun)return;st=Durum.Bitti;int[] od={0,6000,3500,2000,600,300,100};int prize=mode=="yaris"&&win>0?od[Mathf.Min(win,6)]:0,s=Mathf.RoundToInt(sc);bitKazanc=Mathf.Max(0,Mathf.RoundToInt((s/9f+cash+prize)*(FX(turbo)||FX(olmez)||FX(dev)?.5f:1)*(D.parca.Contains("vip:para")?1.5f:1)));D.para+=bitKazanc;if(mode=="yaris"&&win>0&&win<4)Ev("yaris");XpEkle(Mathf.RoundToInt(s/25f)+Mathf.RoundToInt(km/40));bitRekor=s>D.Rek(mode);if(bitRekor)D.RekYaz(mode,s);Kayit.Yaz();bitB=h;bitA=p;bitSira=win;K.Sil();if(bitC!=null)StopCoroutine(bitC);bitC=StartCoroutine(BitGoster(P.hp<=0?3.2f:.9f));CopKapat();}
  IEnumerator BitGoster(float s){yield return new WaitForSecondsRealtime(s);if(st==Durum.Bitti)ui.Goster("bitti");}
  public void Titret(){if(D.titresim)Titresim.Kisa(70);}
  /* ---------- çarpışma ---------- */
