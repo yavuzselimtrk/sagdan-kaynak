@@ -31,7 +31,7 @@ const FS=H+GAL+`in vec4 vc,vw,vn;in vec3 vg;out vec4 o;struct v2f{vec4 col,w,n;v
 const yk=cv(kes(yp,'float2 kose(','float3 yer(')).replace('int c=','int c=');
 const YVS=H+yk+`layout(location=0)in vec3 p;layout(location=1)in vec4 nn_;layout(location=2)in vec4 co;out vec4 vu;out vec3 vc,vn,vg,vb;void main(){vu.xy=kose(co.a);vec3 b=skBuk((MM*vec4(p,1.)).xyz);vu.z=skSisK(b);vc=co.rgb*co.rgb;vn=normalize(nn_.xyz);vg=b-KP;vb=b;gl_Position=PM*VM*vec4(b,1);}`;
 const yf=cv(kes(yp,'float4 frag(v2f i):SV_Target','ENDCG')).replace(':SV_Target','').replace('SHADOW_ATTENUATION(i)','golgeAl()');
-const YFS=H+GAL+`uniform highp sampler2D _SkYaprak;const float _Cutoff=.42;in vec4 vu;in vec3 vc,vn,vg;out vec4 o;struct v2f{vec4 uv;vec3 c,n,g;};`+yf+`void main(){o=frag(v2f(vu,vc,vn,vg));}`;
+const YFS=H+GAL+`uniform highp sampler2D _SkYaprak;const float _Cutoff=.42;in vec4 vu;in vec3 vc,vn,vg;out vec4 o;struct v2f{vec4 uv;vec3 c,n,g,l;};`+yf+`void main(){o=frag(v2f(vu,vc,vn,vg,vec3(0.)));}`;
 const SVS=H+yk+`layout(location=0)in vec3 p;layout(location=2)in vec4 co;uniform mat4 SM;out vec2 u;void main(){u=kose(co.a);gl_Position=SM*vec4(skBuk((MM*vec4(p,1.)).xyz),1);}`;const SFS=`#version 300 es
 precision highp float;uniform highp sampler2D _SkYaprak;uniform float YP;in vec2 u;void main(){if(YP>.5&&texture(_SkYaprak,u).a<.4)discard;}`;
 const TVS=H+`layout(location=0)in vec3 p;layout(location=1)in vec4 nn_;layout(location=2)in vec4 co;out vec4 c;void main(){vec3 b=skBuk((MM*vec4(p,1.)).xyz);gl_Position=PM*VM*vec4(b,1);float k=nn_.w*127.,sis=1.-skSisK(b);if(k>7.5)c=vec4(0,0,0,lerp(1.,co.r,sis));else c=vec4(co.rgb*sis*_SkGece,1);}`;const TFS=`#version 300 es

@@ -35,5 +35,7 @@ float3 skYansi(float3 r,float lod){float3 k=skPus(r);if(r.y>0.){float4 b=skBulut
  float az=atan2(r.x,r.z),ev=.05+.10*nn(float2(az*5.+3.,2.))+.05*hh(float2(floor(az*22.),7.));float3 sh=(skOrtam(.1)+skGunes()*.25)*float3(.2,.19,.17);k=lerp(k,sh,smoothstep(ev+.03,ev-.03,r.y)*.85);
  float3 yer=(skOrtam(1.)+skGunes()*.7)*lerp(.085,.05,_SkDeniz);k=lerp(k,yer,smoothstep(.02,-.05,r.y));
  if(_SkTun>.01){float q=abs(r.x)/max(r.y,.02);float3 t=.05+float3(1.6,1.45,1.15)*smoothstep(.12,.0,abs(q-.55))*step(.02,r.y);k=lerp(k,t,_SkTun);}return k;}
+// gece yol lambaları: direkler her 40 metrede bir (Cevre.Lambalar, z=15), ışık yolda havuz havuz düşer
+float3 skLamba(float3 w,float ny){float g=smoothstep(.3,1.,_SkGece)*(1.-_SkTun);if(g<.01)return float3(0.,0.,0.);float d=(frac((w.z+_SkS-15.)/40.+.5)-.5)*40.,x=w.x+2.;return float3(1.,.74,.42)*(g*(.10+.62*exp(-d*d/150.))*exp(-x*x/300.)*saturate((12.5-w.y)*.12)*(ny*.45+.55));}
 float3 skSisR(float3 d){return lerp(skPus(d),_SkSisR.rgb,_SkTun);}
 #endif

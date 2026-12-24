@@ -49,7 +49,7 @@ float4 frag(v2f i,fixed yuz:VFACE):SV_Target{
  float yk=0.,yl=2.,sp=0.,spk=0.,sg=60.,ao=1.;float3 f0=1.;
  #define EG(s) n=normalize(n+(ust>.5?float3(tn.x,0.,tn.y):float3(T.x*tn.x,tn.y,T.y*tn.x))*(s))
  if(_Arac>.5){
-  if(i.gor.w>0.&&i.gor.w<.72){float q=i.gor.w;d=lerp(d,float3(1.,1.,1.)*(lerp(.40,.16,smoothstep(.12,.55,q))+.22*smoothstep(.62,.66,q)),_Teker.z);}// hızlı dönen jant
+  if(i.gor.w>0.&&i.gor.w<.72){float q=i.gor.w;d=lerp(d,float3(1.,1.,1.)*(lerp(.28,.10,smoothstep(.12,.55,q))+.20*smoothstep(.62,.66,q)),_Teker.z);}// hızlı dönen jant
   float boyali=step(50.,i.col.a);float v0=saturate(dot(-vd,n)),fr=pow(1.-v0,5.);ao=saturate(.30+w.y*1.15);
   if(k==1){// cam ve far camı: koyu, keskin yansımalı
    float kir=max(d.r-max(d.g,d.b)*1.6,0.);bool far=(d.r+d.g+d.b)>.6;d=far?d*.5:kir>.01?d*float3(.62,.3,.3):d*.35;if(kir>.01)ek=float3(.10,.003,.004)*(.6+.4*step(.5,frac(w.y*28.)));yk=far?.5:.10+.90*fr;yl=0.;spk=3.;sg=420.;
@@ -105,7 +105,7 @@ float4 frag(v2f i,fixed yuz:VFACE):SV_Target{
   if(_SkKar>0.)d=lerp(d,float3(.78,.83,.90),_SkKar*step(.4,n.y)*.94);ao=lerp(saturate(.62+w.y*.5),1.,ust);yk=.03*pow(1.-saturate(dot(-vd,n)),3.);yl=4.;}
  if(_SkKar>0.)yk*=.5;
  float3 L=_SkGunesY.xyz;float nl=dot(n,L);nl=k==14?saturate(nl*.65+.35):saturate(nl);float3 gun=skGunes()*golge;
- float3 c=d*(skOrtam(n.y)*ao+gun*nl)+ek;
+ float3 c=d*(skOrtam(n.y)*ao+gun*nl+skLamba(w,n.y)*ao)+ek;
  float3 r=reflect(vd,n);if(yk>.004){if(k==5||k==6)r.y=abs(r.y);float3 ya=skYansi(r,yl);c=lerp(c,ya*lerp(1.,ao,.6),saturate(yk));}
  if(spk>0.){float3 h=normalize(L-vd);float nh=saturate(dot(n,h));c+=gun*(spk*pow(nh,sg)*(k==6?1.:nl)+sp*pow(nh,24.)*nl);}
  return float4(lerp(skTon(c),sisR,i.w.w),1.);}

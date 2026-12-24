@@ -43,5 +43,12 @@ for i,im in enumerate([dal(),dal(ig=True),ot(),dal(cali=True)]):
     # renkli kısmı saydam yere yay
     k=np.asarray(Image.fromarray(im8.astype('u1')).resize((64,64),1).resize((S,S),2)).astype('f4');w=np.asarray(Image.fromarray((m[...,0]*255).astype('u1')).resize((64,64),1).resize((S,S),2)).astype('f4')[...,None]/255+.02
     a[...,:3]=im8+(1-m)*np.clip(k/w,0,255);o.paste(Image.fromarray(a.astype('u1')).resize((1024,1024),Image.LANCZOS),((i%2)*1024,(i//2)*1024))
+# saydam bölgeye yaprak rengi doldur: mip düzeylerinde kenarda siyah/beyaz saçak kalmasın
+from scipy import ndimage as nd
+q=np.array(o).astype('f4')
+for y in(0,1):
+    for x in(0,1):
+        c=np.s_[y*1024:(y+1)*1024,x*1024:(x+1)*1024];p=q[c];w=(p[...,3]>150).astype('f4');B=nd.gaussian_filter(w,6);F=np.stack([nd.gaussian_filter(p[...,k]*w,6)/np.maximum(B,1e-3) for k in range(3)],-1);F=np.where(B[...,None]>.02,F,p[w>0][:,:3].mean(0));p[...,:3]=np.where(w[...,None]>0,p[...,:3],F);q[c]=p
+o=Image.fromarray(np.clip(q,0,255).astype('u1'))
 o.save(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../Assets/Resources/Doku/yaprak.png'))
 z=Image.new('RGBA',o.size,(60,90,140,255));z.alpha_composite(o);z.convert('RGB').resize((1024,1024)).save('/tmp/w/yp.jpg')
