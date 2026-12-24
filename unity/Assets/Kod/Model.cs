@@ -2,7 +2,7 @@ using System.Collections.Generic;using System.IO;using System.Text;using UnityEn
 namespace SK{
 /// <summary>Köşe verisi: konum, normal (w = malzeme türü), renk (a = 255 ise boyanabilir).</summary>
 public class HamMesh{
- public Vector3[] p;public uint[] n;public Color32[] c;public int[] op,tr,yp;/// <summary>Teker köşelerinde (yarıçap, dingil z); yoksa null.</summary>
+ public Vector3[] p;public uint[] n;public Color32[] c;public int[] op,tr,yp;public int opN,ypN;/// <summary>Teker köşelerinde (yarıçap, dingil z); yoksa null.</summary>
  public Vector2[] u;
  static uint[] U(BinaryReader r,int n){var b=r.ReadBytes(n*4);var u=new uint[n];System.Buffer.BlockCopy(b,0,u,0,b.Length);return u;}
  static int[] I(BinaryReader r,int n,bool genis){var o=new int[n];if(genis){var b=r.ReadBytes(n*4);System.Buffer.BlockCopy(b,0,o,0,b.Length);}else{var b=r.ReadBytes(n*2);for(int i=0;i<n;i++)o[i]=b[i*2]|b[i*2+1]<<8;}return o;}

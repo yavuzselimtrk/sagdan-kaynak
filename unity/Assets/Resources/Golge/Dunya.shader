@@ -76,8 +76,8 @@ float4 frag(v2f i,fixed yuz:VFACE):SV_Target{
   float yakin=saturate(1.3-uzk*.03);float ln=abs(frac((gp.x+6.8)/3.4)-.5),iz=smoothstep(.13,.0,abs(ln-.24));float mk=mz-1.;d*=lerp(1.,bz,.85)*(1.+mk*.75)*(1.-iz*.20);
   float2 yh=floor(gp*float2(.294,.0625));float ya=step(.86,hh(yh*7.3+3.));d*=1.-ya*.28;d*=1.-.30*smoothstep(.0,.35,mz-1.16)*step(abs(ln-.0),.18);
   float zift=0.;if(_SkDet>.5&&uzk<42.){float yk2=saturate((42.-uzk)*.06);// ziftle kapatılmış ek ve çatlaklar, yağ lekesi
-   float sx=gp.x+6.8+(nn(float2(gp.y*.13,3.))-.5)*1.1+(nn(float2(gp.y*1.7,8.))-.5)*.16,sr=floor(sx/3.4);zift=smoothstep(.040,.018,abs(frac(sx/3.4)-.5)*3.4-.012)*step(.50,hh(float2(sr+3.,floor(gp.y*.0390625))));
-   float sy=gp.y+(nn(float2(gp.x*.55,21.))-.5)*2.2+(nn(float2(gp.x*2.9,5.))-.5)*.22;zift=max(zift,smoothstep(.034,.014,abs(frac(sy*.0546875)-.5)*18.29-.010)*step(.42,hh(float2(floor(sy*.0546875),7.))));
+   float sx=gp.x+6.8+(nn(float2(gp.y*.13,3.))-.5)*1.1+(nn(float2(gp.y*1.7,8.))-.5)*.16,sr=floor(sx/3.4);zift=smoothstep(.040,.018,abs(frac(sx/3.4)-.5)*3.4-.012)*step(.66,hh(float2(sr+3.,floor(gp.y*.0390625))));
+   float sy=gp.y+(nn(float2(gp.x*.55,21.))-.5)*2.2+(nn(float2(gp.x*2.9,5.))-.5)*.22;zift=max(zift,smoothstep(.034,.014,abs(frac(sy*.0546875)-.5)*18.29-.010)*step(.55,hh(float2(floor(sy*.0546875),7.))));
    d*=1.-.62*zift*yk2;d*=1.-.26*yk2*smoothstep(.60,.86,nn(gp*float2(1.3,.45)+31.))*smoothstep(.30,.02,ln);zift*=yk2;}
   EG(.55*(1.-iz*.5)*(1.-zift*.8));float fr=pow(1.-saturate(-vd.y),5.);float pr=1.-t.a;
   yk=(.015+.20*fr)*(.5+iz*.4);yl=5.5;spk=.045+iz*.07+zift*.35;sg=26.+zift*40.;
