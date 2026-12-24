@@ -26,8 +26,8 @@ const df=cv(kes(dn,'// Pencere: q','ENDCG')).replace('float4 frag(v2f i,fixed yu
 const GAL=`uniform mat4 SM;uniform highp sampler2D ST;in vec3 vb;float golgeAl(){vec4 q=SM*vec4(vb,1);vec3 s=q.xyz*.5+.5;if(any(lessThan(s,vec3(0)))||any(greaterThan(s,vec3(1))))return 1.;float t=0.;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++)t+=step(s.z-.0011,texture(ST,s.xy+vec2(i,j)/4096.).r);return t/9.;}`;
 const VS=H+`layout(location=0)in vec3 p;layout(location=1)in vec4 nn_;layout(location=2)in vec4 co;out vec4 vc,vw,vn;out vec3 vg,vb;
 void main(){vec3 w=(MM*vec4(p,1.)).xyz,b=skBuk(w);vec3 n=normalize(mat3(MM)*nn_.xyz);vw=vec4(w,skSisK(b));vn=vec4(n,nn_.w*127.);vc=vec4(co.a>.5?clamp(_Boya.rgb*co.r*2.,0.,1.):co.rgb,co.a*255.);vg=b-KP;vb=b;gl_Position=PM*VM*vec4(b,1);}`;
-const FS=H+GAL+`in vec4 vc,vw,vn;in vec3 vg;out vec4 o;struct v2f{vec4 col,w,n;vec4 gor;};uniform vec4 _Teker;
-`+df+`void main(){o=frag(v2f(vc,vw,vn,vec4(vg,0.)),gl_FrontFacing?-1.:1.);}`;
+const FS=H+GAL+`in vec4 vc,vw,vn;in vec3 vg;out vec4 o;struct v2f{vec4 col,w,n;vec4 gor;vec3 yp,yb;};uniform vec4 _Teker,_Film;uniform float _Cila;
+`+df+`void main(){o=frag(v2f(vc,vw,vn,vec4(vg,0.),vw.xyz,vg),gl_FrontFacing?-1.:1.);}`;
 const yk=cv(kes(yp,'float2 kose(','float3 yer(')).replace('int c=','int c=');
 const YVS=H+yk+`layout(location=0)in vec3 p;layout(location=1)in vec4 nn_;layout(location=2)in vec4 co;out vec4 vu;out vec3 vc,vn,vg,vb;void main(){vu.xy=kose(co.a);vec3 b=skBuk((MM*vec4(p,1.)).xyz);vu.z=skSisK(b);vc=co.rgb*co.rgb;vn=normalize(nn_.xyz);vg=b-KP;vb=b;gl_Position=PM*VM*vec4(b,1);}`;
 const yf=cv(kes(yp,'float4 frag(v2f i):SV_Target','ENDCG')).replace(':SV_Target','').replace('SHADOW_ATTENUATION(i)','golgeAl()');

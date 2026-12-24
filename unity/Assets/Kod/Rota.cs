@@ -6,7 +6,7 @@ public struct Konum{public Semt z;public int i,c;}
 public struct Nokta{public float s,a,b;public int k;public string n;}
 public struct BuyukKopru{public float s,acik;public int k;}
 public class Bina{public int t,se;public float h;public Vector2[] v;public byte[] ix;}
-public class YanYol{public int k;public float w;public bool tek;public Vector3[] p;public bool[] kop;}
+public class YanYol{public int k;public float w;public bool tek,on,son;public Vector3[] p;public bool[] kop;public Kol kol;}
 /// <summary>
 /// Gerçek İstanbul döngüsü: OpenStreetMap yol ekseni ve arazi yüksekliği, 10 metrede bir örnek.
 /// Yol boyunca (s) ve yanal (x) koordinatla çalışır; gerçek viraj görüntüde bükülür.
@@ -20,7 +20,7 @@ public static class Harita{
  public static Semt[] MH;public static Semt[] ZN;static int[] ix;public static Nokta[] Noktalar;public static BuyukKopru[] Kopruler;
  static byte[] cev;static int[] cevYer;
  static int M(int i){i%=NS;return i<0?i+NS:i;}
- public static void Yukle(byte[] rota,byte[] cevre){
+ public static void Yukle(byte[] rota,byte[] cevre,byte[] bag=null){
   using var r=new BinaryReader(new MemoryStream(rota));Tot=r.ReadInt32();NS=r.ReadInt32();r.ReadSingle();TUR=Tot*40f;
   float[] F(){var o=new float[NS];Buffer.BlockCopy(r.ReadBytes(NS*4),0,o,0,NS*4);return o;}short[] S(int n){var o=new short[n];Buffer.BlockCopy(r.ReadBytes(n*2),0,o,0,n*2);return o;}
   kap=F();kot=F();var ko=S(NS);ter=S(NS*10);suM=S(NS);tur=r.ReadBytes(NS);ser=r.ReadBytes(NS);bay=r.ReadBytes(NS);yes=r.ReadBytes(NS*2);
@@ -34,8 +34,9 @@ public static class Harita{
   var hs=new float[NS];var hg=new float[NS];karsi=new float[NS];
   for(int i=0;i<NS;i++){int t=tur[i],e=ser[i];bool mb=(bay[i]&1)!=0;hs[i]=e>=4?-7.1f:-3.75f;hg[i]=e==2?(t==TUNEL?4.35f:6.2f):t==K15?7.45f:t==TUNEL?8.2f:9.95f;
    float q=ko[i]/10f;if(t==K15)q=10.9f;else if(t==KFSM)q=15.6f;else if(t==KYSS)q=25.5f;else if(t==TUNEL)q=0;else if(q>0)q=Mathf.Max(q,mb?25.8f:e>=4?17.2f:14.2f);karsi[i]=q;}
-  sol=Yumusat(hs,5);sag=Yumusat(hg,5);
+  sol=Yumusat(hs,7);sag=Yumusat(hg,7);Baglanti.Kur(bag,sol,sag,ser,bay);
   var ks=(float[])karsi.Clone();for(int i=0;i<NS;i++)if(ks[i]==0){float a=0;for(int j=1;j<16&&a==0;j++)a=Mathf.Max(karsi[M(i-j)],karsi[M(i+j)]);ks[i]=a;}ks=Yumusat(ks,7);for(int i=0;i<NS;i++)if(karsi[i]>0)karsi[i]=ks[i];
+  Baglanti.Oturt();Noktalar=Array.FindAll(Noktalar,q=>q.k!=1||(Bayrak(Orn(q.s)-3)&2)==0&&(Bayrak(Orn(q.s)+3)&2)==0&&!Baglanti.Dolu(q.s,Sag(q.s)+3,6));
   // yer adları
   MH=new Semt[m];ix=new int[Tot];for(int i=0;i<m;i++){string a=ad[hz[i].n];int c=hz[i].c,l=hz[i].l;int o=M((c+l/2)*4);float d=tur[o]==TUNEL?.7f:tur[o]>=K15?1.15f:l>0&&(yes[o*2]+yes[o*2+1])/510f>.7f?.72f:1.15f;MH[i]=new Semt(a,Kt(o),c,l,d);for(int j=0;j<l;j++)ix[Mathf.Min(c+j,Tot-1)]=i;}
   int P(string a,int once=0){foreach(var z in MH)if(z.n==a)return Mathf.Max(0,z.s-once);return 0;}
@@ -47,8 +48,10 @@ public static class Harita{
  static int Atla(int y){int n=U2(y);y+=2;for(int i=0;i<n;i++){int v=cev[y+1];y+=5+v*4;y+=1+cev[y]*3;}n=U2(y);y+=2;for(int i=0;i<n;i++)y+=4+cev[y+3]*7;return y;}
  /// <summary>Bir yol parçasının gerçek binaları ve yan yolları.</summary>
  public static void CevreOku(int c,List<Bina> bn,List<YanYol> yy){int y=cevYer[c],n=U2(y);y+=2;for(int i=0;i<n;i++){var b=new Bina{t=cev[y],se=cev[y+2],h=U2(y+3)/10f};int v=cev[y+1];y+=5;b.v=new Vector2[v];for(int k=0;k<v;k++,y+=4)b.v[k]=new Vector2(I2(y+2)/10f,I2(y)/10f);int t=cev[y++]*3;b.ix=new byte[t];Buffer.BlockCopy(cev,y,b.ix,0,t);y+=t;bn.Add(b);}
-  n=U2(y);y+=2;for(int i=0;i<n;i++){int v=cev[y+3];var q=new YanYol{k=cev[y],w=cev[y+1]/10f,tek=cev[y+2]!=0,p=new Vector3[v],kop=new bool[v]};y+=4;for(int k=0;k<v;k++,y+=7){q.p[k]=new Vector3(I2(y+2)/10f,I2(y+4)/10f,I2(y)/10f);q.kop[k]=cev[y+6]!=0;}yy.Add(q);}}
+  n=U2(y);y+=2;for(int i=0;i<n;i++){int v=cev[y+3];var q=new YanYol{k=cev[y],w=cev[y+1]/10f,tek=(cev[y+2]&1)!=0,on=(cev[y+2]&2)!=0,son=(cev[y+2]&4)!=0,p=new Vector3[v],kop=new bool[v]};y+=4;for(int k=0;k<v;k++,y+=7){q.p[k]=new Vector3(I2(y+2)/10f,I2(y+4)/10f,I2(y)/10f);q.kop[k]=cev[y+6]!=0;}yy.Add(q);}}
  /* ---------- örnekler ---------- */
+ /// <summary>a'nın b'ye göre uzaklığı, döngünün kısa yönünden.</summary>
+ public static double Uzak(double a,double b){double d=(a-b)%TUR,y=TUR*.5;return d>y?d-TUR:d<-y?d+TUR:d;}
  static int Orn(double s)=>M((int)Math.Floor(s/10));
  static float Ara(float[] a,double s){double q=s/10;int i=(int)Math.Floor(q);return Mathf.Lerp(a[M(i)],a[M(i+1)],(float)(q-i));}
  public static int Tur(double s)=>tur[Orn(s)];public static int TurI(int i)=>tur[M(i)];
@@ -60,6 +63,15 @@ public static class Harita{
  public static float Yesil(int i,int yan)=>yes[M(i)*2+yan]/255f;public static bool Su(int i,int k)=>(suM[M(i)]>>k&1)!=0;
  public static float Arazi(int i,int k)=>ter[M(i)*10+k]/10f;
  public static int Ilk(double s)=>ser[Orn(s)]>=4?0:1;public static int Son(double s)=>ser[Orn(s)]==2?2:3;public static int Serit(double s)=>ser[Orn(s)];
+ /* ---------- arazi: Cevre çizer, yan yollar ve üstündeki araçlar aynı yüzeye oturur ---------- */
+ public static float KarsiSerit(int t)=>t==K15?5.6f:7.4f;
+ public static float SolKen(int i)=>KarsiI(i)<0?KarsiI(i)-KarsiSerit(TurI(i))-2:sol[M(i)]-.7f;
+ static float Yuk(int i,int k){float h=Arazi(i,k);return Su(i,k)?Mathf.Min(h,-KotI(i)-1.6f):h;}
+ /// <summary>Noktanın yol kotuna göre zemin yüksekliği.</summary>
+ public static float Yer(double s,float x){double q=s/10;int i=(int)Math.Floor(q);return Mathf.Lerp(YerI(i,x),YerI(i+1,x),(float)(q-i));}
+ public static float YerI(int i,float x){int t=TurI(i);if(t==0){float l=SolKen(i),g=sag[M(i)]+.7f;if(x>l&&x<g)return 0;if(x<l){float px=l,ph=0;for(int k=4;k>=0;k--){if(XT[k]>l-4)continue;float h=Yuk(i,k);if(x>=XT[k])return Mathf.Lerp(h,ph,(x-XT[k])/(px-XT[k]));px=XT[k];ph=h;}return ph;}
+   {float px=g,ph=0;for(int k=5;k<10;k++){if(XT[k]<g+4)continue;float h=Yuk(i,k);if(x<=XT[k])return Mathf.Lerp(ph,h,(x-px)/(XT[k]-px));px=XT[k];ph=h;}return ph;}}
+  if(x<=-180)return Yuk(i,0);for(int k=0;k<9;k++)if(x<=XT[k+1])return Mathf.Lerp(Yuk(i,k),Yuk(i,k+1),(x-XT[k])/(XT[k+1]-XT[k]));return Yuk(i,9);}
  /// <summary>Emniyet şeridi bu noktada tam genişlikte mi?</summary>
  public static bool Omuz(double s){for(int j=-6;j<=6;j++){int i=M(Orn(s)+j);if(sag[i]<9.8f||(bay[i]&2)!=0&&j is>-3 and <3)return false;}return true;}
  static string Kt(int i){i=M(i);int t=tur[i];if(t==TUNEL)return"tunel";if(t>=K15)return"kopru";float s=i*10f;if(s>5400&&s<15300)return"sahil";return(yes[i*2]+yes[i*2+1])/510f>.6f?"yesil":"sehir";}
@@ -90,7 +102,8 @@ public static class Yol{
  /// <summary>Haritadaki bir noktanın s'ye göre uzaklığı (döngünün kısa yönünden).</summary>
  public static float Fark(double harita,float s){double d=(harita-G(s))%Harita.TUR,y=Harita.TUR*.5;if(d>y)d-=Harita.TUR;else if(d<-y)d+=Harita.TUR;return(float)d;}
  public static int Tur(float s)=>Harita.Tur(G(s));public static bool Metrobus(float s)=>Harita.Metrobus(G(s));public static bool Omuz(float s)=>Harita.Omuz(G(s));
- public static float Sol(float s)=>Harita.Sol(G(s));public static float Sag(float s)=>Harita.Sag(G(s));public static float Karsi(float s)=>Harita.Karsi(G(s));public static float Kot(float s)=>Harita.Kot(G(s));
+ public static float Sol(float s)=>Harita.Sol(G(s));public static float Sag(float s)=>Harita.Sag(G(s));/// <summary>Oyuncunun sağ sınırı (çıkış ağzında ana yola yönlendirir).</summary>
+ public static float SagO(float s)=>Baglanti.Sinir(G(s),Harita.Sag(G(s)));public static float Karsi(float s)=>Harita.Karsi(G(s));public static float Kot(float s)=>Harita.Kot(G(s));
  public static int Ilk(float s)=>Harita.Ilk(G(s));public static int Son(float s)=>Harita.Son(G(s));public static int Serit(float s)=>Harita.Serit(G(s));
  /// <summary>Bu noktada açık olan rastgele bir şerit.</summary>
  public static int Rast(float s,int eksik=0){int a=Ilk(s),b=Son(s)-eksik;return b<=a?a:UnityEngine.Random.Range(a,b+1);}
