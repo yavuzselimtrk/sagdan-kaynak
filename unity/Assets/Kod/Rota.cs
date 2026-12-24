@@ -103,6 +103,7 @@ public static class Yol{
  public static float Fark(double harita,float s){double d=(harita-G(s))%Harita.TUR,y=Harita.TUR*.5;if(d>y)d-=Harita.TUR;else if(d<-y)d+=Harita.TUR;return(float)d;}
  public static int Tur(float s)=>Harita.Tur(G(s));public static bool Metrobus(float s)=>Harita.Metrobus(G(s));public static bool Omuz(float s)=>Harita.Omuz(G(s));
  public static float Sol(float s)=>Harita.Sol(G(s));public static float Sag(float s)=>Harita.Sag(G(s));/// <summary>Oyuncunun sağ sınırı (çıkış ağzında ana yola yönlendirir).</summary>
+ public static bool CikisAgzi(float s){var q=Baglanti.Bolge((int)Math.Floor(G(s)/10));return q!=null&&q.tip==1;}
  public static float SagO(float s)=>Baglanti.Sinir(G(s),Harita.Sag(G(s)));public static float Karsi(float s)=>Harita.Karsi(G(s));public static float Kot(float s)=>Harita.Kot(G(s));
  public static int Ilk(float s)=>Harita.Ilk(G(s));public static int Son(float s)=>Harita.Son(G(s));public static int Serit(float s)=>Harita.Serit(G(s));
  /// <summary>Bu noktada açık olan rastgele bir şerit.</summary>
