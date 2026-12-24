@@ -12,7 +12,11 @@ public partial class Ses{
  static readonly ConcurrentDictionary<SesTanim,float> kaz=new();
  static float Kaz(SesTanim t)=>kaz.GetOrAdd(t,q=>new MotorSes(q,hz).Kazanc);
  /// <summary>Oyuncunun aracını değiştirir: motor sesi ve korna.</summary>
- public static MotorSes Arac(string k){var t=SesTablo.Bul(k);if(!motorlar.TryGetValue(t,out var m))motorlar[t]=m=new MotorSes(t,hz,Kaz(t));if(m!=motor){m.Seviye=0;motor=m;}KF1=t.korna1;KF2=t.korna2;KK=t.kornaKalin;return m;}
+ public static MotorSes Arac(string k){var t=SesTablo.Bul(k);if(!motorlar.TryGetValue(t,out var m))motorlar[t]=m=new MotorSes(t,hz,Kaz(t));if(m!=motor){m.Seviye=0;motor=m;}arac=t;KornaKur();return m;}
+ static SesTanim arac;static string kornaTur="std";
+ /// <summary>Garajda takılan korna; "std" aracın kendi kornasıdır.</summary>
+ public static void KornaTuru(string t){kornaTur=t;KornaKur();}
+ static void KornaKur(){if(kornaTur=="kamyon"){KF1=147;KF2=185;KK=1.2f;}else if(arac!=null){KF1=arac.korna1;KF2=arac.korna2;KK=arac.kornaKalin;}}
  void KatmanKur(){kaz.Clear();motorlar.Clear();motor=null;foreach(var g in Gecenler){g.m=null;g.arac=null;}LastikG=YolG=IslakG=NosG=Tunel=Kabin=0;
   // seviye ölçümü ilk karşılaşmada takılmasın diye arka planda önceden yapılır
   Task.Run(()=>{foreach(var t in SesTablo.D.Values)Kaz(t);});int[] ms={31,37,43,53};for(int i=0;i<4;i++)yanki[i]=new float[hz*ms[i]/1000];}

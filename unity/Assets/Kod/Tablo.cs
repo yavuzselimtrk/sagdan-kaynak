@@ -1,7 +1,7 @@
 // Orijinal oyundaki araç, görev ve gün ışığı tabloları
 namespace SK{
 public static class Tablo{
-public static readonly AracBilgi[] Araclar={
+public static AracBilgi[] Araclar={
  new AracBilgi("poyraz","Poyraz 2.0T","Sportif hatchback, turbo, çift kavrama","poyraz","",0,10.4f,65f,1.2f,1f,true,false,false,false),
  new AracBilgi("sehir","Şehirli 1.0","İlk modern araban, tertemiz","hatch","",0,7.6f,48f,1.02f,1f,false,false,false,false),
  new AracBilgi("emektar","Emektar 1.6","Babadan kalma, sanayiden yeni çıktı","sedan","",0,7.2f,47f,0.92f,1f,false,false,false,false),
