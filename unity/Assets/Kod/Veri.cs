@@ -4,6 +4,11 @@ public class AracBilgi{
  public readonly string k,ad,ac,tip,mt,sinif;public readonly int p;public readonly float a,v,g,hp;public readonly bool tb,vt,ev,sabit;public bool Moto=>mt!="";
  public AracBilgi(string k,string ad,string ac,string tip,string mt,int p,float a,float v,float g,float hp,bool tb,bool vt,bool ev,bool sabit,string sinif=""){this.sinif=sinif!=""?sinif:p<=6000?"D":p<=20000?"C":p<=40000?"B":p<=70000?"A":"S";this.k=k;this.ad=ad;this.ac=ac;this.tip=tip;this.mt=mt;this.p=p;this.a=a;this.v=v;this.g=g;this.hp=hp;this.tb=tb;this.vt=vt;this.ev=ev;this.sabit=sabit;}
  static Dictionary<string,AracBilgi> d;
+ /// <summary>Veri/araclar.txt varsa satırları tabloya işler: aynı anahtar değişir, yeni anahtar eklenir. Yeni model dosyalarıyla birlikte kurulur.</summary>
+ [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]static void Ek(){var t=Resources.Load<TextAsset>("Veri/araclar");if(!t)return;var l=new List<AracBilgi>(Tablo.Araclar);float S(string x)=>float.Parse(x,System.Globalization.CultureInfo.InvariantCulture);
+  foreach(var satir in t.text.Split('\n')){var q=satir.Trim().Split('|');if(q.Length<15)continue;var y=new AracBilgi(q[0],q[1],q[2],q[3],q[4],int.Parse(q[5]),S(q[6]),S(q[7]),S(q[8]),S(q[9]),q[10]=="1",q[11]=="1",q[12]=="1",q[13]=="1",q[14]);int i=l.FindIndex(a=>a.k==y.k);if(i>=0){l[i]=y;continue;}i=l.FindIndex(a=>!a.Moto&&a.p>y.p);if(i<0)i=l.Count;l.Insert(i,y);}
+  // arabalar ucuzdan pahalıya, motorlar yerinde
+  var ar=l.FindAll(a=>!a.Moto);var sira=new List<AracBilgi>(ar);sira.Sort((a,b)=>a.p!=b.p?a.p.CompareTo(b.p):ar.IndexOf(a).CompareTo(ar.IndexOf(b)));sira.AddRange(l.FindAll(a=>a.Moto));Tablo.Araclar=sira.ToArray();d=null;}
  public static AracBilgi Bul(string k){if(d==null){d=new();foreach(var a in Tablo.Araclar)d[a.k]=a;}return d.TryGetValue(k,out var r)?r:Tablo.Araclar[0];}
 }
 public class GorevTanim{public readonly string k,m;public readonly int[] n;public readonly int o;public GorevTanim(string k,string m,int a,int b,int c,int o){this.k=k;this.m=m;n=new[]{a,b,c};this.o=o;}}
