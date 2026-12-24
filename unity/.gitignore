@@ -10,3 +10,6 @@ Yapim/
 __pycache__/
 **/shim/bin/
 **/shim/obj/
+Araclar/ses/bin/
+Araclar/ses/obj/
+Araclar/ses/w/
