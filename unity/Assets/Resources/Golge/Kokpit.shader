@@ -28,7 +28,7 @@ float4 frag(v2f i):SV_Target{
  else if(k==4){d*=.90+.18*nn(u*300.);spk=0.;}
  else if(k==7){yk=.07+.85*fr;yl=.8;spk=2.;sg=360.;}
  bool dis=k==7;float3 L=_SkGunesY.xyz;float pen=dis?1.:pencereden(i.p,L),nl=saturate(dot(n,L));float3 gun=skGunes()*pen;
- float ao=dis?1.:lerp(.16,.80,smoothstep(_Olcu.y-.62,_Olcu.y+.06,i.p.y))*lerp(1.,.72,smoothstep(_Olcu.x-.35,_Olcu.x,i.p.y));if(_Acik>.5&&!dis)ao=min(1.,ao*1.3);
+ float ao=dis?1.:lerp(.20,1.,smoothstep(_Olcu.y-.62,_Olcu.y+.06,i.p.y))*lerp(1.,.72,smoothstep(_Olcu.x-.35,_Olcu.x,i.p.y));if(_Acik>.5&&!dis)ao=min(1.,ao*1.3);
  float3 gp=i.p-_Goz.xyz;float3 lamba=skLamba(float3(i.p.x+_Px,i.p.y,i.p.z),n.y)*(dis?1.:.55);
  float3 c=d*(skOrtam(n.y*.6+.25)*ao+gun*nl+lamba);if(!dis)c+=d*_Isik.rgb*(_Goz.w*max(_SkGece,_SkTun)*.05/(.02+dot(gp,gp)));
  if(yk>.004)c=lerp(c,skYansi(reflect(vd,n),yl)*(dis?1.:ao*.55),saturate(yk));
