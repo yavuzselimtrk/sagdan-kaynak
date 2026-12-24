@@ -4,7 +4,7 @@ public class Zincir{public int n,sh;public float t;public bool pl;public HashSet
 /// <summary>Yoldaki bir araç: trafik, rakip, polis, arızalı araç ya da barikat.</summary>
 public class Arac{
  public string k,n;public AracModel v_;public float s,x,v,vt,L=4,w=.9f,off,lc,hit,rot,vx,rv,ps,ay,vy,ra,rr,fs,dk,sv,svx,cdn,pd;public int ln,tow,dg,fin,i;public bool dead,fell,kz,ask,r,arz,cu,cop,blk,on,br;
- public Zincir ch;public Yama lt;public float go,sx,dm,atk,st,ak,sd=1;public int ro;public bool ku;/* takip ekibi: bekleme türü, karşıdan gelme, döndürme ve dürtme süreleri */public int bek;public bool kf;public float pit,ram,ak2,gec;public bool cayan;
+ public Zincir ch;public Yama lt;public float go,sx,dm,atk,st,ak,sd=1;public int ro;public bool ku;/* takip ekibi: bekleme türü, döndürme ve dürtme süreleri */public int bek;public float pit,ram,ak2,gec;public bool cayan;
  // akış: bağlantı kolu ve kol üstündeki yol, hedef çıkış, yan yol; sürücü huyu (am ivme, T takip süresi, nz sabır), sinyal
  public Kol bag,cik;public Hat hat;public float u,yk,eg,am=2,T=1.2f,nz,fz,sin,yh;public int si,hl=-1,sy;public MeshRenderer sn;
  public Transform t;public MeshFilter mf;public MeshRenderer mr,bk;public Govde gov;public GameObject rb;public Vector4 iz1,iz2;MeshFilter bkf;int bolge=-1;bool uzakta;static MaterialPropertyBlock pb;float ta;static readonly int TEKER=Shader.PropertyToID("_Teker"),BOYA=Shader.PropertyToID("_Boya");
