@@ -5,12 +5,12 @@ public partial class Oyun{
  /// <summary>Ayarlarda seçilen en yüksek çözünürlük ve otomatik ayarın inebileceği en düşük değer.</summary>
  static float OL_COK=>GA_COZ[Ga(A_COZ)];static float OL_AZ=>Mathf.Max(.42f,OL_COK*.6f);
  /// <summary>Sahnenin ekran boyuna oranı.</summary>
- public float olcek=.88f;public bool akiciDene;RenderTexture sahneR;RawImage sahneI;float akT,onceMs,tavan=1,tavanT;int akN,kotu,iyi,bekle,sahneAA=2;bool cozYok;
+ public float olcek=.88f;public bool akiciDene;RenderTexture sahneR;RawImage sahneI;float akT,onceMs,tavan=1,tavanT;int akN,kotu,iyi,bekle,sahneAA=2,aaCok;bool cozYok;
  static readonly int H_GOLU=Shader.PropertyToID("_SkGolU"),H_DET=Shader.PropertyToID("_SkDet");
  /// <summary>Sahne dokusunu hazır tutar; ekran döndüğünde ve ölçek değiştiğinde yeniden kurar.</summary>
  public void EkranTick(){if(!cam)return;if(!sahneI){var g=new GameObject("Sahne görüntüsü");var c=g.AddComponent<Canvas>();c.renderMode=RenderMode.ScreenSpaceOverlay;c.sortingOrder=-100;var q=new GameObject("Görüntü",typeof(RectTransform));q.transform.SetParent(g.transform,false);sahneI=q.AddComponent<RawImage>();sahneI.raycastTarget=false;var r=sahneI.rectTransform;r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;r.offsetMin=r.offsetMax=Vector2.zero;sahneI.material=new Material(Resources.Load<Shader>("Golge/Ekran"));}
   // garajda araç yakından incelenir ve sahne hafiftir: sürüşte bulunan düşük düzey burada geçmez
-  int aa=odaAcik?Mathf.Max(Ga(A_KEN)>0?4:2,GA_AA[Ga(A_KEN)]):sahneAA;float ol=odaAcik?Mathf.Max(olcek,OL_COK>.7f?1:.8f):olcek;int w=Mathf.Max(64,Mathf.RoundToInt(Screen.width*ol/8)*8),h=Mathf.Max(64,Mathf.RoundToInt(w*(float)Screen.height/Screen.width/2)*2);
+  int aa=odaAcik?Mathf.Max(Ga(A_KEN)>0?4:2,GA_AA[Ga(A_KEN)]):sahneAA;if(aaCok==0)aaCok=Mathf.Max(1,SystemInfo.GetRenderTextureSupportedMSAASampleCount(new RenderTextureDescriptor(256,256,RenderTextureFormat.ARGB32,24){msaaSamples=8}));aa=Mathf.Min(aa,aaCok);/* telefon 8× desteklemiyorsa doku her karede yeniden kurulmasın */float ol=odaAcik?Mathf.Max(olcek,OL_COK>.7f?1:.8f):olcek;int w=Mathf.Max(64,Mathf.RoundToInt(Screen.width*ol/8)*8),h=Mathf.Max(64,Mathf.RoundToInt(w*(float)Screen.height/Screen.width/2)*2);
   if(!sahneR||sahneR.width!=w||sahneR.height!=h||sahneR.antiAliasing!=aa){var y=new RenderTexture(w,h,24,RenderTextureFormat.ARGB32){antiAliasing=aa,filterMode=FilterMode.Bilinear,name="Sahne",useMipMap=false};y.Create();sahneI.texture=y;if(sahneR){sahneR.Release();Destroy(sahneR);}sahneR=y;}
   else if(!sahneR.IsCreated())sahneR.Create();
   if(cam.targetTexture!=sahneR){cam.targetTexture=sahneR;if(koK)koK.targetTexture=sahneR;}}
