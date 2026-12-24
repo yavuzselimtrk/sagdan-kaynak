@@ -10,7 +10,9 @@ public class Insa{
  public static Color32 Ton(Color32 c,float k)=>new(B(c.r*k),B(c.g*k),B(c.b*k),c.a);static byte B(float v)=>(byte)(v<0?0:v>255?255:v);
  public static Color32 Kar(Color32 a,Color32 b,float t)=>new(B(a.r+(b.r-a.r)*t),B(a.g+(b.g-a.g)*t),B(a.b+(b.b-a.b)*t),a.a);
  static uint Pk(Vector3 v,int m)=>(uint)(byte)(sbyte)Mathf.RoundToInt(v.x*127)|(uint)(byte)(sbyte)Mathf.RoundToInt(v.y*127)<<8|(uint)(byte)(sbyte)Mathf.RoundToInt(v.z*127)<<16|(uint)m<<24;
- int K(Vector3 p,uint n,Color32 c){P.Add(p);N.Add(n);C.Add(c);return P.Count-1;}
+ /// <summary>Bitki kurarken kökün yüksekliği; YAPRAK türündeki köşelere kökten yükseklik yazılır (rüzgâr için). NaN = sallanmaz.</summary>
+ public float Zemin=float.NaN;int Yuk(float y)=>float.IsNaN(Zemin)?0:Mathf.Clamp(Mathf.RoundToInt((y-Zemin)*8),0,127);
+ int K(Vector3 p,uint n,Color32 c){if(n>>24==YAPRAK)c.a=(byte)Yuk(p.y);P.Add(p);N.Add(n);C.Add(c);return P.Count-1;}
  /// <summary>Dörtgen; dis ile aynı tarafa bakacak şekilde çevrilir.</summary>
  public void Dort(Vector3 a,Vector3 b,Vector3 c,Vector3 d,Vector3 dis,Color32 r,int m=0,bool say=false){var n=Vector3.Cross(b-a,c-a);if(n.sqrMagnitude<1e-9f)n=Vector3.Cross(c-a,d-a);if(n.sqrMagnitude<1e-12f)return;n=n.normalized;bool t=Vector3.Dot(n,dis)<0;if(t)n=-n;uint q=Pk(n,m);int i=K(a,q,r);K(b,q,r);K(c,q,r);K(d,q,r);var L=say?T:O;if(t){L.Add(i);L.Add(i+2);L.Add(i+1);L.Add(i);L.Add(i+3);L.Add(i+2);}else{L.Add(i);L.Add(i+1);L.Add(i+2);L.Add(i);L.Add(i+2);L.Add(i+3);}}
  public void Uc(Vector3 a,Vector3 b,Vector3 c,Vector3 dis,Color32 r,int m=0){var n=Vector3.Cross(b-a,c-a);if(n.sqrMagnitude<1e-12f)return;n=n.normalized;bool t=Vector3.Dot(n,dis)<0;if(t)n=-n;uint q=Pk(n,m);int i=K(a,q,r);K(b,q,r);K(c,q,r);O.Add(i);O.Add(t?i+2:i+1);O.Add(t?i+1:i+2);}
@@ -29,7 +31,7 @@ public class Insa{
  public void Tornado(float x,float y,float z,Vector2[] pr,int n,Color32 c,int m=0){for(int k=0;k+1<pr.Length;k++)for(int i=0;i<n;i++){float a=i*Mathf.PI*2/n,b=(i+1)*Mathf.PI*2/n;Vector3 V(float q,Vector2 p)=>new(x+Mathf.Cos(q)*p.x,y+p.y,z+Mathf.Sin(q)*p.x);var d=new Vector3(Mathf.Cos((a+b)/2),0,Mathf.Sin((a+b)/2));var e=pr[k+1]-pr[k];d=d*e.y+Vector3.down*-1*(-e.x);if(d.sqrMagnitude<1e-9f)d=Vector3.up;
    var A=V(a,pr[k]);var B_=V(b,pr[k]);var C_=V(b,pr[k+1]);var D_=V(a,pr[k+1]);if(pr[k+1].x<.01f)Uc(A,B_,D_,d,c,m);else if(pr[k].x<.01f)Uc(A,C_,D_,d,c,m);else Dort(A,B_,C_,D_,d,c,m);}}
  /// <summary>Yaprak kartı: s ve u yarım kenarlar, kare 0 geniş yaprak, 1 iğne, 2 ot, 3 çalı. Normaller mer noktasından dışarı.</summary>
- public void Kart(Vector3 o,Vector3 s,Vector3 u,int kare,Color32 c,Vector3 mer){int i=P.Count;for(int k=0;k<4;k++){var p=o+s*(k==1||k==2?1:-1)+u*(k>=2?1:-1);c.a=(byte)(kare*4+k);var n=p-mer;n=n.sqrMagnitude<1e-4f?Vector3.up:n.normalized;K(p,Pk((n+Vector3.up*.35f).normalized,YAPRAK),c);}Y.Add(i);Y.Add(i+2);Y.Add(i+1);Y.Add(i);Y.Add(i+3);Y.Add(i+2);}
+ public void Kart(Vector3 o,Vector3 s,Vector3 u,int kare,Color32 c,Vector3 mer){int i=P.Count;for(int k=0;k<4;k++){var p=o+s*(k==1||k==2?1:-1)+u*(k>=2?1:-1);c.a=(byte)(kare*4+k);var n=p-mer;n=n.sqrMagnitude<1e-4f?Vector3.up:n.normalized;P.Add(p);N.Add(Pk((n+Vector3.up*.35f).normalized,Yuk(p.y)));C.Add(c);}Y.Add(i);Y.Add(i+2);Y.Add(i+1);Y.Add(i);Y.Add(i+3);Y.Add(i+2);}
  /// <summary>Duvar üstünde pencere ya da dükkân: renk = (u,v,rastgele), alfa = boy türü.</summary>
  public void Pencere(Vector3 o,Vector3 sag,Vector3 dis,float w,float h,int tur,float rs,int m=PENCERE){uint q=Pk(dis,m);byte r=(byte)(rs*255),t=(byte)tur;var s=sag*(w/2);var u=Vector3.up*h;int i=K(o-s,q,new Color32(0,0,r,t));K(o+s,q,new Color32(255,0,r,t));K(o+s+u,q,new Color32(255,255,r,t));K(o-s+u,q,new Color32(0,255,r,t));O.Add(i);O.Add(i+2);O.Add(i+1);O.Add(i);O.Add(i+3);O.Add(i+2);}
  /// <summary>Duvara dayalı yönlü kutu: o alt orta nokta (duvarda), d dışa taşma. Arka yüz çizilmez.</summary>

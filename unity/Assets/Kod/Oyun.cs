@@ -9,7 +9,7 @@ public class Tus{public bool left,right,up,down,boost,horn,back,wh,trick;public 
 public partial class Oyun:MonoBehaviour{
  public static Oyun I;public static Kayit D=>Kayit.D;public readonly Oyuncu P=new();public readonly Tus K=new();
  public Durum st=Durum.Yukleniyor;public string mode="mesai";
- public float t,sc,cash,ct,km,time,cd,shake,slow,s0,eds,horn,mu=1,us,cln,evt,wtMax,oc;public int combo,nm,kay,zi,fin,edsOk=1,cr,emn,hur,tas,chMax;int cn;float sk,uwT;bool uw;int uwn;bool sq,ab;float em;
+ public float t,sc,cash,ct,km,time,cd,shake,slow,s0,eds,horn,mu=1,us,cln,evt,wtMax,oc;public int combo,nm,kay,zi,fin,edsOk=1,cr,emn,hur,tas,chMax;int cn;float uwT;bool uw;int uwn;bool sq,ab;float em;
  public AracModel pv;public float pvw,pvL,pvk=1;public bool vr;
  public static readonly CultureInfo TR=MakeTR();static CultureInfo MakeTR(){var c=(CultureInfo)CultureInfo.InvariantCulture.Clone();c.NumberFormat.NumberGroupSeparator=".";c.NumberFormat.NumberDecimalSeparator=",";return c;}
  public static readonly CultureInfo TRK=new("tr-TR");public static string F(float n)=>Mathf.RoundToInt(n).ToString("N0",TR);public static string F1(float n)=>n.ToString("0.0",TR);
@@ -55,7 +55,7 @@ public partial class Oyun:MonoBehaviour{
  void Oyna(float dt){var c=P.b;t+=dt;if(cd>0){cd-=dt;int n=Mathf.CeilToInt(cd-.2f);if(n!=cn&&n>0){Pop(n.ToString());Ses.Ding(440);}if(n<=0&&cn>0){Pop("Bas gaza!");Ses.Ding(880);}cn=n;if(n>0){foreach(var r in RV)r.v=0;P.v=0;return;}}
   bool dur=ab||P.fall>0,oto=D.otoGaz&&!K.down,gas=(K.up||oto)&&!dur,bo=K.boost&&P.bo>0&&P.v>5;if(bo){if(!FX(turbo))P.bo=Mathf.Max(0,P.bo-dt*.26f*(1-.1f*P.tb));if(R()<dt*40)Puff(P.x+(R()-.5f)*pvw,.3f,P.s-pvL/2-.8f,C_gri,(R()-.5f)*2,.4f,P.v-5,.4f,.1f,1.1f);}
   float vm=P.vm*(bo?1.22f:1);var G=c.ev?GE:GT;P.gr=Mathf.Clamp(P.gr,0,G.Length-1);P.sh=Mathf.Max(0,P.sh-dt);float Rq(int g)=>P.v/(P.vm*G[g]);
-  void Vites(int d){int g=P.gr+d;if(g<0||g>=G.Length||P.sh>.04f||d<0&&Rq(g)>1.08f)return;P.gr=g;P.sh=d>0?.16f:.1f;if(d>0&&(gas||bo)){if(c.tb)Ses.Gurultu(.11f,4200,.22f);if(P.rp>.8f){Ses.Gurultu(.3f,500,.12f);flB=1.15f;}}}
+  void Vites(int d){int g=P.gr+d;if(g<0||g>=G.Length||P.sh>.04f||d<0&&Rq(g)>1.08f)return;P.gr=g;P.sh=d>0?.16f:.1f;if(d>0&&(gas||bo)){if(P.rp>.8f){Ses.Gurultu(.3f,500,.12f);flB=1.15f;}}}
   if(Rq(P.gr)>(gas||bo?.97f:.72f))Vites(1);else if(P.gr>0&&Rq(P.gr-1)<(gas?.8f:.55f))Vites(-1);
   float q=Rq(P.gr);P.rp=Le(P.rp,Cl(.13f+q*.85f+(P.v<3&&gas?.25f:0),.13f,1.03f),M1(dt*(P.sh>0?16:9)));float pw=1-Mathf.Pow(P.v/vm,1.6f);
   if(c.vt){bool on=P.rp>.72f&&(gas||bo)&&P.sh<=0;if(on){pw=Mathf.Max(pw,.08f)*1.34f;if(!vtOn){Ses.Gurultu(.1f,2600,.18f);shake=Mathf.Max(shake,.1f);}}vtOn=on;}if(!c.ev&&q>1.04f)pw=-.25f;
@@ -66,7 +66,7 @@ public partial class Oyun:MonoBehaviour{
   if(pv.moto){if(P.fall<=0&&!MotoYatis(dt,gas,bo,air,v_,ac,gr,cap))return;}
   else{float sd=Mathf.Sin(-P.sy)*v_*.42f*P.sl,ky=1-.7f*P.sl,tv=P.st*Mathf.Min(v_*.42f,8.8f)*gr*(1-.5f*us)+sd,fark=tv-P.vx,snr=cap*(fark*P.vx<0?2.8f:2f),axT=Cl(fark*10*hv*Mathf.Min(1.2f,gr)*ky,-snr,snr);P.ax=Le(P.ax,axT,M1(dt*36*hv));/* telefonda anında tepki: tutuş hesabı eski sınıra göre ölçeklenir */float axG=P.ax*1.3f*cap/snr;P.vx+=P.ax*dt;
    P.x+=(P.vx-ac*.27f*(1+1.7f*us))*dt;if(v_>8&&!air)P.v-=(us*2+Mathf.Pow(M1(Mathf.Abs(axG)/cap),2)*.9f)*dt;
-   sq=!air&&(us>.3f||Mathf.Abs(axG)>cap*1.05f);if(sq&&v_>9&&HV!=1&&HV!=3){sk-=dt;if(sk<0){sk=.09f;Ses.Ton(780+us*160+R()*200,0,.12f,.02f+us*.014f,Ses.Dalga.Testere);}if(R()<dt*(16+us*20))Puff(P.x+(kp>0||kp==0&&P.ax>0?-1:1)*pvw*.8f,.15f,P.s+(us>.3f?pvL*.3f:-pvL*.3f),C_acik,(R()-.5f)*2,.6f,v_*.3f,.6f,.3f,1.3f);}}
+   sq=!air&&(us>.3f||Mathf.Abs(axG)>cap*1.05f);if(sq&&v_>9&&HV!=1&&HV!=3){if(R()<dt*(16+us*20))Puff(P.x+(kp>0||kp==0&&P.ax>0?-1:1)*pvw*.8f,.15f,P.s+(us>.3f?pvL*.3f:-pvL*.3f),C_acik,(R()-.5f)*2,.6f,v_*.3f,.6f,.3f,1.3f);}}
   if(us>.45f&&v_>14&&!uw&&++uwn<4){uw=true;Say(pv.moto?"Viraja hızlı girdin, dik tut ve frenle":"Viraja hızlı girdin, gazı kes",1.5f);}if(us<.1f)uw=false;
   if((uwT-=dt)<0){uwT=.12f;float m=0;for(int i=1;i<8;i++)m=Mathf.Max(m,Mathf.Abs(Yol.KX(P.s+v_*i*.4f)));vr=v_>13&&m*2*v_*v_>(pv.moto?Mathf.Min(cap,9.8f*Mathf.Tan(pv.lm))*.72f:cap*.62f);}
   Tutus(dt,gas,bo);if(st!=Durum.Oyun)return;if(pv.moto){MotoPlay(dt,gas||bo);if(st!=Durum.Oyun)return;}
@@ -104,8 +104,6 @@ public partial class Oyun:MonoBehaviour{
  public void Kare(float dt){if(slow>0&&st!=Durum.Menu){slow-=dt;dt*=.3f;}
   if(st==Durum.Oyun)Oyna(dt);else if(st==Durum.Bitti){P.v=Mathf.Max(0,P.v-14*dt);P.s+=P.v*dt;if(P.hp<=0&&R()<dt*14)Puff(P.x,1,P.s+1.2f,C_kara,(R()-.5f)*2,2,0,1.5f,.7f,2);}
   Trafik(dt);DebTick(dt);ModGor(dt);YolGor();Gorsel(dt);if(st!=Durum.Menu){ui.Hud();if((popT-=dt)<0)ui.PopKapat();if((sayT-=dt)<0)ui.SoyleKapat();}SesTick();}
- void SesKes(){Ses.MotorG=Ses.RuzgarG=Ses.KornaG=0;}
- void SesTick(){bool run=st==Durum.Oyun,ev=P.b.ev;float rp=P.rp;string m=P.b.mt;Ses.MotorF=run?ev?150+P.v*9:m!=""?46+rp*(m=="chopper"?95:m=="sport"?300:m=="tur"?250:230):30+rp*(P.b.tb?178:158):38;Ses.Kesim=250+rp*700+(run&&vtOn?1500:0)+(K.up?300:0);Ses.MotorG=run?(ev?.022f:.07f+(K.up?.035f:0)):0;Ses.RuzgarG=run?P.v/60*.16f+(HV==1?.06f:0):0;Ses.KornaG=run&&K.horn?.075f:0;Ses.RadyoAcik=true;Ses.Istasyon=D.istasyon;}
 }
 public static class Titresim{
 #if UNITY_ANDROID && !UNITY_EDITOR
