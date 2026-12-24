@@ -4,7 +4,7 @@ public class Akro{public float f,fv,su,w,hf,sd,top,su_t,w_t,hs,ss,lt=-9,bo,dn=-9
 /// <summary>Motosiklet: yatış, tek teker, akrobasi ve düşme.</summary>
 public partial class Oyun{
  public Akro TR_=new();float mbr=1,mus_,hd=.8f,kt,ks,wt,wtT,wp_;bool fww,kd;int ws=1;Deb rdD;public MeshRenderer pSurucu;
- void MotoSifirla(){TR_=new Akro();P.wh=P.whv=P.ln=P.lv=P.dv=P.dvv=P.la=P.lr=P.fw=P.fall=0;mbr=1;mus_=kt=0;kd=false;wt=wtMax=0;if(pSurucu)pSurucu.enabled=true;if(rdD!=null){rdD.Kapat();rdD=null;}}
+ void MotoSifirla(){TR_=new Akro();P.wh=P.whv=P.ln=P.lv=P.dv=P.dvv=P.la=P.lr=P.fw=P.fall=0;mbr=1;mus_=kt=0;kd=false;wt=wtMax=0;if(pSurucu)pSurucu.enabled=pv!=null&&pv.moto;if(rdD!=null){rdD.Kapat();rdD=null;}}
  void TrFail(string s){Pop(s);TR_=new Akro();Crash(12,null,P.vx>0?'R':'L');}
  bool MotoYatis(float dt,bool gas,bool bo,bool air,float v_,float ac,float gr,float cap){float Lm=pv.lm,v5=Cl(v_/55,0,1),lw=Cl((v_-3)/5,0,1),wet=Le(1,mu,.8f),tL=Mathf.Min(Lm,Mathf.Atan(.84f*cap/9.8f)),eR=Mathf.Max(0,Yol.Sag(P.s)-pvw-.35f-P.x),eL=Mathf.Max(0,P.x-Yol.Sol(P.s)-pvw-.35f);const float eb=3.6f;
   float tv=Cl(P.st*Mathf.Min(v_*.36f,6.6f)*Mathf.Min(1.1f,gr)*(P.wh>.25f?.3f:1)*(1-.55f*TR_.hf),-Mathf.Sqrt(2*eb*eL*.75f),Mathf.Sqrt(2*eb*eR*.75f)),w=Le(25,22,v5)*pv.ag;hd=Le(hd,.84f+(gas||bo?-.06f:.06f),M1(dt*2.5f));float sc_=9.8f*Mathf.Tan(Le(.66f,.55f,v5)),vp=P.vx+(P.ax-ac)*2.5f/w;
