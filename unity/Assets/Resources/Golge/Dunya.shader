@@ -52,7 +52,7 @@ float4 frag(v2f i,fixed yuz:VFACE):SV_Target{
   if(i.gor.w>0.&&i.gor.w<.72){float q=i.gor.w;d=lerp(d,float3(1.,1.,1.)*(lerp(.28,.10,smoothstep(.12,.55,q))+.20*smoothstep(.62,.66,q)),_Teker.z);}// hızlı dönen jant
   float boyali=step(50.,i.col.a);float v0=saturate(dot(-vd,n)),fr=pow(1.-v0,5.);ao=saturate(.30+w.y*1.15);
   if(k==1){// cam ve far camı: koyu, keskin yansımalı
-   float kir=max(d.r-max(d.g,d.b)*1.6,0.);bool far=(d.r+d.g+d.b)>.6;d=far?d*.5:kir>.01?d*float3(.62,.3,.3):d*.35;if(kir>.01)ek=float3(.12,.004,.005)*(1.+9.*_SkGece)*(.6+.4*step(.5,frac(w.y*28.)));yk=far?.5:.10+.90*fr;yl=0.;spk=3.;sg=420.;
+   float kir=max(d.r-max(d.g,d.b)*1.6,0.);bool far=(d.r+d.g+d.b)>.6;d=far?d*.5:kir>.01?d*float3(.45,.2,.2):d*.35;if(kir>.01)ek=float3(.12,.004,.005)*(1.+9.*_SkGece)*(.35+.9*step(.5,frac(w.y*28.)));yk=far?.5:.10+.90*fr;yl=0.;spk=3.;sg=420.;
   }else if(boyali>.5){// boya: metalik pul, vernik, kenarlarda koyulaşma
    float pul=hh(floor(w.xy*420.+w.z*310.));d*=.80+.30*v0;d*=lerp(1.,.86+.28*pul,saturate(1.4-uzk*.12)*.6);yk=(.06+.90*fr)*_Parlak*1.25;yl=.6;spk=2.2*_Parlak;sg=380.;sp=.10*_Parlak;
   }else{float pr=max(d.r,max(d.g,d.b));float mt=smoothstep(.28,.5,pr)*(1.-step(.12,pr-min(d.r,min(d.g,d.b))));yk=lerp(.02+.18*fr,.42,mt);d*=1.-mt*.45;yl=lerp(4.5,3.,mt);spk=lerp(.10,1.,mt);sg=lerp(18.,90.,mt);}
