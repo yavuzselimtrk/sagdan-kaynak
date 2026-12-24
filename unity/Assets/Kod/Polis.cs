@@ -17,7 +17,7 @@ public partial class Oyun{
  void PolOff(Arac u){u.on=false;u.bek=0;u.kf=false;u.Gor(false);if(u.cu)ekipL(u.i,true).enabled=ekipL(u.i,false).enabled=false;}
  public void PolSifirla(){foreach(var u in POL)PolOff(u);foreach(var u in BLK)PolOff(u);spkOn=false;kapan.enabled=false;heli.GetComponent<MeshRenderer>().enabled=pervane.GetComponent<MeshRenderer>().enabled=projektor.enabled=false;helY=30;spk=0;pz=new Pol();}
  int PolSay(){int n=0;foreach(var u in POL)if(u.on)n++;return n;}
- Arac PolYeni(string k,float s,float x,float v){foreach(var u in POL)if(!u.on){Dress(u,k);u.on=true;u.hit=u.dm=u.rot=u.vx=u.off=u.sx=u.atk=u.rv=u.st=u.pit=u.ram=u.ak=0;u.ro=0;u.bek=0;u.dead=u.ku=u.kf=false;u.s=s;u.x=x;u.ln=Yol.Son(s);u.lc=99;u.go=-9;u.v=v;u.vt=50;u.pd=s-P.s;return u;}return null;}
+ Arac PolYeni(string k,float s,float x,float v){foreach(var u in POL)if(!u.on){Dress(u,k);u.on=true;u.hit=u.dm=u.rot=u.vx=u.off=u.sx=u.atk=u.rv=u.st=u.pit=u.ram=u.ak=u.gec=0;u.ro=0;u.bek=0;u.dead=u.ku=u.kf=false;u.s=s;u.x=x;u.ln=Yol.Son(s);u.lc=99;u.go=-9;u.v=v;u.vt=50;u.pd=s-P.s;return u;}return null;}
  void PolSpawn(){float s=P.s-70-R()*25;int l=Yol.Rast(s);var u=PolYeni(pz.lv>2&&R()<.35f?"polis2":"polis",s,Yol.LN[l],P.v+5);if(u!=null)u.ln=l;}
  /// <summary>Emniyet şeridinde bekleyen ekip. tur 1: radar devriyesi, 2: takibe çağrılmış ya da arayan ekip.</summary>
  bool PolBekle(float a,int tur){for(int n=0;n<14;n++,a+=20){if(!PolKenar(a))continue;var u=PolYeni(tur==2&&pz.lv>2&&R()<.4f?"polis2":"polis",a,8.75f,0);if(u==null)return false;u.bek=tur;return true;}return false;}
@@ -79,7 +79,7 @@ public partial class Oyun{
   z.yeni=Mathf.Max(0,z.yeni-dt);z.pit-=dt;if(z.lv==0)PolDevriye(dt);else PolYildiz(dt);bool tak=z.lv>0,vur=tak&&!z.arama;
   al.Clear();foreach(var u in POL)if(u.on&&!u.ku&&!u.kf&&u.bek==0)al.Add(u);
   // takviye: kimi arkadan yetişir, kimi ileride kenarda bekler
-  if(tak&&(z.sp-=dt)<0){int n=0;foreach(var u in POL)if(u.on&&!u.ku)n++;if(z.arama){z.sp=5.5f;if(n<7&&PolBekle(P.s+270+R()*60,2)&&!z.arS){z.arS=true;Say("İleride arama ekibi var: sola geç, 100’ün altına in",2.6f);}}else if(n<EKIP[z.lv]&&z.kay<=0){z.sp=al.Count>0?3.2f:1.4f;if(!(n>0&&R()<.45f&&PolBekle(P.s+230+R()*60,2)))PolSpawn();}else z.sp=.5f;}
+  if(tak&&(z.sp-=dt)<0){int n=0;foreach(var u in POL)if(u.on&&!u.ku)n++;if(z.arama){z.sp=5.5f;if(n<7&&PolBekle(P.s+270+R()*60,2)&&!z.arS){z.arS=true;Say("İleride arama ekibi var: sola geç, 100’ün altına in",2.6f);}}else if(n<EKIP[z.lv]&&z.kay<=0){bool uzak=z.nr>45;z.sp=al.Count>0&&!uzak?3.2f:1.4f;if(!(n>0&&R()<(uzak?.8f:.45f)&&PolBekle(P.s+230+R()*60,2)))PolSpawn();}else z.sp=.5f;}
   if(vur&&(z.ro-=dt)<0){z.ro=2.6f+R()*2;PolRol();}
   float nr=1e3f;int close=0,yan=0;bool on3=false;
   foreach(var u in POL){if(!u.on)continue;float d=u.s-P.s,a=Mathf.Abs(d);if(u.ku){if(d<-90||d>300)PolOff(u);continue;}
@@ -91,7 +91,7 @@ public partial class Oyun{
      if(by&&a<4&&P.v>5){yan++;if(u.atk<-sk-R()*1.5f){u.atk=.75f;if(pit&&z.pit<0&&P.v>14&&d<-.9f)u.pit=.75f;}}
      if(!by&&u.ro==0&&z.lv>1&&d>-26&&d<-ol-1&&P.v>12&&u.atk<-2.6f-R()*2&&Mathf.Abs(u.x-P.x)<1.6f){u.ram=1.3f;u.atk=0;}
      if(u.ro==3&&d>ol-.5f&&d<17)on3=true;u.sx=by?u.sd*(u.atk>0&&!pv.moto?gp-1.7f:gp):0;
-     float ist=PolHiz(u);if(u.v<ist-2&&d<-14)u.v=Mathf.Min(ist,u.v+4.5f*dt);if(d<-22&&(u.ak2-=dt)<0){u.ak2=.35f;PolSerit(u);}
+     if(d<-55&&z.lv>1){if((u.gec+=dt)>5){PolOff(u);z.sp=Mathf.Min(z.sp,.2f);continue;}}else u.gec=0;float ist=PolHiz(u);if(u.v<ist-2&&d<-14)u.v=Mathf.Min(ist,u.v+4.5f*dt);if(d<-22&&(u.ak2-=dt)<0){u.ak2=.35f;PolSerit(u);}
      // siren yol açar; oyuncu yavaşken arkada takılan ekip boşluktan yetişir
      if(d<-32&&P.v<17){if((u.st+=dt)>3){u.st=0;float q=P.s-27;for(int l=Yol.Ilk(q);l<=Yol.Son(q);l++){bool bos=true;foreach(var o in act)if(o!=u&&!(Mathf.Abs(o.s-q)>(o.L+u.L)/2+2||Mathf.Abs(o.x-Yol.LN[l])>o.w+u.w+.2f)){bos=false;break;}if(bos){u.s=q;u.ln=l;u.x=Yol.LN[l];u.v=P.v+6;break;}}}}else if(d>=-32)u.st=0;}
     else if((u.ak2-=dt)<0){u.ak2=1.2f;PolSerit(u);}}
