@@ -73,6 +73,7 @@ public class Cevre{
  void YanYolCiz(YanYol y){int n=y.p.Length;var kol=y.kol;float w=y.w/2;bool bag=kol!=null;var p=y.p;var h=new float[n];for(int i=0;i<n;i++)h[i]=bag?p[i].y+.015f:Baglanti.Otur(p,i,s0,w,p[i].y)+.1f;
   Vector3 Y(int i){var a=p[Mathf.Max(0,i-1)];var d=p[Mathf.Min(n-1,i+1)];var t=new Vector3(d.x-a.x,0,d.z-a.z);t=t.sqrMagnitude<1e-4f?Vector3.forward:t.normalized;return new Vector3(t.z,0,-t.x);}
   int ilk=y.on?1:0,son=n-1-(y.son?1:0);var asf=y.k<6?ASF2:R(0x58585a);var rozet=Ton(BET,.92f);
+  if(y.kapB)YolSonu(p[0]+Vector3.up*(h[0]-p[0].y),p[0]-p[1],w);if(y.kapS)YolSonu(p[n-1]+Vector3.up*(h[n-1]-p[n-1].y),p[n-1]-p[n-2],w);
   for(int i=ilk;i<son;i++){var a=p[i];var d=p[i+1];if(bag){float m_=(a.z+d.z)/2;if(m_<0||m_>=40)continue;}a.y=h[i];d.y=h[i+1];var na=Y(i);var nd=Y(i+1);var A=a-na*w;var B=a+na*w;var C=d+nd*w;var D=d-nd*w;var m=(a+d)/2;float ux=Mathf.Abs(m.x),uzun=(d-a).magnitude;
    Orta(a,d,w);b.Dort(A,B,C,D,Vector3.up,asf,ASFALT);float yr=Yer(m.x,m.z);int ic=Mathf.Clamp((int)(m.z/10),0,3);bool viy=Tr(ic)==1,k=y.kop[i]&&y.kop[i+1]&&(m.y-yr>1.5f||viy);bool yakin=ux<80;
    if(yakin&&y.k<6&&uzun>1){// yol çizgileri
@@ -91,6 +92,12 @@ public class Cevre{
       float ey=derin?.25f:1.3f;b.Dort(e0,e0+na*(s*Mathf.Min(f0,3)*ey)+Vector3.down*f0,e1+nd*(s*Mathf.Min(f1,3)*ey)+Vector3.down*f1,e1,na*s+Vector3.up*(derin?.1f:.8f),derin?BET:R(0x77794f),derin?BETON:CIM);
       // otokorkuluk: dolguda ve kolun burna yakın dış kenarında
       bool agz=bag&&(kol.tip==0?i>n-9:i<8)&&s*(kol.tip==0?1:1)>0;if(ux<62&&(f0>1.5f||f1>1.5f||agz))Korkuluk(g0+na*(.42f*s),g1+nd*(.42f*s),na*s);}}}}
+ // ana yola bağlanmayan yan yolun ucu: beton blok ve kırmızı beyaz engel
+ void YolSonu(Vector3 o,Vector3 t,float w){t.y=0;if(t.sqrMagnitude<1e-4f||Mathf.Abs(o.x)>110)return;t=t.normalized;var g=new Vector3(t.z,0,-t.x);o-=t*1.2f;int n=Mathf.Max(3,Mathf.RoundToInt(w*2/1.1f));float e=w*2/n;
+  void Yuz(float x0,float x1,float y0,float y1,float d,Vector3 nr,Color32 k,int m){var u=o+t*d;b.Dort(u+g*x0+Vector3.up*y0,u+g*x1+Vector3.up*y0,u+g*x1+Vector3.up*y1,u+g*x0+Vector3.up*y1,nr,k,m);}
+  Yuz(-w,w,-.3f,.6f,-.3f,-t,BET,BETON);Yuz(-w,w,-.3f,.6f,.3f,t,BET,BETON);b.Dort(o-g*w-t*.3f+Vector3.up*.6f,o+g*w-t*.3f+Vector3.up*.6f,o+g*w+t*.3f+Vector3.up*.6f,o-g*w+t*.3f+Vector3.up*.6f,Vector3.up,BET,BETON);
+  for(int i=0;i<n;i++){var k=i%2==0?KIRMIZI:BEYAZ;Yuz(-w+i*e,-w+(i+1)*e,.72f,1.08f,-.05f,-t,k,ISIK);Yuz(-w+i*e,-w+(i+1)*e,.72f,1.08f,.05f,t,k,ISIK);}
+  for(int s=-1;s<2;s+=2){var q=o+g*(s*w*.8f);b.Cubuk(q+Vector3.up*.5f,q+Vector3.up*1.12f,.05f,.05f,5,CELIK);}}
  void Korkuluk(Vector3 a,Vector3 d,Vector3 dis){var y0=Vector3.up*.48f;var y1=Vector3.up*.80f;b.Dort(a+y0,d+y0,d+y1,a+y1,dis,CELIK,PARLAK);b.Dort(a+y0,d+y0,d+y1,a+y1,-dis,CELIK,PARLAK);var m=(a+d)/2;b.Kutu(m.x,m.y-.1f,m.z,.09f,.86f,.12f,Ton(CELIK,.8f));}
  /* ---------- katılım, çıkış ve şerit düşmesi: çizgi, ok, levha, burun ---------- */
  void YerOk(float x,float z,float yan){const float y=.013f;float e=yan*.75f;b.Dort(new(x-.09f,y,z),new(x+.09f,y,z),new(x+.09f+e,y,z+3.1f),new(x-.09f+e,y,z+3.1f),Vector3.up,BEYAZ);var f=new Vector3(yan*.5f,0,1).normalized;var g=new Vector3(f.z,0,-f.x);var u=new Vector3(x+e,y,z+3f);b.Uc(u-g*.42f,u+g*.42f,u+f*1.7f,Vector3.up,BEYAZ);}

@@ -6,7 +6,7 @@ public struct Konum{public Semt z;public int i,c;}
 public struct Nokta{public float s,a,b;public int k;public string n;}
 public struct BuyukKopru{public float s,acik;public int k;}
 public class Bina{public int t,se;public float h;public Vector2[] v;public byte[] ix;}
-public class YanYol{public int k;public float w;public bool tek,on,son;public Vector3[] p;public bool[] kop;public Kol kol;}
+public class YanYol{public int k;public float w;public bool tek,on,son,kapB,kapS;public Vector3[] p;public bool[] kop;public Kol kol;}
 /// <summary>
 /// Gerçek İstanbul döngüsü: OpenStreetMap yol ekseni ve arazi yüksekliği, 10 metrede bir örnek.
 /// Yol boyunca (s) ve yanal (x) koordinatla çalışır; gerçek viraj görüntüde bükülür.
@@ -48,7 +48,7 @@ public static class Harita{
  static int Atla(int y){int n=U2(y);y+=2;for(int i=0;i<n;i++){int v=cev[y+1];y+=5+v*4;y+=1+cev[y]*3;}n=U2(y);y+=2;for(int i=0;i<n;i++)y+=4+cev[y+3]*7;return y;}
  /// <summary>Bir yol parçasının gerçek binaları ve yan yolları.</summary>
  public static void CevreOku(int c,List<Bina> bn,List<YanYol> yy){int y=cevYer[c],n=U2(y);y+=2;for(int i=0;i<n;i++){var b=new Bina{t=cev[y],se=cev[y+2],h=U2(y+3)/10f};int v=cev[y+1];y+=5;b.v=new Vector2[v];for(int k=0;k<v;k++,y+=4)b.v[k]=new Vector2(I2(y+2)/10f,I2(y)/10f);int t=cev[y++]*3;b.ix=new byte[t];Buffer.BlockCopy(cev,y,b.ix,0,t);y+=t;bn.Add(b);}
-  n=U2(y);y+=2;for(int i=0;i<n;i++){int v=cev[y+3];var q=new YanYol{k=cev[y],w=cev[y+1]/10f,tek=(cev[y+2]&1)!=0,on=(cev[y+2]&2)!=0,son=(cev[y+2]&4)!=0,p=new Vector3[v],kop=new bool[v]};y+=4;for(int k=0;k<v;k++,y+=7){q.p[k]=new Vector3(I2(y+2)/10f,I2(y+4)/10f,I2(y)/10f);q.kop[k]=cev[y+6]!=0;}yy.Add(q);}}
+  n=U2(y);y+=2;for(int i=0;i<n;i++){int v=cev[y+3];var q=new YanYol{k=cev[y],w=cev[y+1]/10f,tek=(cev[y+2]&1)!=0,on=(cev[y+2]&2)!=0,son=(cev[y+2]&4)!=0,kapB=(cev[y+2]&8)!=0,kapS=(cev[y+2]&16)!=0,p=new Vector3[v],kop=new bool[v]};y+=4;for(int k=0;k<v;k++,y+=7){q.p[k]=new Vector3(I2(y+2)/10f,I2(y+4)/10f,I2(y)/10f);q.kop[k]=cev[y+6]!=0;}yy.Add(q);}}
  /* ---------- örnekler ---------- */
  /// <summary>a'nın b'ye göre uzaklığı, döngünün kısa yönünden.</summary>
  public static double Uzak(double a,double b){double d=(a-b)%TUR,y=TUR*.5;return d>y?d-TUR:d<-y?d+TUR:d;}

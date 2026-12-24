@@ -144,25 +144,48 @@ def kolda(s,x,h,r):
             if (a-s)**2+(e-x)**2<r*r and abs(f-h)<3.2:return True
     return False
 # --- yan yolları kes ---
-def yasak(P,yr):
+def yasak(P,yr,hep=False):
     # yr: yolun kaldırım ya da banket dahil yarı genişliği
     i=I(P[:,0]);s,x,h=P[:,0],P[:,1],P[:,2];ana=(x>sol[i]-.9-yr)&(x<genis[i]+.8+yr);K=karsi[i];kv=K>0;kx=-K
     kar=kv&(x>kx-kh[i]-2.3-yr)&(x<kx+kh[i]+.6+yr);dar=kv&(mb[i]|(sol[i]-(kx+kh[i])<7));ara=dar&(x>kx-kh[i]-2.3-yr)&(x<genis[i]+.8+yr)
-    return (ana|kar|ara)&(h>-1.5)&(h<5.2)&(tur[i]!=2)
-yeni=[];kesik=0
+    if hep:return ana|kar|ara
+    return (ana|kar|ara)&np.where(tur[i]==2,(h>-1.5)&(h<8),(h>-1.5)&(h<5.2))
+gecis=np.zeros(NS,bool)
+for j in(-2,-1,0,1):gecis|=np.roll(tur,-j)!=np.roll(tur,-j-1)
+def kaldir(P,y_):
+    """Yolun üstünden alçak geçen üst geçidi kesmek yerine %6 eğimle yükselt."""
+    d=np.flatnonzero(np.diff(np.r_[0,y_.astype(int),0]));u=np.r_[0,np.cumsum(np.hypot(*np.diff(P[:,:2],axis=0).T))];ek=np.zeros(len(P))
+    for a,e in zip(d[::2],d[1::2]):
+        if a>0 and e<len(P) and P[a:e,2].min()>=2.6 and (tur[I(P[a:e,0])]<2).all():
+            g=5.6-P[a:e,2].min();ek=np.maximum(ek,g-.06*np.maximum(np.maximum(u[a]-u,u-u[e-1]),0))
+    if ek.max()>0:P=P.copy();P[:,2]+=ek
+    return P,ek.max()>0
+yeni=[];kesik=0;atik=0;yuks=0
 for z in Z:
-    P=z['p'];y_=yasak(P,z['w']/2+(1.9 if 2<=z['k']!=5 else .8));kd=np.array([kolda(*p[:3],3.6) for p in P]);ok=~(y_|kd);kesik+=(~ok).sum()
+    P=z['p'];yr_=z['w']/2+(1.9 if 2<=z['k']!=5 else .8);y_=yasak(P,yr_);P,yk_=kaldir(P,y_)
+    if yk_:yuks+=1;y_=yasak(P,yr_)
+    kd=np.array([kolda(*p[:3],3.6) for p in P]);ok=~(y_|kd);kesik+=(~ok).sum()
+    # ucu yolun üstünde havada kalan parça, yolun dışına çıkana dek atılır
+    ust=yasak(P,yr_,True);uclar=[np.array([[Z[m]['p'][c_][:3]] for m,c_ in ucl.get((round(P[c][0]/8)+i,round(P[c][1]/8)+j),()) if Z[m] is not z]) for c in(0,-1) for i in(-1,0,1) for j in(-1,0,1)]
+    bagli=[any(len(A) and (np.abs(A[:,0]-P[c][:3])<[5,5,1.5]).all(1).any() for A in uclar[9*n:9*n+9]) for n,c in((0,0),(1,-1))]
+    for ters in(0,1):
+        o_,u_,b_=(ok[::-1],ust[::-1],bagli[1]) if ters else (ok,ust,bagli[0])
+        for j in range(len(o_)):
+            if o_[j] and u_[j] and (not b_ if j==0 else not o_[j-1]):o_[j]=False
     d=np.flatnonzero(np.diff(np.r_[0,ok.astype(int),0]))
     for a,e in zip(d[::2],d[1::2]):
         Q=P[a:e]
         if e-a<4:continue
+        # ana yol yüzünden kesilen uç: önüne yol sonu engeli konur; kısa artıklar atılır
+        sb,ss=a>0 and ust[a-1] and not kd[a-1],e<len(P) and ust[e] and not kd[e];boy=(e-a-1)*4
+        if boy<(90 if sb and ss else 55 if sb or ss else 0):atik+=1;continue
         # seyrelt: düz yerde 12 m, dönüşte sık
         tut=[0]
         for j in range(1,len(Q)-1):
             i0=tut[-1];v=Q[j+1,:3]-Q[i0,:3];l2=v@v;w=Q[i0+1:j+1,:3]-Q[i0,:3];f=w-np.outer(w@v/l2,v) if l2>0 else w
-            if abs(f).max()>.10 or np.hypot(*(Q[j+1,:2]-Q[i0,:2]))>13 or Q[j,3]!=Q[j+1,3] or Q[j,3]!=Q[j-1,3]:tut.append(j)
-        yeni.append(dict(z,p=Q[tut+[len(Q)-1]],uc=(a==0,e==len(P)),tam=Q))
-print('kesilen nokta',kesik,'yeni yol',len(yeni),'nokta',sum(len(z['p']) for z in yeni))
+            if gecis[I(Q[j,0])] and abs(Q[j,1])<70 or abs(f).max()>.10 or np.hypot(*(Q[j+1,:2]-Q[i0,:2]))>13 or Q[j,3]!=Q[j+1,3] or Q[j,3]!=Q[j-1,3]:tut.append(j)
+        yeni.append(dict(z,p=Q[tut+[len(Q)-1]],uc=(sb,ss),tam=Q))
+print('kesilen nokta',kesik,'yükseltilen geçit',yuks,'atılan artık',atik,'yol sonu',sum(sum(z['uc']) for z in yeni),'yeni yol',len(yeni),'nokta',sum(len(z['p']) for z in yeni))
 # --- binalar: kolun üstüne düşenler kalkar ---
 sil=0
 for q in range(Tot):
@@ -189,7 +212,7 @@ for z in yeni:
     while j<n-1:
         e=j
         while e+1<n-1 and cc[e+1]==cc[j] and e-j<240:e+=1
-        a=j-(j>0);f=e+1+(e+1<n-1);out[cc[j]%Tot].append((z['k'],z['w'],(1 if z['t'] else 0)|(2 if j>0 else 0)|(4 if e+1<n-1 else 0),P[a:f+1]-[cc[j]*40,0,0,0]));j=e+1
+        a=j-(j>0);f=e+1+(e+1<n-1);out[cc[j]%Tot].append((z['k'],z['w'],(1 if z['t'] else 0)|(2 if j>0 else 0)|(4 if e+1<n-1 else 0)|(8 if j==0 and z['uc'][0] else 0)|(16 if e+1>=n-1 and z['uc'][1] else 0),P[a:f+1]-[cc[j]*40,0,0,0]));j=e+1
 D=bytearray()
 S=lambda v:int(np.clip(round(v),-32000,32000))
 for q in range(Tot):
@@ -210,7 +233,7 @@ for z in yeni:
     Q=orn(np.c_[z['tam']],10.)
     if Q is None or z['k']>4:continue
     u=(len(Q)-1)*10
-    if u<110 or np.abs(Q[:,1]).min()>70:continue
+    if u<110 or any(z['uc']) and min(abs(Q[-j,1]) for j in(0,1) if z['uc'][j])<45 or np.abs(Q[:,1]).min()>70:continue
     for a in range(0,len(Q)-6,240):yr.append((z,Q[a:a+241]))
 F+=struct.pack('<H',len(yr))
 for z,Q in yr:
