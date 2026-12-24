@@ -8,7 +8,7 @@ public class Arac{
  // akış: bağlantı kolu ve kol üstündeki yol, hedef çıkış, yan yol; sürücü huyu (am ivme, T takip süresi, nz sabır), sinyal
  public Kol bag,cik;public Hat hat;public float u,yk,eg,am=2,T=1.2f,nz,fz,sin,yh;public int si,hl=-1,sy;public MeshRenderer sn;
  public Transform t;public MeshFilter mf;public MeshRenderer mr,bk;public Govde gov;public GameObject rb;public Vector4 iz1,iz2;MeshFilter bkf;int bolge=-1;bool uzakta;static MaterialPropertyBlock pb;float ta;static readonly int TEKER=Shader.PropertyToID("_Teker"),BOYA=Shader.PropertyToID("_Boya");
- public Color renk;public static float UZK=92;
+ public Color renk;public static float UZK=92,GOLZ=62;
  public Arac(Transform ust,string ad="Araç"){mr=Depo.Nesne(ad,null,ust,1);t=mr.transform;mf=mr.GetComponent<MeshFilter>();bk=Depo.Nesne("Fren",null,t,2);bkf=bk.GetComponent<MeshFilter>();Gor(false);bk.enabled=false;}
  public void Boya(MeshRenderer q,Color c){pb??=new MaterialPropertyBlock();pb.SetColor(BOYA,c);pb.SetVector(TEKER,new Vector4(1,0,0,0));q.SetPropertyBlock(pb);}
  /// <summary>Görünen dönüş hızı: yavaşken gerçek, hızlıyken doygun; yoksa kare hızı yüzünden jant duruyor ya da geri dönüyor gibi görünür.</summary>
@@ -20,7 +20,7 @@ public class Arac{
  public void Onar(){if(gov==null)return;gov.Sil();gov=null;if(v_!=null)mf.sharedMesh=v_.tam;}
  public void Gor(bool g){if(mr.enabled!=g){mr.enabled=g;if(!g){bk.enabled=false;if(sn)sn.enabled=false;}}}
  /// <summary>Uzaklığa göre model ayrıntısı, gölge ve kırpma kutusu.</summary>
- public void Uzaklik(float q,bool golge){int b=q>-25&&q<62?0:1;if(b!=bolge){bolge=b;mr.shadowCastingMode=b==0&&golge?ShadowCastingMode.On:ShadowCastingMode.Off;Bounds bb;if(b==0){bb=v_.tam.bounds;bb.Expand(new Vector3(22,6,3));}else bb=new Bounds(Vector3.zero,Vector3.one*3000);mr.localBounds=bb;bk.localBounds=bb;}
+ public void Uzaklik(float q,bool golge){int b=q>-25&&q<GOLZ?0:1;if(b!=bolge){bolge=b;mr.shadowCastingMode=b==0&&golge?ShadowCastingMode.On:ShadowCastingMode.Off;Bounds bb;if(b==0){bb=v_.tam.bounds;bb.Expand(new Vector3(22,6,3));}else bb=new Bounds(Vector3.zero,Vector3.one*3000);mr.localBounds=bb;bk.localBounds=bb;}
   bool u=uzakta?q>UZK-9:q>UZK;if(gov==null&&u!=uzakta){uzakta=u;mf.sharedMesh=u?v_.uzak:v_.tam;bolge=-1;}}
  public void Parcala(){if(gov!=null)return;gov=new Govde(v_);mf.sharedMesh=gov.m;bolge=-1;}
 }
@@ -54,7 +54,7 @@ public partial class Oyun{
  bool Gorunur(float q)=>Bak?q>-120&&q<120:q>(ayna?-120:-14)&&q<480;
  // karşı yöndeki aracı gerçek karşı yola oturt; orada yol yoksa gösterme
  bool KarsiX(Arac o){float x=Yol.Karsi(o.s);if(x==0||Yol.Karsi(o.s+20)==0||Yol.Karsi(o.s-20)==0)return false;o.x=x+(Yol.Tur(o.s)==Yol.K15?(o.ln%3-1)*3.5f:Yol.LN[o.ln]);return true;}
- void Trafik(float dt){var z=Yol.At(P.s).z;bool mn=st==Durum.Menu,oy=st==Durum.Oyun;int n=Mathf.RoundToInt(NT*Mathf.Min(1,.62f*z.d*(mode=="yaris"?.7f:mode=="kaos"?1.5f:1))*(seyrek?.75f:1));if(mode=="polis"&&!mn)n=Mathf.Max(12,n-PolSay());act.Clear();for(int i=0;i<NT;i++)if(i<n)act.Add(T[i]);else T[i].Gor(false);
+ void Trafik(float dt){var z=Yol.At(P.s).z;bool mn=st==Durum.Menu,oy=st==Durum.Oyun;int n=Mathf.RoundToInt(NT*Mathf.Min(1,.62f*z.d*(mode=="yaris"?.7f:mode=="kaos"?1.5f:1))*(seyrek?.75f:Ga(A_TRA)>1?1.25f:1));if(mode=="polis"&&!mn)n=Mathf.Max(12,n-PolSay());act.Clear();for(int i=0;i<NT;i++)if(i<n)act.Add(T[i]);else T[i].Gor(false);
   foreach(var r in RV)if(r.on)act.Add(r);if(COP.on)act.Add(COP);foreach(var u in POL)if(u.on)act.Add(u);foreach(var u in BLK)if(u.on)act.Add(u);if(!mn)foreach(var a in ARZ)act.Add(a);
   if(P.s>jamE+200){jamS=P.s+1400+R()*2200;jamE=jamS+120+R()*130;}bool gece=tmN;int hv=HV;
   sr.Clear();katilan.Clear();foreach(var o in act){int i=sr.Count;sr.Add(o);while(i>0&&sr[i-1].s>o.s){sr[i]=sr[i-1];i--;}sr[i]=o;if(o.bag!=null&&o.bag.tip==0&&o.u>o.bag.len-25&&o.hit<=0&&!o.dead)katilan.Add(o);}for(int i=0;i<sr.Count;i++)sr[i].si=i;

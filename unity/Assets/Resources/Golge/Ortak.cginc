@@ -18,7 +18,7 @@ float skSisK(float3 w){float d=-mul(UNITY_MATRIX_V,float4(w,1.)).z;d=max(d*(_Sis
 float hh(float2 p){p=frac(p*float2(.1031,.1030));p+=dot(p,p.yx+33.33);return frac((p.x+p.y)*p.x*37.);}
 float nn(float2 p){float2 i=floor(p),f=frac(p);f=f*f*(3.-2.*f);return lerp(lerp(hh(i),hh(i+float2(1,0)),f.x),lerp(hh(i+float2(0,1)),hh(i+float2(1,1)),f.x),f.y);}
 // ---- doğrusal ışık: renkler kareyle doğrusala çevrilir, sonuç film eğrisiyle ekrana iner ----
-UNITY_DECLARE_TEX2DARRAY(_SkYuzey);sampler2D _SkBulut;float4 _SkU,_SkBulutA;float _SkTun,_SkDeniz;
+UNITY_DECLARE_TEX2DARRAY(_SkYuzey);sampler2D _SkBulut;float4 _SkU,_SkBulutA;float _SkTun,_SkDeniz,_SkYanD;
 float3 skTon(float3 x){x=max(x,0.);x=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14);return sqrt(saturate(x));}
 #define SK_GUNES 2.15
 #define SK_ORTAM .62
@@ -31,7 +31,7 @@ float4 skBulut(float3 p,float lod){float e=max(p.y,.001);float2 uv=float2(atan2(
  a=lerp(a,saturate(.72+.4*t.r),_SkBulutA.w*smoothstep(-.02,.2,p.y));return float4(lerp(golge,isikli,l*(1.-_SkBulutA.w*.55)),a);}
 float3 skGokR(float3 p){return skPus(p);}
 // yansıma ortamı (doğrusal): gök ve bulut, ufukta şehir, altta yol; tünelde lamba şeritleri
-float3 skYansi(float3 r,float lod){if(lod>=3.9&&_SkTun<.01){// pürüzlü yüzey: yumuşak gök yeter, bulut ve şehir hesaplanmaz
+float3 skYansi(float3 r,float lod){lod=max(lod,_SkYanD);if(lod>=3.9&&_SkTun<.01){// pürüzlü yüzey: yumuşak gök yeter, bulut ve şehir hesaplanmaz
   float3 k=lerp(skPus(r),lerp(_SkA.rgb,_SkU.rgb,.55)*.92,_SkBulutA.w*.55);k*=k*1.3;return k*lerp(1.,.42,smoothstep(.16,-.02,r.y)*.75*(1.-_SkDeniz));}
  float3 k=skPus(r);if(r.y>0.){float4 b=skBulut(r,lod);k=lerp(k,b.rgb,b.a);}k*=k*1.35;
  float az=atan2(r.x,r.z),ev=.05+.10*nn(float2(az*5.+3.,2.))+.05*hh(float2(floor(az*22.),7.));float3 sh=(skOrtam(.1)+skGunes()*.25)*float3(.2,.19,.17);k=lerp(k,sh,smoothstep(ev+.03,ev-.03,r.y)*.85);
