@@ -42,7 +42,7 @@ public partial class Oyun:MonoBehaviour{
  public void Titret(){if(D.titresim)Titresim.Kisa(70);}
  /* ---------- çarpışma ---------- */
  public void Crash(float d,Arac o,char side='F',float off=0){combo=0;kyPuan=0;cln=0;shake=Mathf.Min(1.2f,d/16);if(d>9)cr++;bool cu=o!=null&&o.cu;
-  if(mode!="kaos"&&!FX(olmez))P.hp-=Mathf.Min(.4f,d*.0115f)*P.hpk*(FX(dev)?.4f:1)*(cu?.4f:1);else P.hp=Mathf.Max(.2f,P.hp-d*.002f);bool pt_=cu&&d<12;if(cu){o.dm+=d;if(o.dm>17)PolWreck(o,"Ekibi yoldan çıkardın");}
+  if(mode!="kaos"&&!FX(olmez))P.hp-=Mathf.Min(.4f,d*.0115f)*P.hpk*(FX(dev)?.4f:1)*(cu?.4f:1);else P.hp=Mathf.Max(.2f,P.hp-d*.002f);bool pt_=cu&&d<12;if(cu){o.dm+=d;if(o.dm>PolCan(o))PolWreck(o,"Ekibi yoldan çıkardın");}
   if(pv.moto&&!FX(olmez)&&!pt_)P.hp=0;if(FX(polisF)&&P.hp>0&&cr>=3&&mode!="kaos")CopGo();if(fareVar&&fare.ph&&d>7)Say(Sec(new[]{"Aman evladım yavaş!","Ben burada ineyim!","Çoluk çocuğum var benim!"}),1.8f);
   Ses.Gurultu(.7f,900,.5f);Ses.Gurultu(.3f,4000,.3f);if(d>9)Ses.Gurultu(.5f,300,.8f);float X=P.x+(side=='L'?-pvw:side=='R'?pvw:off),S=P.s+(side=='F'?pvL/2:side=='B'?-pvL/2:0);
   for(int i=0;i<16;i++)Puff(X,.7f,S,i%2>0?C_sari:Color.white,(R()-.5f)*9,2+R()*4,P.v+(R()-.5f)*8,.5f,.12f);for(int i=0;i<3;i++)Puff(X,.6f,S,C_toz,(R()-.5f)*2,1.2f,P.v*.7f,.9f,.7f,1.6f);SmashP(d,side,off);if(d>15&&D.yavas)slow=.55f;Titret();
@@ -85,7 +85,7 @@ public partial class Oyun:MonoBehaviour{
  void Temas(){for(int n=0;n<act.Count;n++){var o=act[n];if(st!=Durum.Oyun)return;if(P.y>o.v_.r*.7f+o.ay){o.pd=o.s-P.s;continue;}float d=o.s-P.s,dx=o.x-P.x,ol=o.L/2+yBoy,ow=o.w+yEn;
    if(Mathf.Abs(d)<ol-.1f&&Mathf.Abs(dx)<ow-.06f){float px=ow-Mathf.Abs(dx),pz=ol-Mathf.Abs(d),rv=P.v-o.v;if(PolTemas(o,d,dx,ol,ow)){o.pd=o.s-P.s;continue;}
     if(px<pz&&px<.9f){float s=dx>0?1:-1;P.x-=s*px*.6f;o.x+=s*px*.5f;if(P.inv<=0){Link(o,null,true);float q=4+Mathf.Abs(P.vx)*1.2f;SmashT(o,q,s>0?'L':'R',-d*.5f);Crash(q,o,s>0?'R':'L',-d*.5f);P.inv=.6f;}P.vx=-s*2.5f;if(!o.r){o.hit=1;o.vx=s*3;o.rv=s*.4f*(R()-.2f);}}
-    else if(d>0){P.s=o.s-ol;if(P.inv<=0&&rv>2){Link(o,null,true);SmashT(o,rv,'B',-dx*.5f);if(rv>9&&R()<.3f)Launch(o,rv);Crash(rv,o,'F',dx*.5f);P.inv=1;}if(rv>9){o.dead=false;o.hit=2;o.vx=(dx!=0?dx:R()-.5f)>0?3:-3;o.rv=o.r?0:(R()-.5f)*3.4f;}float mp=PlKG(),mt=Kg(o),nv=o.v+rv*Mathf.Max(.12f,(mp-.15f*mt)/(mp+mt));if(rv>1)o.v=Mathf.Max(o.v,o.v+rv*1.15f*mp/(mp+mt));if(rv>6&&rv<=9&&!o.r)o.ps=3;P.v=Mathf.Max(0,Mathf.Min(P.v,nv));}
+    else if(d>0){P.s=o.s-ol;if(P.inv<=0&&rv>2){Link(o,null,true);if(o.cu)PolEz(o,rv,'B',-dx*.5f);else SmashT(o,rv,'B',-dx*.5f);if(rv>9&&R()<.3f)Launch(o,rv);Crash(rv,o,'F',dx*.5f);P.inv=1;}if(rv>9){o.dead=false;o.hit=o.cu?.7f:2;o.vx=(dx!=0?dx:R()-.5f)>0?3:-3;o.rv=o.r?0:(R()-.5f)*3.4f;}float mp=PlKG(),mt=Kg(o),nv=o.v+rv*Mathf.Max(.12f,(mp-.15f*mt)/(mp+mt));if(rv>1)o.v=Mathf.Max(o.v,o.v+rv*1.15f*mp/(mp+mt));if(rv>6&&rv<=9&&!o.r)o.ps=3;P.v=Mathf.Max(0,Mathf.Min(P.v,nv));}
     else if(d<0){o.s=P.s-ol;if(P.inv<=0&&o.v-P.v>5){float q=o.v-P.v;SmashT(o,q,'F',-dx*.5f);Crash(q*.8f,o,'B',dx*.5f);P.inv=1;}o.v=Mathf.Min(o.v,P.v*.9f);}}
    float pd=o.pd;o.pd=d;if(pd>0&&d<=0&&P.v-o.v>5&&o.hit<=0&&!o.arz&&pd<10&&!OnEm()){float g=Mathf.Abs(dx)-ow;bool rt=dx<0;if(g<1.25f){combo++;ct=4.5f;bool kl=g<.45f;nm++;Ev("nm");if(rt){kay++;Ev("kay");}float pts=(kl?90:50)*(rt?1.5f:1)*Mathf.Min(8,combo);sc+=pts;P.bo=Mathf.Min(1,P.bo+(kl?.12f:.07f));Pop(kl?"Kıl payı!":rt?"Sağdan kaynak!":"Sıyırdın!","+"+F(pts)+(combo>1?"  ×"+Mathf.Min(8,combo):""));Ses.Ding(520+combo*45);Ses.Gurultu(.14f,600,.25f);}}}}
  /* ---------- görevler ve rütbe ---------- */
