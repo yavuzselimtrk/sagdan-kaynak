@@ -159,6 +159,23 @@ def yasak(P,yr,hep=False):
     kar=kv&(x>kx-kh[i]-2.3-yr)&(x<kx+kh[i]+.6+yr);dar=kv&(mb[i]|(sol[i]-(kx+kh[i])<7));ara=dar&(x>kx-kh[i]-2.3-yr)&(x<genis[i]+.8+yr)
     if hep:return ana|kar|ara
     return (ana|kar|ara)&np.where(tur[i]==2,(h>-1.5)&(h<8),(h>-1.5)&(h<5.2))
+ter=np.frombuffer(b,'<i2',NS*10,12+NS*10).reshape(NS,10)/10.;suM=np.frombuffer(b,'<i2',NS,12+NS*30);XT=np.array([-180,-110,-65,-38,-16,16,38,65,110,180.])
+ara=np.where(suM[:,None]>>np.arange(10)&1,np.minimum(ter,-kot[:,None]-1.6),ter)
+def yer(P):
+    """Zeminin yola göre yüksekliği: Rota.cs Harita.Yer ile aynı."""
+    def bir(i,x):
+        i%=NS
+        if tur[i]==0:
+            l=-karsi[i]-kh[i]-2 if karsi[i]>0 else sol[i]-.7;g=sag[i]+.7
+            if l<x<g:return 0.
+            kl=[k for k in range(5) if XT[k]<=l-4] if x<=l else [k for k in range(5,10) if XT[k]>=g+4]
+            X=[XT[k] for k in kl];H=[ara[i,k] for k in kl]
+            return float(np.interp(x,X+[l],H+[0.])) if x<=l else float(np.interp(x,[g]+X,[0.]+H))
+        return float(np.interp(x,XT,ara[i]))
+    o=[]
+    for s_,x in P[:,:2]:
+        i=int(s_//10);t=s_/10-i;o.append(bir(i,x)*(1-t)+bir(i+1,x)*t)
+    return np.array(o)
 gecis=np.zeros(NS,bool)
 for j in(-2,-1,0,1):gecis|=np.roll(tur,-j)!=np.roll(tur,-j-1)
 def kaldir(P,y_):
@@ -167,12 +184,17 @@ def kaldir(P,y_):
     for a,e in zip(d[::2],d[1::2]):
         if a>0 and e<len(P) and P[a:e,2].min()>=2.6 and (tur[I(P[a:e,0])]<2).all():
             g=5.6-P[a:e,2].min();ek=np.maximum(ek,g-.06*np.maximum(np.maximum(u[a]-u,u-u[e-1]),0))
+        # viyadüğün altından geçen yol: yol tablasına değmesin diye alçalt
+        elif a>0 and e<len(P) and P[a:e,2].max()<2.6 and max(P[a-1,2],P[e,2])<1.5 and (tur[I(P[a:e,0])]==1).all() and yer(P[a:e]).max()<-6.6:
+            g=P[a:e,2].max()+6.6;P=P.copy();P[:,2]=np.maximum(np.minimum(P[:,2],yer(P)+.1),P[:,2]-np.maximum(g-.07*np.maximum(np.maximum(u[a]-u,u-u[e-1]),0),0))
+            kaldir.alt+=1
     if ek.max()>0:P=P.copy();P[:,2]+=ek
-    return P,ek.max()>0
+    return P,True
+kaldir.alt=0
 yeni=[];kesik=0;atik=0;yuks=0;otek=0
 for z in Z:
     P=z['p'];yr_=z['w']/2+(1.9 if 2<=z['k']!=5 else .8);y_=yasak(P,yr_);P,yk_=kaldir(P,y_)
-    if yk_:yuks+=1;y_=yasak(P,yr_)
+    yuks+=(P[:,2]>z['p'][:,2]+.01).any();y_=yasak(P,yr_)
     kd=np.array([kolda(*p[:3],3.6) for p in P]);ot=oteki(P);otek+=ot.sum();ok=~(y_|kd|ot);kesik+=(~ok).sum()
     # ucu yolun üstünde havada kalan parça, yolun dışına çıkana dek atılır
     ust=yasak(P,yr_,True);uclar=[np.array([[Z[m]['p'][c_][:3]] for m,c_ in ucl.get((round(P[c][0]/8)+i,round(P[c][1]/8)+j),()) if Z[m] is not z]) for c in(0,-1) for i in(-1,0,1) for j in(-1,0,1)]
@@ -188,12 +210,44 @@ for z in Z:
         # ana yol yüzünden kesilen uç: önüne yol sonu engeli konur; kısa artıklar atılır
         sb,ss=a>0 and ust[a-1] and not kd[a-1],e<len(P) and ust[e] and not kd[e];boy=(e-a-1)*4
         if boy<(90 if sb and ss else 55 if sb or ss else 0):atik+=1;continue
+        yeni.append(dict(z,uc=(sb,ss),tam=Q,ust=ust[a:e]))
+# --- havada biten uçlar: bağlı olmayan uç en çok %16 eğimle zemine iner, inemiyorsa parça kalkar ---
+def izgara():
+    g=defaultdict(list)
+    for n,z in enumerate(yeni):
+        if z is not None:
+            for q in z['tam']:g[int(q[0]//20)].append((n,q[0],q[1],q[2],z['w']))
+    for a in sec:
+        for q in a[5]:g[int(q[0]//20)].append((-1,q[0],q[1],q[2],5.))
+    return g
+def bos_uc(g,n,q,w):
+    return not any(m!=n and abs(h-q[2])<1.6 and (a-q[0])**2+(x-q[1])**2<(w/2+v/2+3)**2 for d in(-1,0,1) for m,a,x,h,v in g.get(int(q[0]//20)+d,()))
+inen=silinen=0
+for tur_ in range(12):
+    g=izgara();deg=0
+    for n,z in enumerate(yeni):
+        if z is None:continue
+        for ters in(0,1):
+            Q=z['tam'][::-1] if ters else z['tam'];US=z['ust'][::-1] if ters else z['ust'];q=Q[0]
+            if q[2]-yer(Q[:1])[0]<1.4 or not bos_uc(g,n,q,z['w']):continue
+            deg+=1;u=np.r_[0,np.cumsum(np.hypot(*np.diff(Q[:,:2],axis=0).T))];Y=yer(Q);k=np.flatnonzero(US);k=k[0] if len(k) else len(Q);t=Y[0]+.1;eg=.08
+            if k<len(Q) and Q[k,2]>t+eg*u[k]:eg=(Q[k,2]-t)/max(u[k],.1)
+            if k==len(Q) and u[-1]<40 and Q[-1,2]>t+.16*u[-1] or eg>.16:
+                # yolun üstünden geçip hemen biten tabla: tümüyle kalkar
+                yeni[n]=None;silinen+=1;break
+            Q=Q.copy();Q[:k,2]=np.minimum(Q[:k,2],np.maximum(t+eg*u[:k],Y[:k]+.1))
+            z['tam']=Q[::-1] if ters else Q;inen+=1
+    if not deg:break
+yeni=[z for z in yeni if z is not None]
+for z in yeni:
+        Q=z['tam']
         # seyrelt: düz yerde 12 m, dönüşte sık
         tut=[0]
         for j in range(1,len(Q)-1):
             i0=tut[-1];v=Q[j+1,:3]-Q[i0,:3];l2=v@v;w=Q[i0+1:j+1,:3]-Q[i0,:3];f=w-np.outer(w@v/l2,v) if l2>0 else w
             if gecis[I(Q[j,0])] and abs(Q[j,1])<70 or abs(f).max()>.10 or np.hypot(*(Q[j+1,:2]-Q[i0,:2]))>13 or Q[j,3]!=Q[j+1,3] or Q[j,3]!=Q[j-1,3]:tut.append(j)
-        yeni.append(dict(z,p=Q[tut+[len(Q)-1]],uc=(sb,ss),tam=Q))
+        z['p']=Q[tut+[len(Q)-1]]
+print('zemine inen uç',inen,'kalkan parça',silinen,'alçalan alt geçit',kaldir.alt)
 print('öteki geçişe binen',otek,'kol',sum(oteki(a[5]).any() for a in sec));print('kesilen nokta',kesik,'yükseltilen geçit',yuks,'atılan artık',atik,'yol sonu',sum(sum(z['uc']) for z in yeni),'yeni yol',len(yeni),'nokta',sum(len(z['p']) for z in yeni))
 # --- binalar: kolun üstüne düşenler kalkar ---
 sil=0
