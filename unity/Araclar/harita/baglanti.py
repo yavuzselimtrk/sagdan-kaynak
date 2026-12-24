@@ -143,6 +143,15 @@ def kolda(s,x,h,r):
         for _,a,e,f in kolk.get(q+d,()):
             if (a-s)**2+(e-x)**2<r*r and abs(f-h)<3.2:return True
     return False
+# --- yolun kendi yanından geçtiği yerler (halka kavşak) ---
+kap=np.frombuffer(b,'<f4',NS,12)/10;kot=np.frombuffer(b,'<f4',NS,12+NS*4)
+yn_=np.r_[0,np.cumsum(kap[:-1]*10)];yx=np.r_[0,np.cumsum(np.sin(yn_[:-1]+kap[:-1]*5)*10)];yz=np.r_[0,np.cumsum(np.cos(yn_[:-1]+kap[:-1]*5)*10)]
+uz=np.r_[-80:-14,15:79]           # yolun 150-800 m ilerisi ve gerisi: aynı anda çizilen öteki geçiş
+def oteki(P):
+    """Nokta, yolun yakındaki başka bir geçişinin (ya da onun karşı yönünün) üstüne aynı kotta düşüyor mu?"""
+    q=np.floor(P[:,0]/10).astype(int);e=P[:,0]-q*10;i=q%NS;f=yn_[i]+kap[i]*e;wx=yx[i]+np.sin(f)*e+np.cos(f)*P[:,1];wz=yz[i]+np.cos(f)*e-np.sin(f)*P[:,1]
+    j=q[:,None]+uz;gec=(j>=0)&(j<NS);j=j.clip(0,NS-1);dx=wx[:,None]-yx[j];dz=wz[:,None]-yz[j];g=yn_[j];ile=dx*np.sin(g)+dz*np.cos(g);yan=dx*np.cos(g)-dz*np.sin(g)
+    K=np.where(karsi[j]>0,-karsi[j]-9,sol[j]-3);return (gec&(np.abs(ile)<8)&(yan>K)&(yan<sag[j]+4)&(np.abs(kot[i][:,None]+P[:,2:3]-kot[j])<5.5)).any(1)
 # --- yan yolları kes ---
 def yasak(P,yr,hep=False):
     # yr: yolun kaldırım ya da banket dahil yarı genişliği
@@ -160,11 +169,11 @@ def kaldir(P,y_):
             g=5.6-P[a:e,2].min();ek=np.maximum(ek,g-.06*np.maximum(np.maximum(u[a]-u,u-u[e-1]),0))
     if ek.max()>0:P=P.copy();P[:,2]+=ek
     return P,ek.max()>0
-yeni=[];kesik=0;atik=0;yuks=0
+yeni=[];kesik=0;atik=0;yuks=0;otek=0
 for z in Z:
     P=z['p'];yr_=z['w']/2+(1.9 if 2<=z['k']!=5 else .8);y_=yasak(P,yr_);P,yk_=kaldir(P,y_)
     if yk_:yuks+=1;y_=yasak(P,yr_)
-    kd=np.array([kolda(*p[:3],3.6) for p in P]);ok=~(y_|kd);kesik+=(~ok).sum()
+    kd=np.array([kolda(*p[:3],3.6) for p in P]);ot=oteki(P);otek+=ot.sum();ok=~(y_|kd|ot);kesik+=(~ok).sum()
     # ucu yolun üstünde havada kalan parça, yolun dışına çıkana dek atılır
     ust=yasak(P,yr_,True);uclar=[np.array([[Z[m]['p'][c_][:3]] for m,c_ in ucl.get((round(P[c][0]/8)+i,round(P[c][1]/8)+j),()) if Z[m] is not z]) for c in(0,-1) for i in(-1,0,1) for j in(-1,0,1)]
     bagli=[any(len(A) and (np.abs(A[:,0]-P[c][:3])<[5,5,1.5]).all(1).any() for A in uclar[9*n:9*n+9]) for n,c in((0,0),(1,-1))]
@@ -185,7 +194,7 @@ for z in Z:
             i0=tut[-1];v=Q[j+1,:3]-Q[i0,:3];l2=v@v;w=Q[i0+1:j+1,:3]-Q[i0,:3];f=w-np.outer(w@v/l2,v) if l2>0 else w
             if gecis[I(Q[j,0])] and abs(Q[j,1])<70 or abs(f).max()>.10 or np.hypot(*(Q[j+1,:2]-Q[i0,:2]))>13 or Q[j,3]!=Q[j+1,3] or Q[j,3]!=Q[j-1,3]:tut.append(j)
         yeni.append(dict(z,p=Q[tut+[len(Q)-1]],uc=(sb,ss),tam=Q))
-print('kesilen nokta',kesik,'yükseltilen geçit',yuks,'atılan artık',atik,'yol sonu',sum(sum(z['uc']) for z in yeni),'yeni yol',len(yeni),'nokta',sum(len(z['p']) for z in yeni))
+print('öteki geçişe binen',otek,'kol',sum(oteki(a[5]).any() for a in sec));print('kesilen nokta',kesik,'yükseltilen geçit',yuks,'atılan artık',atik,'yol sonu',sum(sum(z['uc']) for z in yeni),'yeni yol',len(yeni),'nokta',sum(len(z['p']) for z in yeni))
 # --- binalar: kolun üstüne düşenler kalkar ---
 sil=0
 for q in range(Tot):

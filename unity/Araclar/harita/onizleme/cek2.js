@@ -11,6 +11,7 @@ precision highp float;precision highp int;
 #define float3 vec3
 #define float4 vec4
 #define frac fract
+#define SK_GOLGE(i,uz) golgeAl()
 #define atan2 atan
 #define fixed float
 #define saturate(x) clamp(x,0.,1.)
@@ -22,15 +23,17 @@ uniform mat4 VM,PM,MM;uniform vec3 KP;uniform float _Arac,_Parlak;uniform vec4 _
 `+ort;
 const kes=(d,a,b)=>{const i=d.indexOf(a);return d.slice(i,d.indexOf(b,i))};
 const dn=oku('Dunya.shader'),yp=oku('Yaprak.shader'),gk=oku('Gokyuzu.shader');
-const df=cv(kes(dn,'// Pencere: q','ENDCG')).replace('float4 frag(v2f i,fixed yuz:VFACE):SV_Target{','vec4 frag(v2f i,float yuz){').replace('SHADOW_ATTENUATION(i)','golgeAl()').replace(/#undef.*/,'');
+// kaplama ve dövme önizlemede yok
+const ks=d=>{const a=d.indexOf('void susle('),b=d.indexOf('float4 frag(v2f');return a<0?d:(d.slice(0,a)+d.slice(b)).replace(/ float3 sgx=ddx.*\n/,'\n')};
+const df=cv(ks(kes(dn,'// Pencere: q','ENDCG'))).replace('float4 frag(v2f i,fixed yuz:VFACE):SV_Target{','vec4 frag(v2f i,float yuz){').replace('SHADOW_ATTENUATION(i)','golgeAl()').replace('SK_GOLGE(i,uzk)','golgeAl()').replace(/#undef.*/,'');
 const GAL=`uniform mat4 SM;uniform highp sampler2D ST;in vec3 vb;float golgeAl(){vec4 q=SM*vec4(vb,1);vec3 s=q.xyz*.5+.5;if(any(lessThan(s,vec3(0)))||any(greaterThan(s,vec3(1))))return 1.;float t=0.;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++)t+=step(s.z-.0011,texture(ST,s.xy+vec2(i,j)/4096.).r);return t/9.;}`;
 const VS=H+`layout(location=0)in vec3 p;layout(location=1)in vec4 nn_;layout(location=2)in vec4 co;out vec4 vc,vw,vn;out vec3 vg,vb;
 void main(){vec3 w=(MM*vec4(p,1.)).xyz,b=skBuk(w);vec3 n=normalize(mat3(MM)*nn_.xyz);vw=vec4(w,skSisK(b));vn=vec4(n,nn_.w*127.);vc=vec4(co.a>.5?clamp(_Boya.rgb*co.r*2.,0.,1.):co.rgb,co.a*255.);vg=b-KP;vb=b;gl_Position=PM*VM*vec4(b,1);}`;
-const FS=H+GAL+`in vec4 vc,vw,vn;in vec3 vg;out vec4 o;struct v2f{vec4 col,w,n;vec4 gor;vec3 yp,yb;};uniform vec4 _Teker,_Film;uniform float _Cila;
+const FS=H+GAL+`in vec4 vc,vw,vn;in vec3 vg;out vec4 o;struct v2f{vec4 col,w,n;vec4 gor;vec3 yp,yb;};uniform vec4 _Teker,_Film;uniform float _Cila;const float _SkDet=1.;
 `+df+`void main(){o=frag(v2f(vc,vw,vn,vec4(vg,0.),vw.xyz,vg),gl_FrontFacing?-1.:1.);}`;
 const yk=cv(kes(yp,'float2 kose(','float3 yer(')).replace('int c=','int c=');
 const YVS=H+yk+`layout(location=0)in vec3 p;layout(location=1)in vec4 nn_;layout(location=2)in vec4 co;out vec4 vu;out vec3 vc,vn,vg,vb;void main(){vu.xy=kose(co.a);vec3 b=skBuk((MM*vec4(p,1.)).xyz);vu.z=skSisK(b);vc=co.rgb*co.rgb;vn=normalize(nn_.xyz);vg=b-KP;vb=b;gl_Position=PM*VM*vec4(b,1);}`;
-const yf=cv(kes(yp,'float4 frag(v2f i):SV_Target','ENDCG')).replace(':SV_Target','').replace('SHADOW_ATTENUATION(i)','golgeAl()');
+const yf=cv(kes(yp,'float4 frag(v2f i):SV_Target','ENDCG')).replace(':SV_Target','').replace('SHADOW_ATTENUATION(i)','golgeAl()').replace('SK_GOLGE(i,uzk)','golgeAl()');
 const YFS=H+GAL+`uniform highp sampler2D _SkYaprak;const float _Cutoff=.42;in vec4 vu;in vec3 vc,vn,vg;out vec4 o;struct v2f{vec4 uv;vec3 c,n,g,l;};`+yf+`void main(){o=frag(v2f(vu,vc,vn,vg,vec3(0.)));}`;
 const SVS=H+yk+`layout(location=0)in vec3 p;layout(location=2)in vec4 co;uniform mat4 SM;out vec2 u;void main(){u=kose(co.a);gl_Position=SM*vec4(skBuk((MM*vec4(p,1.)).xyz),1);}`;const SFS=`#version 300 es
 precision highp float;uniform highp sampler2D _SkYaprak;uniform float YP;in vec2 u;void main(){if(YP>.5&&texture(_SkYaprak,u).a<.4)discard;}`;
