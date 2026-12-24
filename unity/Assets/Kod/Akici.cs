@@ -8,8 +8,9 @@ public partial class Oyun{
  static readonly int H_GOLU=Shader.PropertyToID("_SkGolU"),H_DET=Shader.PropertyToID("_SkDet");
  /// <summary>Sahne dokusunu hazır tutar; ekran döndüğünde ve ölçek değiştiğinde yeniden kurar.</summary>
  public void EkranTick(){if(!cam)return;if(!sahneI){var g=new GameObject("Sahne görüntüsü");var c=g.AddComponent<Canvas>();c.renderMode=RenderMode.ScreenSpaceOverlay;c.sortingOrder=-100;var q=new GameObject("Görüntü",typeof(RectTransform));q.transform.SetParent(g.transform,false);sahneI=q.AddComponent<RawImage>();sahneI.raycastTarget=false;var r=sahneI.rectTransform;r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;r.offsetMin=r.offsetMax=Vector2.zero;sahneI.material=new Material(Resources.Load<Shader>("Golge/Ekran"));}
-  int w=Mathf.Max(64,Mathf.RoundToInt(Screen.width*olcek/8)*8),h=Mathf.Max(64,Mathf.RoundToInt(w*(float)Screen.height/Screen.width/2)*2);
-  if(!sahneR||sahneR.width!=w||sahneR.height!=h||sahneR.antiAliasing!=sahneAA){var y=new RenderTexture(w,h,24,RenderTextureFormat.ARGB32){antiAliasing=sahneAA,filterMode=FilterMode.Bilinear,name="Sahne",useMipMap=false};y.Create();sahneI.texture=y;if(sahneR){sahneR.Release();Destroy(sahneR);}sahneR=y;}
+  // garajda araç yakından incelenir ve sahne hafiftir: sürüşte bulunan düşük düzey burada geçmez
+  int aa=odaAcik?D.grafik>0?4:2:sahneAA;float ol=odaAcik?Mathf.Max(olcek,D.grafik>0?1:.8f):olcek;int w=Mathf.Max(64,Mathf.RoundToInt(Screen.width*ol/8)*8),h=Mathf.Max(64,Mathf.RoundToInt(w*(float)Screen.height/Screen.width/2)*2);
+  if(!sahneR||sahneR.width!=w||sahneR.height!=h||sahneR.antiAliasing!=aa){var y=new RenderTexture(w,h,24,RenderTextureFormat.ARGB32){antiAliasing=aa,filterMode=FilterMode.Bilinear,name="Sahne",useMipMap=false};y.Create();sahneI.texture=y;if(sahneR){sahneR.Release();Destroy(sahneR);}sahneR=y;}
   else if(!sahneR.IsCreated())sahneR.Create();
   if(cam.targetTexture!=sahneR){cam.targetTexture=sahneR;if(koK)koK.targetTexture=sahneR;}}
  /// <summary>Kalite ayarı değişince baştan başlar; önceki oturumda bulunan düzeyi hatırlar.</summary>

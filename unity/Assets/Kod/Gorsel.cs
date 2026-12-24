@@ -82,9 +82,11 @@ public partial class Oyun{
  public void Grafik(){int g=D.grafik;seyrek=g==0;golge=g>0;kademe=0;QualitySettings.vSyncCount=0;GolgeAyar(golge?g>1?95:72:0);QualitySettings.shadowProjection=ShadowProjection.StableFit;QualitySettings.anisotropicFiltering=AnisotropicFiltering.Enable;Depo.Aniso(g==0?1:g==1?4:6);Shader.SetGlobalFloat(H_DET,g==0?0:1);
   if(!son)son=cam.gameObject.AddComponent<Son>();son.enabled=g>1;QualitySettings.antiAliasing=0;QualitySettings.pixelLightCount=1;QualitySettings.resolutionScalingFixedDPIFactor=1.15f;cam.allowMSAA=true;Arac.UZK=g>1?92:g>0?64:46;if(pMr)pMr.shadowCastingMode=golge?ShadowCastingMode.On:ShadowCastingMode.Off;AkiciKur();SetTime();}
  // tek kademeli gölge haritası: boyu sabit, uzakta yumuşakça söner
- void GolgeAyar(float uz){bool v=uz>0;int b=D.grafik>1?4096:2048;QualitySettings.shadows=v?ShadowQuality.HardOnly:ShadowQuality.Disable;gunes.shadows=v?LightShadows.Hard:LightShadows.None;gunes.shadowCustomResolution=b;QualitySettings.shadowDistance=Mathf.Max(1,uz);QualitySettings.shadowCascades=1;Shader.SetGlobalVector(H_GOLU,new Vector4(uz*.78f,uz*.97f,1f/b,kademe<1?1:0));}
+ float golgeUz;
+ /// <summary>Garajda gölge haritası yalnız odayı kaplar: aynı harita çok daha keskin kenar verir.</summary>
+ void GolgeAyar(float uz){golgeUz=uz;if(odaAcik&&D.grafik>0)uz=18;bool v=uz>0,yum=odaAcik||kademe<2;int b=D.grafik>1?4096:2048;QualitySettings.shadows=v?ShadowQuality.HardOnly:ShadowQuality.Disable;gunes.shadows=v?LightShadows.Hard:LightShadows.None;gunes.shadowCustomResolution=b;QualitySettings.shadowDistance=Mathf.Max(1,uz);QualitySettings.shadowCascades=1;Shader.SetGlobalVector(H_GOLU,new Vector4(uz*.78f,uz*.97f,1f/b,yum?1:0));}
  // 1: kenar yumuşatma ve parıltı, 2: gölge ve ayrıntı kısılır, 3: gölge kalkar, trafik ve uzak parçalar azalır
- void Hafiflet(int k){if(k==1){if(son)son.enabled=false;sahneAA=1;if(golge)GolgeAyar(60);}else if(k==2){if(golge)GolgeAyar(38);Shader.SetGlobalFloat(H_DET,0);Depo.Aniso(2);}else{golge=false;GolgeAyar(0);seyrek=true;SetTime();}}
+ void Hafiflet(int k){if(k==1){if(son)son.enabled=false;sahneAA=1;if(golge)GolgeAyar(50);}else if(k==2){if(golge)GolgeAyar(38);Shader.SetGlobalFloat(H_DET,0);Depo.Aniso(2);}else{golge=false;GolgeAyar(0);seyrek=true;SetTime();}}
  /* ---------- kare görüntüsü ---------- */
  public static readonly string[] KAM={"Takip","Yakın","Kaput","Tepeden","Yandan","Araç içi"};static readonly int[] KMI={0,1,3,4,5,2};float sL,sD=1;public float menuKay,menuKayX;bool ilk=true;public bool kapali;
  void Gorsel(float dt){bool mn=st==Durum.Menu,run=st==Durum.Oyun;Hayat(dt);if(D.saat=="akan"&&run){dayT=(dayT+dt/210)%1;if((dt2-=dt)<0){dt2=.8f;SetTime();}}Yerles();string zk=Yol.K(P.s);float kx=mn?0:Yol.KX(P.s);
