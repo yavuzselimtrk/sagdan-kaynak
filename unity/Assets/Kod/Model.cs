@@ -43,6 +43,9 @@ public class Govde{
  public Govde(AracModel v){this.v=v;par=new HamMesh[v.par.Length];var=new bool[par.Length];for(int i=0;i<par.Length;i++){par[i]=v.par[i].Kopya();var[i]=true;}Kur();}
  public void Kur(){m=HamMesh.Birles(par,var).Kur(m);}
  public void Ez(Vector3 pt,Vector3 dir,float rad,float amt){for(int i=0;i<par.Length;i++)if(var[i])par[i].Ez(pt,dir,rad,amt);}
+ bool siper;
+ /// <summary>Sürücü gözünden bakarken motosikletin siperlik camı saydamlaşır (Saydam.shader, tür 8: arkasını karartır).</summary>
+ public void Siper(bool a){int i=v.Par("gf");if(i<0||siper==a)return;siper=a;var h=par[i];if(a){h.tr=h.op;h.op=new int[0];for(int k=0;k<h.n.Length;k++){h.n[k]=h.n[k]&0xffffffu|8u<<24;h.c[k]=new Color32(176,176,176,0);}}else{h.op=h.tr;h.tr=new int[0];v.par[i].n.CopyTo(h.n,0);v.par[i].c.CopyTo(h.c,0);}Kur();}
  public void Sil(){if(m)Object.Destroy(m);m=null;}
 }
 public static class Depo{
