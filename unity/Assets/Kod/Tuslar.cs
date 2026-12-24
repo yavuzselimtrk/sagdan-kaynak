@@ -33,6 +33,7 @@ public partial class Arayuz{
    case"kamera":d=Mathf.Min(Mathf.Max(Kt(x+6,y,46,31,9),-(Mathf.Abs(Mathf.Sqrt((x+6)*(x+6)+y*y)-17)-4.5f)),Mathf.Max(Kt(x-48,y,14,20,3),Mathf.Abs(y)-(x-32)*.55f-6));d=Mathf.Min(d,Kt(x+22,y-34,15,7,4));break;
    case"korna":d=Mathf.Min(Mathf.Max(Mathf.Abs(y)-(8+Mathf.Max(0,x+16)*.62f),Mathf.Max(-46-x,x-16)),Kt(x+38,y,11,15,5));for(int i=0;i<2;i++){float r=Mathf.Sqrt((x-8)*(x-8)+y*y);d=Mathf.Min(d,Mathf.Max(Mathf.Abs(r-28-i*17)-4.2f,Mathf.Abs(y)-(x-8)*.9f));}break;
    case"teker":{float r=Mathf.Sqrt((x+22)*(x+22)+(y+24)*(y+24));d=Mathf.Min(Mathf.Abs(r-24)-6,r-6);float r2=Mathf.Sqrt((x-26)*(x-26)+(y-16)*(y-16));d=Mathf.Min(d,Mathf.Min(Mathf.Abs(r2-24)-6,r2-6));d=Mathf.Min(d,Kt((x*.77f+y*.64f),(-x*.64f+y*.77f)-2,34,5,4));break;}
+   case"elfreni":{float r=Mathf.Sqrt(x*x+y*y);d=Mathf.Abs(r-33)-4.2f;d=Mathf.Min(d,Mathf.Max(Mathf.Abs(r-51)-4.2f,26-Mathf.Abs(x)));/* ((P)) */d=Mathf.Min(d,Kt(x+8,y,3.8f,19,1));float q=Mathf.Sqrt((x-1)*(x-1)+(y-9)*(y-9));d=Mathf.Min(d,x>1?Mathf.Abs(q-7.5f)-3.6f:Mathf.Max(Mathf.Min(Mathf.Abs(y-16.5f),Mathf.Abs(y-1.5f))-3.6f,Mathf.Abs(x+4)-6));break;}
    case"yildiz":{float a=Mathf.Atan2(x,y),r=Mathf.Sqrt(x*x+y*y),q=Mathf.Abs(Mathf.Repeat(a+Mathf.PI/5,Mathf.PI*.4f)-Mathf.PI/5);d=(r*Mathf.Cos(q)-26)*.6f+r*Mathf.Sin(q)*.82f-6;break;}}
   return new Color(1,1,1,Ad(1.2f,-1.2f,d));});
  /* ---------- yerleşim ---------- */
@@ -49,12 +50,12 @@ public partial class Arayuz{
   E("korna","Korna",sx,ky-a-56,56,56,v=>K.horn=v);
   if(dik)E("kamera","Kamera",W-60,162,50,50,v=>{if(v)KamDegis();},true);else E("kamera","Kamera",160,8,50,50,v=>{if(v)KamDegis();},true);
   float gw=dik?76:80,gh=dik?124:112,gx=W-10-gw;E("gaz","Gaz",gx,H-gh-8,gw,gh,v=>K.up=v);float fw=dik?84:92,fh=dik?84:80;E("fren","Fren",gx-a-fw,H-fh-8,fw,fh,v=>K.down=v);E("turbo","Turbo",gx+gw/2-32,H-gh-8-a-64,64,64,v=>K.boost=v);
-  if(moto){E("teker","Ön kaldır",gx-a-fw/2-27,H-fh-8-a-54,54,54,v=>K.wh=v);E("yildiz","Hareket",gx-a-fw/2-27,H-fh-8-2*a-108,54,54,v=>K.trick=v);}
+  if(moto){E("teker","Ön kaldır",gx-a-fw/2-27,H-fh-8-a-54,54,54,v=>K.wh=v);E("yildiz","Hareket",gx-a-fw/2-27,H-fh-8-2*a-108,54,54,v=>K.trick=v);}else E("elfreni","El freni",gx-a-fw/2-33,H-fh-8-a-66,66,66,v=>K.el=v);
   foreach(var t in l){var y=D.tuslar.Find(q=>q.k==t.k&&q.d==dik);if(y==null)continue;float w=t.w*y.o,h=t.h*y.o;t.x=Mathf.Clamp(y.x*W-w/2,0,Mathf.Max(0,W-w));t.y=Mathf.Clamp(y.y*H-h/2,0,Mathf.Max(0,H-h));t.w=w;t.h=h;}return l;}
  Ts TusCiz(Transform u,TusT t){var c=Kutu(u,t.x+t.w/2,t.y+t.h/2,t.w,t.h,"Tuş "+t.k);c.pivot=Vector2.one/2;bool pd=t.k is"gaz"or"fren",sm=t.k=="simit";var i=c.gameObject.AddComponent<Image>();i.raycastTarget=false;Color beyaz=new(.95f,.96f,.98f);
   if(pd){i.sprite=t.k=="gaz"?Pedal("gaz"+(dik?1:0),240,Mathf.RoundToInt(240*t.h/t.w),Oyun.Hex("#22b573")):Pedal("fren"+(dik?1:0),276,Mathf.RoundToInt(276*t.h/t.w),Oyun.Hex("#e0302f"));}
   else if(sm)i.sprite=SimitS();else if(t.k=="turbo"){i.sprite=Yuvarlak("turbo",Oyun.Hex("#ff9d14"),1);var y=Yaz(c,t.w*.16f,t.h*.3f,t.w*.68f,t.h*.4f,"TURBO",Mathf.RoundToInt(t.w*.22f),INK_T,TextAnchor.MiddleCenter);Sigdir(y,6);}
-  else{i.sprite=Yuvarlak("koyu",Oyun.Hex("#2b3038"),.80f);float q=t.w*(t.k is"sol"or"sag"?.46f:.48f);var s=Kutu(c,t.w/2,t.h/2,q,q,"simge");s.pivot=Vector2.one/2;var g=s.gameObject.AddComponent<Image>();g.raycastTarget=false;g.sprite=Simge(t.k is"sol"or"sag"?"ok":t.k);g.color=beyaz;if(t.k=="sol")s.localScale=new Vector3(-1,1,1);var gl=s.gameObject.AddComponent<Shadow>();gl.effectColor=new Color(0,0,0,.7f);gl.effectDistance=new Vector2(0,-1.5f);}
+  else{i.sprite=t.k=="elfreni"?Yuvarlak("kirmizi",Oyun.Hex("#b3231f"),.94f):Yuvarlak("koyu",Oyun.Hex("#2b3038"),.80f);float q=t.w*(t.k is"sol"or"sag"?.46f:t.k=="elfreni"?.62f:.48f);var s=Kutu(c,t.w/2,t.h/2,q,q,"simge");s.pivot=Vector2.one/2;var g=s.gameObject.AddComponent<Image>();g.raycastTarget=false;g.sprite=Simge(t.k is"sol"or"sag"?"ok":t.k);g.color=beyaz;if(t.k=="sol")s.localScale=new Vector3(-1,1,1);var gl=s.gameObject.AddComponent<Shadow>();gl.effectColor=new Color(0,0,0,.7f);gl.effectDistance=new Vector2(0,-1.5f);}
   c.gameObject.AddComponent<CanvasGroup>().alpha=Mathf.Clamp(D.tusSaydam,.25f,1);
   float p=sm?14:t.tek?0:7;return new Ts{k=t.k,f=t.f,t=c,i=i,tek=t.tek,simit=sm,pedal=pd,o=new Vector2(t.x+t.w/2,t.y+t.h/2),r=new Rect(t.x-p,t.y-p,t.w+2*p,t.h+2*p)};}
  static readonly Color INK_T=Oyun.Hex("#2a1600");
@@ -72,7 +73,7 @@ public partial class Arayuz{
  static float Aci(Vector2 v)=>Mathf.Atan2(v.x,-v.y)*Mathf.Rad2Deg;
  void Cevir(Vector2 v){if(v.sqrMagnitude<120)return;float a=Aci(v);simA=Mathf.Clamp(simA+Mathf.DeltaAngle(simO,a),-130,130);simO=a;}
  void Birak(){parmak.Clear();simP=-1;foreach(var q in tus)if(q.on){q.on=false;TusGor(q);q.f?.Invoke(false);}}
- static readonly (KeyCode,int)[] TS={(KeyCode.LeftArrow,0),(KeyCode.A,0),(KeyCode.RightArrow,1),(KeyCode.D,1),(KeyCode.UpArrow,2),(KeyCode.W,2),(KeyCode.DownArrow,3),(KeyCode.S,3),(KeyCode.Space,3),(KeyCode.LeftShift,4),(KeyCode.H,5),(KeyCode.F,6),(KeyCode.T,7),(KeyCode.B,8)};bool kl;
+ static readonly (KeyCode,int)[] TS={(KeyCode.LeftArrow,0),(KeyCode.A,0),(KeyCode.RightArrow,1),(KeyCode.D,1),(KeyCode.UpArrow,2),(KeyCode.W,2),(KeyCode.DownArrow,3),(KeyCode.S,3),(KeyCode.Space,9),(KeyCode.LeftShift,4),(KeyCode.H,5),(KeyCode.F,6),(KeyCode.T,7),(KeyCode.B,8)};bool kl;
  public void Girdi(){var K=G.K;if(G.st!=Durum.Oyun||sayfa!="hud"){parmak.Clear();simA=0;simP=-1;return;}
   if(Input.touchCount>0||Input.touchSupported&&!Application.isEditor){for(int i=0;i<Input.touchCount;i++){var q=Input.GetTouch(i);Dokun(q.fingerId,q.position,q.phase==TouchPhase.Began,q.phase is TouchPhase.Ended or TouchPhase.Canceled);}
    // bitiş olayı kaçan parmak basılı kalmasın
@@ -80,7 +81,7 @@ public partial class Arayuz{
   else if(Input.GetMouseButton(0))Dokun(99,Input.mousePosition,Input.GetMouseButtonDown(0),false);else Dokun(99,default,false,true);
   foreach(var q in tus){bool on=false;foreach(var v in parmak.Values)if(v==q){on=true;break;}if(on!=q.on){q.on=on;TusGor(q);q.f?.Invoke(on);if(sayfa!="hud"||tus.Count==0)return;}if(q.simit){if(!on)simA=Mathf.MoveTowards(simA,0,Time.unscaledDeltaTime*520);q.t.localRotation=Quaternion.Euler(0,0,-simA);}}
   if(D.kontrol==1&&!Application.isEditor){float e=Input.acceleration.x;K.dir=Mathf.Abs(e)<.035f?0:Mathf.Clamp((e-Mathf.Sign(e)*.035f)*2.6f,-1,1);}else if(D.kontrol==2){float e=simA/85;K.dir=Mathf.Abs(e)<.03f?0:Mathf.Clamp(e,-1,1);}else K.dir=0;
-  if(Input.anyKey||kl){bool[] b=new bool[9];bool h=false;foreach(var(k,n)in TS)if(Input.GetKey(k)){b[n]=true;h=true;}if(h||kl){K.left=b[0];K.right=b[1];K.up=b[2];K.down=b[3];K.boost=b[4];K.horn=b[5];K.wh=b[6];K.trick=b[7];K.back=b[8];}kl=h;if(Input.GetKeyDown(KeyCode.C))KamDegis();}}
+  if(Input.anyKey||kl){bool[] b=new bool[10];bool h=false;foreach(var(k,n)in TS)if(Input.GetKey(k)){b[n]=true;h=true;}if(h||kl){K.left=b[0];K.right=b[1];K.up=b[2];K.down=b[3];K.boost=b[4];K.horn=b[5];K.wh=b[6];K.trick=b[7];K.back=b[8];K.el=b[9];}kl=h;if(Input.GetKeyDown(KeyCode.C))KamDegis();}}
  /* ---------- butonları düzenle ---------- */
  string duzDon="ayar",duzS="gaz";public void DuzenAc(string don){duzDon=don;Goster("duzen");}
  public void DuzenKapat(){Kayit.Yaz();Goster(duzDon);}

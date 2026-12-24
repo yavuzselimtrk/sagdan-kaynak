@@ -4,7 +4,7 @@ public enum Durum{Yukleniyor,Menu,Oyun,Mola,Bitti}
 public class Oyuncu{public float y,vy,at,pi,s,x=1.7f,v,vx,st,hp=1,bo=.35f,inv,yaw,roll,rv,nd,nv,ax,wt,rp=.14f,sh,sl,sy,yr;public int gr;
  public float wh,whv,ln,lv,dv,dvv,la,lr,fw,fall,fs;
  public AracBilgi b;public float a,vm,br,g,hpk;public int tb,el;}
-public class Tus{public bool left,right,up,down,boost,horn,back,wh,trick;public float dir;public void Sil(){left=right=up=down=boost=horn=back=wh=trick=false;dir=0;}}
+public class Tus{public bool left,right,up,down,boost,horn,back,wh,trick,el;public float dir;public void Sil(){left=right=up=down=boost=horn=back=wh=trick=el=false;dir=0;}}
 /// <summary>Oyunun ana döngüsü. Mantık, tarayıcı sürümündeki frame/play işlevlerinin karşılığıdır.</summary>
 public partial class Oyun:MonoBehaviour{
  public static Oyun I;public static Kayit D=>Kayit.D;public readonly Oyuncu P=new();public readonly Tus K=new();
@@ -24,7 +24,7 @@ public partial class Oyun:MonoBehaviour{
   GorselKur();TrafikKur();ModKur();GorevDoldur();Grafik();SetTime();SetCar();AracKur(D.arac);yield return Isit();Menu();SesAyar();}
  public void SesAyar(){Ses.Ana=D.ses;Ses.Muzik=D.muzik*.5f;Ses.Istasyon=D.istasyon;}
  public void SetCar(){var c=AracBilgi.Bul(D.arac);var u=D.Gel(D.arac);P.b=c;P.a=c.a*(1+.09f*u[0]+.035f*u[5]);P.vm=c.v*(1+.045f*u[0]);P.br=17*(1+.12f*u[1]+.03f*u[5]);P.g=c.g*(1+.06f*u[2]+.035f*u[4]);P.hpk=c.hp*(1-.13f*u[7]);P.tb=u[3];P.el=u[6];Ses.KornaTuru(D.korna==""?"std":D.korna);}
- void Sifirla(float s,float x){P.s=s;P.x=x;P.v=P.vx=P.st=P.yaw=P.sl=P.sy=P.yr=P.ax=P.wt=P.rv=P.nd=P.nv=P.rp=P.sh=P.inv=P.y=P.vy=P.at=P.pi=P.roll=0;P.gr=0;P.hp=1;P.bo=.35f;TrafikSifirla();}
+ void Sifirla(float s,float x){P.s=s;P.x=x;P.v=P.vx=P.st=P.yaw=P.sl=P.sy=P.yr=P.ax=P.wt=P.rv=P.nd=P.nv=P.rp=P.sh=P.inv=P.y=P.vy=P.at=P.pi=P.roll=0;P.gr=0;P.hp=1;P.bo=.35f;KaymaSil();TrafikSifirla();}
  public void Menu(){st=Durum.Menu;K.Sil();foreach(var d in DB)d.Kapat();CopKapat();PolSifirla();pvk=1;slow=0;SetCar();AracKur(D.arac);MotoSifirla();MenuYer();D.hava=Mathf.Clamp(D.hava,0,4);hvn=0;SetTime();popT=sayT=0;ui.Goster("oyna");Kayit.Yaz();}
  public void MenuYer(){Yol.Ds=Yol.ZN[D.semt].s*40.0;float s=360;for(int i=0;i<16&&!Yol.Omuz(s);i++)s-=20;Sifirla(s,Mathf.Min(8.25f,Yol.Sag(s)-pvw-.2f));}
  public void Basla(string m){mode=m;st=Durum.Oyun;K.Sil();SetCar();AracKur(D.arac);GR=FX(moon)?.2f:1;pvk=FX(dev)?1.7f:1;pvw=pv.w*pvk;pvL=pv.L*pvk;pl.localScale=Vector3.one*pvk;var z=Yol.ZN[D.semt];
@@ -41,7 +41,7 @@ public partial class Oyun:MonoBehaviour{
  IEnumerator BitGoster(float s){yield return new WaitForSecondsRealtime(s);if(st==Durum.Bitti)ui.Goster("bitti");}
  public void Titret(){if(D.titresim)Titresim.Kisa(70);}
  /* ---------- çarpışma ---------- */
- public void Crash(float d,Arac o,char side='F',float off=0){combo=0;cln=0;shake=Mathf.Min(1.2f,d/16);if(d>9)cr++;bool cu=o!=null&&o.cu;
+ public void Crash(float d,Arac o,char side='F',float off=0){combo=0;kyPuan=0;cln=0;shake=Mathf.Min(1.2f,d/16);if(d>9)cr++;bool cu=o!=null&&o.cu;
   if(mode!="kaos"&&!FX(olmez))P.hp-=Mathf.Min(.4f,d*.0115f)*P.hpk*(FX(dev)?.4f:1)*(cu?.4f:1);else P.hp=Mathf.Max(.2f,P.hp-d*.002f);bool pt_=cu&&d<12;if(cu){o.dm+=d;if(o.dm>17)PolWreck(o,"Ekibi yoldan çıkardın");}
   if(pv.moto&&!FX(olmez)&&!pt_)P.hp=0;if(FX(polisF)&&P.hp>0&&cr>=3&&mode!="kaos")CopGo();if(fareVar&&fare.ph&&d>7)Say(Sec(new[]{"Aman evladım yavaş!","Ben burada ineyim!","Çoluk çocuğum var benim!"}),1.8f);
   Ses.Gurultu(.7f,900,.5f);Ses.Gurultu(.3f,4000,.3f);if(d>9)Ses.Gurultu(.5f,300,.8f);float X=P.x+(side=='L'?-pvw:side=='R'?pvw:off),S=P.s+(side=='F'?pvL/2:side=='B'?-pvL/2:0);
@@ -59,18 +59,19 @@ public partial class Oyun:MonoBehaviour{
   if(Rq(P.gr)>(gas||bo?.97f:.72f))Vites(1);else if(P.gr>0&&Rq(P.gr-1)<(gas?.8f:.55f))Vites(-1);
   float q=Rq(P.gr);P.rp=Le(P.rp,Cl(.13f+q*.85f+(P.v<3&&gas?.25f:0),.13f,1.03f),M1(dt*(P.sh>0?16:9)));float pw=1-Mathf.Pow(P.v/vm,1.6f);
   if(c.vt){bool on=P.rp>.72f&&(gas||bo)&&P.sh<=0;if(on){pw=Mathf.Max(pw,.08f)*1.34f;if(!vtOn){Ses.Gurultu(.1f,2600,.18f);shake=Mathf.Max(shake,.1f);}}vtOn=on;}if(!c.ev&&q>1.04f)pw=-.25f;
-  P.v+=(gas||bo?P.a*(bo?1.7f:1)*pw:-1.6f)*dt;if(K.down||dur)P.v-=P.br*(pv.moto?mbr:1)*Le(1,mu,.85f)*(1-.45f*P.sl)*dt;if(P.v>1&&P.y<.05f)P.v-=9.8f*Yol.Egim(P.s)*.75f*dt;P.v=Mathf.Max(0,P.v);
+  float eskiV=P.v,ky_m=(gas||bo?P.a*(bo?1.7f:1)*pw:-1.6f)-(P.y<.05f?9.8f*Yol.Egim(P.s)*.75f:0),ky_f=K.down||dur?P.br*Le(1,mu,.85f):0;P.v+=(gas||bo?P.a*(bo?1.7f:1)*pw:-1.6f)*dt;if(K.down||dur)P.v-=P.br*(pv.moto?mbr:1)*Le(1,mu,.85f)*(1-.45f*P.sl)*dt;if(P.v>1&&P.y<.05f)P.v-=9.8f*Yol.Egim(P.s)*.75f*dt;P.v=Mathf.Max(0,P.v);
   float hedef=K.dir!=0?K.dir:(K.right?1:0)-(K.left?1:0);{float dg=slow>0?dt/.3f:dt;if(hedef*P.st<0)P.st=0;P.st=Le(P.st,hedef,M1(dg*(hedef!=0?22:18)));}bool air=P.y>.05f;float v_=P.v,kp=Yol.KX(P.s)*2,ac=air?0:kp*v_*v_,gr=P.g*Le(1,mu,.62f)*(1-.5f*P.sl)*(air?.45f:1),hv=Mathf.Pow(4.6f/Mathf.Max(4.6f,pvL),.6f);
   // ağırlık aktarımı: fren önü bastırır, gaz önü hafifletir
   P.wt=Le(P.wt,K.down?1:gas||bo?-.7f:.4f,M1(dt*4));float cap=9.8f*Cl(P.g,.7f,1.5f)*Le(1,mu,.8f)*(1+.16f*P.wt)*(air?.15f:1),z_=Cl((Mathf.Abs(ac)/cap-.5f)/.6f,0,1);us=z_*z_*(3-2*z_);
   if(pv.moto){if(P.fall<=0&&!MotoYatis(dt,gas,bo,air,v_,ac,gr,cap))return;}
+  else if(KaymaAdim(dt,eskiV,ky_m,ky_f,air,ac))sq=!air&&ky.arka>.45f;
   else{float sd=Mathf.Sin(-P.sy)*v_*.42f*P.sl,ky=1-.7f*P.sl,tv=P.st*Mathf.Min(v_*.42f,8.8f)*gr*(1-.5f*us)+sd,fark=tv-P.vx,snr=cap*(fark*P.vx<0?2.8f:2f),axT=Cl(fark*10*hv*Mathf.Min(1.2f,gr)*ky,-snr,snr);P.ax=Le(P.ax,axT,M1(dt*36*hv));/* telefonda anında tepki: tutuş hesabı eski sınıra göre ölçeklenir */float axG=P.ax*1.3f*cap/snr;P.vx+=P.ax*dt;
    P.x+=(P.vx-ac*.27f*(1+1.7f*us))*dt;if(v_>8&&!air)P.v-=(us*2+Mathf.Pow(M1(Mathf.Abs(axG)/cap),2)*.9f)*dt;
    sq=!air&&(us>.3f||Mathf.Abs(axG)>cap*1.05f);if(sq&&v_>9&&HV!=1&&HV!=3){if(R()<dt*(16+us*20))Puff(P.x+(kp>0||kp==0&&P.ax>0?-1:1)*pvw*.8f,.15f,P.s+(us>.3f?pvL*.3f:-pvL*.3f),C_acik,(R()-.5f)*2,.6f,v_*.3f,.6f,.3f,1.3f);}}
   if(us>.45f&&v_>14&&!uw&&++uwn<4){uw=true;Say(pv.moto?"Viraja hızlı girdin, dik tut ve frenle":"Viraja hızlı girdin, gazı kes",1.5f);}if(us<.1f)uw=false;
   if((uwT-=dt)<0){uwT=.12f;float m=0;for(int i=1;i<8;i++)m=Mathf.Max(m,Mathf.Abs(Yol.KX(P.s+v_*i*.4f)));vr=v_>13&&m*2*v_*v_>(pv.moto?Mathf.Min(cap,9.8f*Mathf.Tan(pv.lm))*.72f:cap*.62f);}
   Tutus(dt,gas,bo);if(st!=Durum.Oyun)return;if(pv.moto){MotoPlay(dt,gas||bo);if(st!=Durum.Oyun)return;}
-  float lo=Yol.Sol(P.s)+pvw,hi=Yol.SagO(P.s)-pvw;if(P.x>hi&&P.x<Yol.Sag(P.s)-pvw+.3f&&Yol.CikisAgzi(P.s)){float n=Mathf.Max(hi,P.x-7*dt);P.vx=Mathf.Min(P.vx,0);P.x=n;hi=n;}if((P.x<lo||P.x>hi)&&P.y>1.1f)P.x=Cl(P.x,lo,hi);else if(P.x<lo||P.x>hi){float s=P.x<lo?-1:1;P.x=s<0?lo:hi;if(Mathf.Abs(P.vx)>(pv.moto?6.8f:3.5f)&&P.inv<=0){Crash(Mathf.Abs(P.vx)*1.1f,null,s<0?'L':'R');P.inv=.5f;}P.vx*=-.35f;P.v*=1-dt*.9f;if(P.v>8&&R()<dt*60)Puff(P.x+s*pvw,.5f,P.s+R()*2,C_kiv,(R()-.5f)*2,2,P.v*.7f,.3f,.1f);}
+  YanOlcu();float lo=Yol.Sol(P.s)+yEn,hi=Yol.SagO(P.s)-pvw;if(P.x>hi&&P.x<Yol.Sag(P.s)-yEn+.3f&&Yol.CikisAgzi(P.s)){float n=Mathf.Max(hi,P.x-7*dt);P.vx=Mathf.Min(P.vx,0);P.x=n;hi=n;}if((P.x<lo||P.x>hi)&&P.y>1.1f)P.x=Cl(P.x,lo,hi);else if(P.x<lo||P.x>hi){float s=P.x<lo?-1:1;P.x=s<0?lo:hi;if(Mathf.Abs(P.vx)>(pv.moto?6.8f:3.5f)&&P.inv<=0){Crash(Mathf.Abs(P.vx)*1.1f,null,s<0?'L':'R');P.inv=.5f;}P.vx*=-.35f;P.v*=1-dt*.9f;if(kayar)ky.r=Le(ky.r,-Sg(ky.psi)*1.4f,.5f);if(P.v>8&&R()<dt*60)Puff(P.x+s*yEn,.5f,P.s+R()*2,C_kiv,(R()-.5f)*2,2,P.v*.7f,.3f,.1f);}
   P.s+=P.v*dt;km+=P.v*dt;cln+=P.v*dt;if((evt+=P.v*dt)>100){Ev("km",evt/1000);evt=0;Ev("temiz",cln/1000,true);Ev("hiz",Mathf.Round(P.v*3.6f),true);}P.inv-=dt;if(!OnEm())sc+=P.v*dt*(1+Mathf.Max(0,P.v-25)*.04f);
   TickFun(dt);TickRoad(dt);Temas();if(st!=Durum.Oyun)return;if((ct-=dt)<0)combo=0;
   horn-=dt;if(K.horn&&horn<=0){horn=1.1f;HornFx();Arac b=null;float bd=38;foreach(var o in act){float d=o.s-P.s;if(d>0&&d<bd&&Mathf.Abs(o.x-P.x)<1.8f&&!o.dead&&o.hit<=0){b=o;bd=d;}}if(b!=null){if(R()<.68f){b.ask=true;b.vt*=1.1f;if(R()<.4f)Say(Sec(YOK));}else Say(Sec(YEL));}}
@@ -81,7 +82,7 @@ public partial class Oyun:MonoBehaviour{
   ModTick(dt);if(st!=Durum.Oyun)return;if(mode=="mesai"){time-=dt;if(time<=0){time=0;Over("Mesai başladı","Patron kapıda saatine bakıyor.");}}
   if(mode=="yaris"){float L=s0+5000;foreach(var r in RV)if(r.fin==0&&r.s>=L)r.fin=++fin;if(P.s>=L){int p=fin+1;Over(p==1?"Birinci geldin":p+". bitirdin",p<4?"Ödül cebinde, çaylar senden.":"Trafik vardı dersin.",p);}}}
  /* oyuncunun trafikle teması ve kıl payı geçişler */
- void Temas(){for(int n=0;n<act.Count;n++){var o=act[n];if(st!=Durum.Oyun)return;if(P.y>o.v_.r*.7f+o.ay){o.pd=o.s-P.s;continue;}float d=o.s-P.s,dx=o.x-P.x,ol=(o.L+pvL)/2,ow=o.w+pvw;
+ void Temas(){for(int n=0;n<act.Count;n++){var o=act[n];if(st!=Durum.Oyun)return;if(P.y>o.v_.r*.7f+o.ay){o.pd=o.s-P.s;continue;}float d=o.s-P.s,dx=o.x-P.x,ol=o.L/2+yBoy,ow=o.w+yEn;
    if(Mathf.Abs(d)<ol-.1f&&Mathf.Abs(dx)<ow-.06f){float px=ow-Mathf.Abs(dx),pz=ol-Mathf.Abs(d),rv=P.v-o.v;
     if(px<pz&&px<.9f){float s=dx>0?1:-1;P.x-=s*px*.6f;o.x+=s*px*.5f;if(P.inv<=0){Link(o,null,true);float q=4+Mathf.Abs(P.vx)*1.2f;SmashT(o,q,s>0?'L':'R',-d*.5f);Crash(q,o,s>0?'R':'L',-d*.5f);P.inv=.6f;}P.vx=-s*2.5f;if(!o.r){o.hit=1;o.vx=s*3;o.rv=s*.4f*(R()-.2f);}}
     else if(d>0){P.s=o.s-ol;if(P.inv<=0&&rv>2){Link(o,null,true);SmashT(o,rv,'B',-dx*.5f);if(rv>9&&R()<.3f)Launch(o,rv);Crash(rv,o,'F',dx*.5f);P.inv=1;}if(rv>9){o.dead=false;o.hit=2;o.vx=(dx!=0?dx:R()-.5f)>0?3:-3;o.rv=o.r?0:(R()-.5f)*3.4f;}float mp=PlKG(),mt=Kg(o),nv=o.v+rv*Mathf.Max(.12f,(mp-.15f*mt)/(mp+mt));if(rv>1)o.v=Mathf.Max(o.v,o.v+rv*1.15f*mp/(mp+mt));if(rv>6&&rv<=9&&!o.r)o.ps=3;P.v=Mathf.Max(0,Mathf.Min(P.v,nv));}
