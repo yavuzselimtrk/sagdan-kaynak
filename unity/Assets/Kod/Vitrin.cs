@@ -25,7 +25,7 @@ public static class Vitrin{
  /// <summary>Oyun karesinden önce çağrılır; karede en çok birkaç milisaniye çalışır. Resim çizdiyse true döner; çağıran gün ışığı ayarlarını yeniler.</summary>
  public static bool Isle(){bool cizdi=false;sw.Restart();while(sira.Count>0){var(k,r)=sira[0];sira.RemoveAt(0);if(!r)continue;if(!depo.TryGetValue(k,out var d)||!d.t){if(cizdi&&sw.ElapsedMilliseconds>8){sira.Insert(0,(k,r));break;}cizdi=true;hata.TryGetValue(k,out int n);Texture2D t=null;try{t=Cek(k,n>0?1:4);}catch(Exception e){Debug.LogException(e);}
     // boş ya da hatalı gelen resim sıranın sonunda iki kez daha denenir
-    if(!t){hata[k]=n+1;if(n<2)sira.Add((k,r));if(sira.Count<4)break;continue;}depo[k]=d=new Kay{t=t};if(depo.Count>ENCOK)EskiyiAt();}d.son=++sayac;r.texture=d.t;Belir.Ac(r);}return cizdi;}
+    if(!t){hata[k]=n+1;if(n<2)sira.Add((k,r));if(sira.Count<4)break;continue;}depo[k]=d=new Kay{t=t,son=++sayac};if(depo.Count>ENCOK)EskiyiAt();}d.son=++sayac;r.texture=d.t;Belir.Ac(r);}return cizdi;}
  static void EskiyiAt(){string e=null;int m=int.MaxValue;foreach(var q in depo)if(q.Value.son<m&&q.Value.son<sayac-60){m=q.Value.son;e=q.Key;}if(e==null)return;var t=depo[e].t;depo.Remove(e);if(t)UnityEngine.Object.Destroy(t);}
  /* ---------- çekim ---------- */
  /// <summary>Resmi çizer ve kalıcı dokuya kopyalar (ekran kartı belleği boşalsa da kaybolmaz). Tek renk çıkarsa null döner.</summary>
