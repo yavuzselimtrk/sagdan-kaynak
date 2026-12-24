@@ -15,7 +15,7 @@ public static class Vitrin{
   zM=new Material(Depo.Urun);zM.SetColor("_Kart",KART);aM=new Material(Depo.Arac);aM.SetFloat("_Parlak",.75f);nM=new Material(Depo.Isik);var am=new[]{aM,Depo.Saydam};
   zemin=Yeni("Zemin",new[]{zM});var o=new Orgu();o.Mal(Orgu.R(0),9);o.Dort(new(-60,0,-60),new(60,0,-60),new(60,0,60),new(-60,0,60),Vector3.up);zemin.GetComponent<MeshFilter>().sharedMesh=o.Bitir().Kur();govde=Yeni("Gövde",am);surucu=Yeni("Ürün",new[]{Depo.Urun});neon=Yeni("Neon",new[]{Depo.Dunya,nM});for(int i=0;i<4;i++){tk[i]=Yeni("Teker",am);kl[i]=Yeni("Kaliper",am);}kok.gameObject.SetActive(false);}
  /* ---------- istek ve sıra ---------- */
- static string Tam(string k){var q=k.Split(':');return q[0]is"arac"or"ozel"?k+"#"+Kayit.D.Gor(q[1]).Imza()+Kayit.D.renk:k;}
+ static string Tam(string k){var q=k.Split(':');return q[0]is"arac"or"ozel"?k+"~"+Kayit.D.Gor(q[1]).Imza()+Kayit.D.renk:k;}
  /// <summary>Resmi hazırsa hemen koyar, değilse sıraya alır; gelince belirir.</summary>
  public static void Koy(RawImage r,string anahtar){string k=Tam(anahtar);if(depo.TryGetValue(k,out var d)&&d.rt&&d.rt.IsCreated()){d.son=++sayac;r.texture=d.rt;r.color=Color.white;return;}r.color=new Color(1,1,1,0);sira.Add((k,r));}
  /// <summary>Ekran kartı belleği boşaltıldıysa (uygulama arka plandan dönünce) true.</summary>
@@ -37,7 +37,7 @@ public static class Vitrin{
  static void Boya(Renderer r,Color c,float teker=0){pb.Clear();pb.SetColor("_Boya",c);pb.SetVector("_Teker",new Vector4(1,0,0,teker));r.SetPropertyBlock(pb);}
  static void Goster(MeshRenderer r,Mesh m,Vector3 p,Quaternion q,Vector3 s){r.gameObject.SetActive(m);if(!m)return;r.GetComponent<MeshFilter>().sharedMesh=m;var t=r.transform;t.localPosition=p;t.localRotation=q;t.localScale=s;r.localBounds=new Bounds(Vector3.zero,Vector3.one*60);}
  static void Hep(bool a){foreach(Transform t in kok)if(t!=kam.transform)t.gameObject.SetActive(a);}
- static RenderTexture Ciz(string tam){Hazirla();string k=tam.Split('#')[0];var q=k.Split(':');bool ikon=q[0]=="ikon";int en=ikon?96:EN,by=ikon?96:BOY;kok.gameObject.SetActive(true);Hep(false);AracModel gecici=null;Studyo(1.25f,.62f,.8f);kam.aspect=en/(float)by;
+ static RenderTexture Ciz(string tam){Hazirla();string k=tam.Split('~')[0];var q=k.Split(':');bool ikon=q[0]=="ikon";int en=ikon?96:EN,by=ikon?96:BOY;kok.gameObject.SetActive(true);Hep(false);AracModel gecici=null;Studyo(1.25f,.62f,.8f);kam.aspect=en/(float)by;
   try{if(q[0]is"arac"or"ozel"){var b=AracBilgi.Bul(q[1]);var g=Kayit.D.Gor(q[1]).Kopya();string yv=q[0]=="ozel"?q[2]:"";if(yv!="")g.Koy(yv,q[3]);gecici=Montaj.Kur(b.k,g);Arac(gecici,b,g,yv);}
    else if(q[0]=="ham"){var m=Depo.Trafik[q[1]];Goster(govde,m.tam,Vector3.zero,Quaternion.identity,Vector3.one);aM.SetFloat("_Cila",0);aM.SetVector("_Film",Vector4.zero);Boya(govde,Oyun.Hex("#c9262c"));Zemin(Vector3.zero,m.w*1.15f,m.L*.55f,m.L*.55f);Bak(new Bounds(new Vector3(0,m.r*.5f,0),new Vector3(m.w*2,m.r,m.L)),38,12,22);}
    else{var m=Urunler.Mesh(q[1]);var b=m.bounds;float s=1/Mathf.Max(b.size.x*.625f,Mathf.Max(b.size.y,b.size.z*.5f));Depo.Urun.SetFloat("_Olcek",1/s);Goster(surucu,m,new Vector3(-b.center.x,-b.min.y,-b.center.z)*s,Quaternion.identity,Vector3.one*s);var c=new Bounds(new Vector3(0,b.extents.y*s,0),b.size*s);if(!ikon)Zemin(Vector3.zero,b.extents.x*s*1.15f+.05f,b.extents.z*s*1.15f+.05f,1);var(az,el)=Urunler.Aci(q[1]);Bak(c,180+az,el,24,ikon?1.0f:1.16f);}

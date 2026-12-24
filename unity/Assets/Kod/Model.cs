@@ -32,7 +32,7 @@ public class AracModel{
  public float tr=.34f;public Mesh teker,tekerArka,surucu,altGolge;public HamMesh surucuH;public float lm=.8f,ag=1,tekX;public Vector3 egz;
  // özelleştirme (Montaj): kendine ait örgüler, gövde yüksekliği farkı ve dönmeyen kaliper
  public bool ozel,derin;public float dy;public Mesh kaliper;public HamMesh tekerH,tekerArkaH;
- public AracModel Esle(){var m=(AracModel)MemberwiseClone();m.kop=new();return m;}public void KopukSil(){foreach(var k in kop.Values)if(k.Item1)Object.Destroy(k.Item1);kop.Clear();}
+ public AracModel Esle(){var m=(AracModel)MemberwiseClone();m.kop=new();m.par=(HamMesh[])par.Clone();m.parAd=(string[])parAd.Clone();return m;}public void KopukSil(){foreach(var k in kop.Values)if(k.Item1)Object.Destroy(k.Item1);kop.Clear();}
  Dictionary<int,(Mesh,Vector3,float)> kop=new();
  public (Mesh m,Vector3 c,float h) Kopuk(int i){if(!kop.TryGetValue(i,out var k)){var h=par[i].Ortala(out var c,out var y);k=(h.Kur(),c,y);kop[i]=k;}return k;}
  public int Par(string a)=>System.Array.IndexOf(parAd,a);

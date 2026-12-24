@@ -39,7 +39,7 @@ public partial class Arayuz:MonoBehaviour{
  const float NB=62,NE=76,BB=52;void Git(string s){if(sayfa=="garaj"&&s!="garaj"){G.onizle=null;sec=null;G.AracKur(D.arac);bak=null;}if(s=="garaj"&&sayfa!="garaj"){G.gBasla();}Goster(s);}
  readonly Dictionary<string,Sprite> ikon=new();Sprite Ikon(string k){if(!ikon.TryGetValue(k,out var s)){var t=Resources.Load<Texture2D>("Yazi/ikon_"+k);s=ikon[k]=Sprite.Create(t,new Rect(0,0,t.width,t.height),Vector2.one/2);}return s;}
  /* ---------- panel: dikeyde alt kart, yatayda sağ sütun ---------- */
- Transform Panel(string bas,out float w,out float h,bool araba){float x,y;if(dik){w=W-16;h=araba?Mathf.Min(430,H*.53f):H-NB-BB-20;x=8;y=H-NB-h-8;if(araba)G.menuKay=.5f-((BB+60+y)/2+kUst)*ol/ek.y+.02f;}else{w=araba?Mathf.Min(420,W*.52f):W-NE-16;h=H-UST-8;x=W-w-8;y=UST;if(araba)G.menuKayX=(w/2-NE/2)/W;}var k=Zem(sayfaK,x,y,w,h,PAN,null,12,true).transform;Cerceve(k,w,h,12,CIZ);if(bas!=null)Yaz(k,16,8,w-32,34,bas,20,YZ);return k;}
+ Transform Panel(string bas,out float w,out float h,bool araba){float x,y;if(dik){w=W-16;h=araba?Mathf.Min(430,H*.53f):H-NB-BB-20;x=8;y=H-NB-h-8;if(araba)G.menuKay=.5f-((BB+46+y-54)/2+kUst)*ol/ek.y+.02f;}else{w=araba?Mathf.Min(420,W*.52f):W-NE-16;h=H-UST-8;x=W-w-8;y=UST;if(araba)G.menuKayX=(w/2-NE/2)/W;}var k=Zem(sayfaK,x,y,w,h,PAN,null,12,true).transform;Cerceve(k,w,h,12,CIZ);if(bas!=null)Yaz(k,16,8,w-32,34,bas,20,YZ);return k;}
  Sprite okS;Sprite OkS()=>okS??=Ciz(128,(x,y)=>Mathf.Max((Mathf.Abs(y-64)*1.7f+x-122)*.507f,8-x),Vector4.zero);
  void Bilgi(string s){Soyle(s);StartCoroutine(BilgiK());}System.Collections.IEnumerator BilgiK(){yield return new WaitForSecondsRealtime(2.2f);SoyleKapat();}
  /* ---------- ayarlar ---------- */
