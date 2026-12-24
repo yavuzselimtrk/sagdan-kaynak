@@ -48,7 +48,7 @@ public partial class Oyun{
   if(st==Durum.Oyun&&Mathf.Abs(P.x-x)<pvw+t.w+.3f){float d=P.s-t.s;if(d>-(bh+6)&&d<ah+6)return false;}return true;}
  static float RollY(float a,float w,float r){float c=Mathf.Cos(a),s=Mathf.Sin(a);return Mathf.Max(0,-Mathf.Min(Mathf.Min(-w*s,w*s),Mathf.Min(-w*s+r*c,w*s+r*c)));}
  static readonly float[] HVK={1,.88f,.8f,.72f};bool Bak=>K.back;
- bool Gorunur(float q)=>Bak?q>-120&&q<120:q>-14&&q<480;
+ bool Gorunur(float q)=>Bak?q>-120&&q<120:q>(ayna?-120:-14)&&q<480;
  // karşı yöndeki aracı gerçek karşı yola oturt; orada yol yoksa gösterme
  bool KarsiX(Arac o){float x=Yol.Karsi(o.s);if(x==0||Yol.Karsi(o.s+20)==0||Yol.Karsi(o.s-20)==0)return false;o.x=x+(Yol.Tur(o.s)==Yol.K15?(o.ln%3-1)*3.5f:Yol.LN[o.ln]);return true;}
  void Trafik(float dt){var z=Yol.At(P.s).z;bool mn=st==Durum.Menu,oy=st==Durum.Oyun;int n=Mathf.RoundToInt(NT*Mathf.Min(1,.62f*z.d*(mode=="yaris"?.7f:mode=="kaos"?1.5f:1))*(seyrek?.75f:1));act.Clear();for(int i=0;i<NT;i++)if(i<n)act.Add(T[i]);else T[i].Gor(false);

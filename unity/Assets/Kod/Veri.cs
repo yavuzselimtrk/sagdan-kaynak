@@ -14,9 +14,9 @@ public class GorevTanim{public readonly string k,m;public readonly int[] n;publi
  public int para,xp,semt,hava,kamera,istasyon,yazi;public List<string> garaj=new(){"poyraz","sehir","emektar","naked"};public string arac="poyraz",renk="#c9262c",saat="sabah",mod="mesai",sonGorev="",neon="",plaka="34 SK 034",camYazi="MAŞALLAH";
  public List<string> parca=new();
  public List<Yukseltme> gel=new();public List<Gorev> gorev=new();public List<Rekor> rekor=new();public bool[] fx=new bool[9];
- public float ses=.7f,muzik=.5f;public int grafik=1,kontrol=0;public bool otoGaz,titresim=true,hasar=true,yavas=true,sarsinti=true,fps;
+ public float ses=.7f,muzik=.5f;public int grafik=1,kontrol=0;public bool otoGaz,titresim=true,hasar=true,yavas=true,sarsinti=true,fps;public List<TusYer> tuslar=new();public float tusSaydam=.95f;
  public static Kayit D;
- public static void Yukle(){try{D=JsonUtility.FromJson<Kayit>(PlayerPrefs.GetString("sagdan-kaynak",""));}catch(Exception){D=null;}D??=new Kayit();if(D.fx==null||D.fx.Length!=9)D.fx=new bool[9];if(!D.garaj.Contains(D.arac))D.arac="poyraz";}
+ public static void Yukle(){try{D=JsonUtility.FromJson<Kayit>(PlayerPrefs.GetString("sagdan-kaynak",""));}catch(Exception){D=null;}D??=new Kayit();D.tuslar??=new();if(D.fx==null||D.fx.Length!=9)D.fx=new bool[9];if(!D.garaj.Contains(D.arac))D.arac="poyraz";}
  public static void Yaz(){PlayerPrefs.SetString("sagdan-kaynak",JsonUtility.ToJson(D));PlayerPrefs.Save();}
  public int[] Gel(string k){var y=gel.Find(x=>x.k==k);if(y==null){y=new Yukseltme{k=k};gel.Add(y);}return y.u;}
  public int Rek(string m){var r=rekor.Find(x=>x.k==m);return r==null?0:r.v;}
