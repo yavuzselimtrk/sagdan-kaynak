@@ -1,11 +1,11 @@
 // Bütün dünya yüzeyleri. Malzeme türü normal.w içinde (Insa sabitleri), dokular tek dizide (_SkYuzey).
 Shader "SK/Dunya"{
-Properties{_Boya("Boya",Color)=(1,1,1,1) _Arac("Araç",Float)=0 _Parlak("Parlaklık",Float)=.6 _Teker("Teker (cos,sin,bulanıklık,yarıçap)",Vector)=(1,0,0,0) _SisK("Sis uzaklık çarpanı",Float)=1 _Cila("Cila: 1 mat, 2 metalik, 3 krom, 4 bukalemun",Float)=0 _Film("Cam filmi",Vector)=(0,0,0,0) [Enum(UnityEngine.Rendering.CullMode)]_Yuz("Yüz",Float)=2}
+Properties{_Boya("Boya",Color)=(1,1,1,1) _Arac("Araç",Float)=0 _Parlak("Parlaklık",Float)=.6 _Teker("Teker (cos,sin,bulanıklık,yarıçap)",Vector)=(1,0,0,0) _SisK("Sis uzaklık çarpanı",Float)=1 _Cila("Cila: 1 mat, 2 metalik, 3 krom, 4 bukalemun",Float)=0 _Film("Cam filmi",Vector)=(0,0,0,0) _SusA("Süs: kaplama, dövme, çıkartma",Vector)=(0,0,0,0) _SusO("Süs ölçüsü: boy, yarı en, yükseklik, kayma",Vector)=(4,1,1.5,0) _DovR("Dövme rengi",Color)=(1,1,1,1) _CikY("Çıkartma: z, y, boy, kaput z",Vector)=(0,.6,.5,1.5) [NoScaleOffset]_Kap("Kaplama",2D)="black"{} [NoScaleOffset]_Dov("Dövme",2D)="black"{} [NoScaleOffset]_Cik("Çıkartma",2D)="black"{} [Enum(UnityEngine.Rendering.CullMode)]_Yuz("Yüz",Float)=2}
 SubShader{Tags{"RenderType"="Opaque" "Queue"="Geometry"}
 CGINCLUDE
 #pragma target 3.5
 #include "Ortak.cginc"
-float4 _Boya,_Teker,_Film;float _Arac,_Parlak,_Cila;
+float4 _Boya,_Teker,_Film;float _Arac,_Parlak,_Cila;float4 _SusA,_SusO,_DovR,_CikY;sampler2D _Kap,_Dov,_Cik;
 struct appdata{float4 vertex:POSITION;float4 normal:NORMAL;float4 color:COLOR;float2 dingil:TEXCOORD0;};
 // Teker köşeleri: dingil = (yarıçap, z). Ayrı teker nesnesinde _Teker.w yarıçaptır ve dönüş nesneden gelir.
 float tekerDon(inout float3 p,inout float3 n,float2 q){if(_Arac<.5)return 0.;if(_Teker.w>0.)return length(p.yz)/_Teker.w;if(q.x<.01)return 0.;float2 e=p.yz-q,c=_Teker.xy;if(dot(c,c)<.5)c=float2(1.,0.);p.yz=q+float2(e.x*c.x-e.y*c.y,e.x*c.y+e.y*c.x);n.yz=float2(n.y*c.x-n.z*c.y,n.y*c.y+n.z*c.x);return length(e)/q.x;}
@@ -42,12 +42,19 @@ void aracCam(float3 p,float3 r,float3 vd,out float3 d,out float3 ek){float3 o=sk
  for(int j=0;j<2;j++){float zs=j==0?-.12:-1.02,t=(zs-p.z)/(abs(r.z)<.001?.001:r.z);if(t>0.){float3 h=p+r*t;float x=abs(abs(h.x)-.37);float2 b=max(float2(x-.07,abs(h.y-1.10)-.03),0.);float k=max(smoothstep(.075,.05,length(b)),smoothstep(.27,.24,x)*smoothstep(1.02,.99,h.y));if(j==0){float2 s=float2(h.x+.37,(h.y-1.17)*.85);k=max(k,smoothstep(.115,.095,length(s)));}kap=max(kap,k*step(abs(h.x),.75));}}
  float tz=(z0*1.25-p.z)/(abs(r.z)<.001?.001*z0:r.z),tx=((r.x>0.?.74:-.74)-p.x)/(abs(r.x)<.001?(r.x>0.?.001:-.001):r.x);tx=tx<0.?9.:tx;float3 e=p+r*min(tz,tx);float ac=smoothstep(.93,1.,e.y)*smoothstep(1.46,1.38,e.y)*(1.-kap);
  d=lerp(float3(.016,.017,.019),float3(.045,.042,.040),kap);ek=skYansi(vd,2.)*float3(.36,.41,.39)*ac+o*.012;}
+// Kaplama ve dövme gövdeye yandan ve üstten yansıtılır (dokunun alt yarısı yan, üst yarısı üst; sağ uç aracın önü). Çıkartma kapıda ve kaputta düz okunur.
+void susle(inout float3 c,float3 p,float3 n,float3 gx,float3 gy){p.y-=_SusO.w;bool u=n.y>.6||abs(n.z)>.8;float zb=1./_SusO.x,yb=.5/_SusO.z,xb=.25/_SusO.y;
+ float2 q=float2(p.z*zb+.5,u?.75+clamp(p.x*xb,-.247,.247):clamp(p.y*yb,.003,.496)),a=u?float2(gx.z*zb,gx.x*xb):float2(gx.z*zb,gx.y*yb),b=u?float2(gy.z*zb,gy.x*xb):float2(gy.z*zb,gy.y*yb);
+ if(_SusA.x>.5){float4 t=tex2Dgrad(_Kap,q,a,b);c=lerp(c,t.rgb,t.a);}
+ if(_SusA.y>.5){float4 t=tex2Dgrad(_Dov,q,a,b);c=lerp(c,_DovR.rgb,t.r*t.a);}
+ if(_SusA.z>.5){float s=1./_CikY.z,g=n.x<0.?-1.:1.;float2 e=u?float2(-p.x,_CikY.w-p.z)*s+.5:float2((p.z-_CikY.x)*g,p.y-_CikY.y)*s+.5;if(n.z>-.8&&all(e>0.)&&all(e<1.)){float2 k=u?float2(gx.x,gx.z)*s:float2(gx.z,gx.y)*s,l=u?float2(gy.x,gy.z)*s:float2(gy.z,gy.y)*s;float4 t=tex2Dgrad(_Cik,e,k,l);c=lerp(c,t.rgb,t.a);}}}
 float4 frag(v2f i,fixed yuz:VFACE):SV_Target{
  int k=(int)(i.n.w+.5);float3 n=normalize(i.n.xyz);if(_Arac>.5&&yuz<0.)n=-n;float3 n0=n;
  float3 w=i.w.xyz,ek=float3(0.,0.,0.);float2 gp=float2(w.x,w.z+_SkS);float uzk=length(i.gor.xyz);float3 vd=i.gor.xyz/uzk;
  float3 sisR=skSisR(vd);if(i.w.w>.992&&k!=3)return float4(sisR,1.);// pusun içinde kaybolan yüzey
  float golge=SK_GOLGE(i,uzk);
  if(k==3)return float4(lerp(i.col.rgb,sisR,i.w.w*.85),1.);
+ float3 sgx=ddx(i.yp),sgy=ddy(i.yp);if(_Arac>.5&&i.col.a>200.&&_SusA.x+_SusA.y+_SusA.z>.5)susle(i.col.rgb,i.yp,normalize(mul((float3x3)unity_WorldToObject,n0)),sgx,sgy);
  float3 d=i.col.rgb*i.col.rgb;
  // --- doku yatay yüzeyde yere, duvarda duvar boyunca serilir ---
  float ust=step(.75,abs(n.y));float2 T=normalize(float2(-n.z,n.x)+float2(1e-4,0.));float u=dot(gp,T);

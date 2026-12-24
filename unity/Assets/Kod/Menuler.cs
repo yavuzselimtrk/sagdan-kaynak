@@ -23,8 +23,6 @@ public partial class Arayuz{
  System.Collections.IEnumerator Kaydir(RectTransform i,float w,float sx,float sw){yield return null;if(i)i.anchoredPosition=new Vector2(-Mathf.Clamp(sx+sw/2-w/2,0,Mathf.Max(0,i.sizeDelta.x-w)),0);}
  void Gecis(string s){girT=s!=eskiS&&s is not("hud"or"yuk")?0:1;eskiS=s;girG=sayfaK.gameObject.AddComponent<CanvasGroup>();girG.alpha=girT>0?1:0;}
  void GecisTick(){if(girT>=1||!girG)return;girT=Mathf.Min(1,girT+Time.unscaledDeltaTime*6);girG.alpha=girT;float k=1-(1-girT)*(1-girT);sayfaK.anchoredPosition=new Vector2(0,-(1-k)*10);}
- float kontrolT;/// <summary>Ekran kartı belleği boşaldıysa küçük resimleri yeniden çizdirir.</summary>
- void ResimBak(){if((kontrolT-=Time.unscaledDeltaTime)>0)return;kontrolT=1;if(G&&G.st!=Durum.Oyun&&Vitrin.Kayip()){Vitrin.Temizle();Yenile();}}
  /* ---------- iskelet ---------- */
  float CipCiz(float sag,float y,float h,string resim,string s,Color c){float tw=0;foreach(char q in s)tw+=q is'.'or','?4:9;float w=tw+h+30;var z=Zem(sayfaK,sag-w,y,w,h,PAN2,null,h/2);Cerceve(z.transform,w,h,h/2,CIZ);Resim(z.transform,4,3,h-6,h-6,resim);Yaz(z.transform,h+1,0,tw,h,s,15,c);var a=Zem(z.transform,w-24,h/2-9,18,18,OTO,sDaire);Zem(a.transform,8,4,2,10,BEY);Zem(a.transform,4,8,10,2,BEY);Bas(z,()=>Git("magaza"));return sag-w-6;}
  void Iskelet(string ak){(string k,string n)[] N={("oyna","Oyna"),("garaj","Garaj"),("magaza","Mağaza"),("gorev","Görevler"),("ayar","Ayarlar")};float cy=dik?10:8,ch=dik?32:30;
