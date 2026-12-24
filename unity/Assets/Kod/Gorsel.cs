@@ -17,7 +17,7 @@ public partial class Oyun{
  static readonly Bounds DEV=new(Vector3.zero,Vector3.one*4000);
  void GorselKur(){dunya=new GameObject("Dünya").transform;font=Resources.Load<Font>("Yazi/Overpass-Kalin");
   var k=Camera.main;if(!k){var g=new GameObject("Kamera");g.tag="MainCamera";k=g.AddComponent<Camera>();g.AddComponent<AudioListener>();}cam=k;kamT=k.transform;cam.clearFlags=CameraClearFlags.SolidColor;cam.nearClipPlane=.25f;cam.farClipPlane=2600;cam.allowHDR=false;cam.useOcclusionCulling=false;cam.cullingMask=~(1<<Vitrin.KAT);
-  gunes=new GameObject("Güneş").AddComponent<Light>();gunes.type=LightType.Directional;gunes.shadows=LightShadows.Soft;gunes.shadowStrength=1;gunes.shadowBias=.04f;gunes.shadowNormalBias=.3f;RenderSettings.fog=false;RenderSettings.ambientMode=AmbientMode.Flat;RenderSettings.ambientLight=Color.black;
+  gunes=new GameObject("Güneş").AddComponent<Light>();gunes.type=LightType.Directional;gunes.shadows=LightShadows.Soft;gunes.shadowStrength=1;gunes.shadowBias=.15f;gunes.shadowNormalBias=.7f;RenderSettings.fog=false;RenderSettings.ambientMode=AmbientMode.Flat;RenderSettings.ambientLight=Color.black;
   YolKur();
   var so=GameObject.CreatePrimitive(PrimitiveType.Sphere);Destroy(so.GetComponent<Collider>());gok=so.transform;gok.name="Gökyüzü";gok.localScale=Vector3.one*2400;var gr=so.GetComponent<MeshRenderer>();gr.sharedMaterial=Depo.Gok;gr.shadowCastingMode=ShadowCastingMode.Off;gr.receiveShadows=false;
   for(int i=0;i<2;i++){ufukM[i]=new Material(Depo.DuzS);ufukM[i].renderQueue=1010+i;ufuk[i]=Basit("Ufuk",Depo.Diger["ufuk"+i],ufukM[i],dunya);ufuk[i].sharedMaterials=new[]{ufukM[i]};ufuk[i].localBounds=DEV;}
@@ -82,7 +82,7 @@ public partial class Oyun{
  public void Grafik(){int g=D.grafik;seyrek=g==0;golge=g>0;kademe=0;QualitySettings.vSyncCount=0;GolgeAyar(golge?g>1?95:72:0);QualitySettings.shadowProjection=ShadowProjection.StableFit;QualitySettings.anisotropicFiltering=AnisotropicFiltering.Enable;Depo.Aniso(g==0?1:g==1?4:6);Shader.SetGlobalFloat(H_DET,g==0?0:1);
   if(!son)son=cam.gameObject.AddComponent<Son>();son.enabled=g>1;QualitySettings.antiAliasing=0;QualitySettings.pixelLightCount=1;QualitySettings.resolutionScalingFixedDPIFactor=1.15f;cam.allowMSAA=true;Arac.UZK=g>1?92:g>0?64:46;if(pMr)pMr.shadowCastingMode=golge?ShadowCastingMode.On:ShadowCastingMode.Off;AkiciKur();SetTime();}
  // tek kademeli gölge haritası: boyu sabit, uzakta yumuşakça söner
- void GolgeAyar(float uz){bool v=uz>0;int b=D.grafik>1?4096:2048;QualitySettings.shadows=v?ShadowQuality.HardOnly:ShadowQuality.Disable;gunes.shadows=v?LightShadows.Hard:LightShadows.None;gunes.shadowCustomResolution=b;QualitySettings.shadowDistance=Mathf.Max(1,uz);QualitySettings.shadowCascades=1;Shader.SetGlobalVector(H_GOLU,new Vector4(uz*.78f,uz*.97f,1.7f/b,kademe<1?1:0));}
+ void GolgeAyar(float uz){bool v=uz>0;int b=D.grafik>1?4096:2048;QualitySettings.shadows=v?ShadowQuality.HardOnly:ShadowQuality.Disable;gunes.shadows=v?LightShadows.Hard:LightShadows.None;gunes.shadowCustomResolution=b;QualitySettings.shadowDistance=Mathf.Max(1,uz);QualitySettings.shadowCascades=1;Shader.SetGlobalVector(H_GOLU,new Vector4(uz*.78f,uz*.97f,1f/b,kademe<1?1:0));}
  // 1: kenar yumuşatma ve parıltı, 2: gölge ve ayrıntı kısılır, 3: gölge kalkar, trafik ve uzak parçalar azalır
  void Hafiflet(int k){if(k==1){if(son)son.enabled=false;sahneAA=1;if(golge)GolgeAyar(60);}else if(k==2){if(golge)GolgeAyar(38);Shader.SetGlobalFloat(H_DET,0);Depo.Aniso(2);}else{golge=false;GolgeAyar(0);seyrek=true;SetTime();}}
  /* ---------- kare görüntüsü ---------- */
