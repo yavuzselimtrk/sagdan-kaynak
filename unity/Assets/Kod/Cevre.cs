@@ -47,8 +47,12 @@ public class Cevre{
  float Yer(float x,float z){float q=Mathf.Clamp(z,0,39.99f)/10;int j=(int)q;return Mathf.Lerp(Yer1(j,x),Yer1(j+1,x),q-j);}
  float Yer1(int j,float x)=>Harita.YerI(i0+j,x);
  static readonly float[] AX={-420,-180,-110,-65,-38,-16,16,38,65,110,180,420};
- /// <summary>Keskin virajın iç tarafında, viraj merkezini aşan zemin yolun üstüne katlanır; bu taraftaki en büyük uzaklık.</summary>
- float Ic(int j,float x){float k=0;for(int q=-3;q<=3;q++){float e=Harita.Egri((i0+j+q)*10.0);if(e*x>0)k=Mathf.Max(k,Mathf.Abs(e));}return k<.002f?1e4f:Mathf.Max(38,.85f/k);}
+ /// <summary>Zeminin yoldan en çok ne kadar uzağa gidebileceği: keskin virajda viraj merkezini, halka kavşakta yolun öteki geçişini aşan zemin yolun üstüne binerdi.</summary>
+ float Ic(int j,float x){j=Mathf.Clamp(j,0,4);int y=x<0?0:1;if(ic_==null){ic_=new float[10];for(int q=0;q<5;q++){float k0=0,k1=0;for(int n=-3;n<=3;n++){float e=Harita.Egri((i0+q+n)*10.0);k0=Mathf.Max(k0,-e);k1=Mathf.Max(k1,e);}
+   ic_[q*2]=k0<.002f?1e4f:Mathf.Max(38,.85f/k0);ic_[q*2+1]=k1<.002f?1e4f:Mathf.Max(38,.85f/k1);
+   // yol halka çizip kendi yanından geçiyorsa zemin öteki geçişin önünde biter
+   for(int yn=-1;yn<=1;yn+=2){float a=0,px=0,pz=0;for(int n=1;n<=70;n++){a+=Harita.Egri((i0+q+yn*n)*10.0)*10*yn;px+=Mathf.Sin(a)*10*yn;pz+=Mathf.Cos(a)*10*yn;if(n>6&&Mathf.Abs(pz)<16&&Mathf.Abs(px)>14){int t=q*2+(px<0?0:1);ic_[t]=Mathf.Min(ic_[t],Mathf.Max(18,Mathf.Abs(px)-14));}}}}}return ic_[j*2+y];}
+ float[] ic_;
  float Kis(int j,float x){float u=Ic(j,x);return Mathf.Clamp(x,-u,u);}
  void Zemin(int j){float z0=j*10,z1=z0+10;int i=i0+j;bool vi=Tr(j)==Harita.VIYADUK,duz0=Tr(j)==0,duz1=Tr(j+1)==0;float yl=Harita.Yesil(i,0),yr=Harita.Yesil(i,1);
   Color32 Renk(float x,int k){float y=x<0?yl:yr,h=H(i*13+k*7);var sehir=Kar(R(0x7d7868),R(0x6b7449),.25f+h*.6f);return Kar(sehir,Kar(R(0x6e8a45),R(0x5d7a3c),h),Mathf.Clamp01(y*1.5f+(Mathf.Abs(x)<26?.35f:0)));}
