@@ -4,7 +4,7 @@ public class Zincir{public int n,sh;public float t;public bool pl;public HashSet
 /// <summary>Yoldaki bir araç: trafik, rakip, polis, arızalı araç ya da barikat.</summary>
 public class Arac{
  public string k,n;public AracModel v_;public float s,x,v,vt,L=4,w=.9f,off,lc,hit,rot,vx,rv,ps,ay,vy,ra,rr,fs,dk,sv,svx,cdn,pd;public int ln,tow,dg,fin,i;public bool dead,fell,kz,ask,r,arz,cu,cop,blk,on,br;
- public Zincir ch;public Yama lt;public float go,sx,dm,atk,st,ak,sd=1;public int ro;public bool ku;/* takip ekibi: bekleme türü, döndürme ve dürtme süreleri */public int bek;public float pit,ram,ak2,gec;public bool cayan;
+ public Zincir ch;public Yama lt;public float go,sx,dm,atk,st,ak,sd=1;public int ro;public bool ku;/* takip ekibi: bekleme türü, döndürme ve dürtme süreleri */public int bek;public float pit,ram,ak2,gec,vurT,yav;public int ez;public bool cayan;
  // akış: bağlantı kolu ve kol üstündeki yol, hedef çıkış, yan yol; sürücü huyu (am ivme, T takip süresi, nz sabır), sinyal
  public Kol bag,cik;public Hat hat;public float u,yk,eg,am=2,T=1.2f,nz,fz,sin,yh;public int si,hl=-1,sy;public MeshRenderer sn;
  public Transform t;public MeshFilter mf;public MeshRenderer mr,bk;public Govde gov;public GameObject rb;public Vector4 iz1,iz2;MeshFilter bkf;int bolge=-1;bool uzakta;static MaterialPropertyBlock pb;float ta;static readonly int TEKER=Shader.PropertyToID("_Teker"),BOYA=Shader.PropertyToID("_Boya");
@@ -61,7 +61,7 @@ public partial class Oyun{
   for(int ai=0;ai<act.Count;ai++){var t=act[ai];float d=t.s-P.s;if(t.arz&&t.hit<=0&&!t.dead){t.v=0;bool g=Gorunur(d);t.Gor(g);if(g){t.t.localPosition=new Vector3(t.x,0,d);t.t.localRotation=Depo.Y(t.rot);t.bk.enabled=(int)(this.t*2.4f)%2==0;t.Uzaklik(d,golge);}continue;}
    if(t.cu&&PolOzel(t,dt))continue;
    if(!t.r&&!t.arz&&(d<-95||d>460||t.s<P.s-400)){if(P.v>19||R()<.25f)Dogur(t,d<-95&&P.v>12?300:200,440);else Dogur(t,-90,-55);}
-   if(t.hit>0){t.hit-=dt;t.x+=t.vx*dt;t.vx*=1-2*dt;t.rot+=t.rv*dt;t.v=Mathf.Max(0,t.v-(t.ay>0?3:9)*dt);Tumble(t,dt);t.s+=t.v*dt;float e=Mathf.Min(1.6f,Ext(t).x),lo=Yol.Sol(t.s)+e,hi=Yol.Sag(t.s)-e;if(t.bag!=null&&t.x>hi+1){lo=t.x-.4f;hi=t.x+.4f;}if(t.x<lo||t.x>hi){t.vx*=-.4f;t.rv*=.7f;}t.x=Cl(t.x,lo,hi);if(t.hit<=0&&t.ay>0)t.hit=.1f;if(t.hit<=0){t.hit=0;if(t.r&&!t.ku){t.rot=0;t.ln=Mathf.Clamp(Mathf.RoundToInt((t.x+5.1f)/3.4f),Yol.Ilk(t.s),Yol.Son(t.s));}else t.dead=true;}}
+   if(t.hit>0){t.hit-=dt;t.x+=t.vx*dt;t.vx*=1-2*dt;t.rot+=t.rv*dt;t.v=Mathf.Max(0,t.v-(t.ay>0?3:9)*dt);Tumble(t,dt);t.s+=t.v*dt;float e=Mathf.Min(1.6f,Ext(t).x),lo=Yol.Sol(t.s)+e,hi=Yol.Sag(t.s)-e;if(t.bag!=null&&t.x>hi+1){lo=t.x-.4f;hi=t.x+.4f;}if(t.x<lo||t.x>hi){t.vx*=-.4f;t.rv*=.7f;}t.x=Cl(t.x,lo,hi);if(t.hit<=0&&t.ay>0)t.hit=.1f;if(t.hit<=0){t.hit=0;if(t.r&&!t.ku){if(!t.cu)t.rot=0;t.ln=Mathf.Clamp(Mathf.RoundToInt((t.x+5.1f)/3.4f),Yol.Ilk(t.s),Yol.Son(t.s));}else t.dead=true;}}
    else if(t.dead){t.v=0;Tumble(t,dt);}
    else if(!t.r){int e0=mn?1:0,m0=t.k=="moto"?1:0;Sur(t,dt,Mathf.Max(Yol.Ilk(t.s),Yol.Ilk(t.s+190)),Mathf.Min(Yol.Son(t.s),Yol.Son(t.s+190))-m0-e0);}
    else{float gap=99,lv=0;bool mo=t.k=="moto";for(int i=0;i<=act.Count;i++){float os,ox,ov,oL,ow;if(i<act.Count){var o=act[i];if(o==t)continue;os=o.s;if(os-t.s<=0||os-t.s>=90)continue;ox=o.x;ov=o.v;oL=o.L;ow=Ex(o);}else{if(!oy||t.cop||P.y>=1.2f)continue;os=P.s;ox=P.x;ov=P.v;oL=pvL;ow=pvw;}
