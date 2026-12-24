@@ -14,7 +14,7 @@ public partial class Oyun{
   if(cam.targetTexture!=sahneR){cam.targetTexture=sahneR;if(koK)koK.targetTexture=sahneR;}}
  /// <summary>Kalite ayarı değişince baştan başlar; önceki oturumda bulunan düzeyi hatırlar.</summary>
  void AkiciKur(){int g=D.grafik;kademe=kotu=iyi=0;akT=akN=0;bekle=2;cozYok=false;onceMs=0;olcek=tavan=OL_COK[g];sahneAA=g==0?1:g==1?2:4;var q=PlayerPrefs.GetString("sk-akici","").Split('|');
-  if(q.Length==3&&q[0]==g.ToString()&&float.TryParse(q[1],System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out float o)&&int.TryParse(q[2],out int k)){olcek=Mathf.Clamp(o,OL_AZ[g],OL_COK[g]);for(int i=0;i<Mathf.Clamp(k,0,3);i++)Hafiflet(++kademe);}}
+  if(q.Length==3&&q[0]==g.ToString()&&float.TryParse(q[1],System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out float o)&&int.TryParse(q[2],out int k)){olcek=Mathf.Clamp(o,OL_AZ[g],OL_COK[g]);/* her açılışta bir basamak yukarıdan denenir: ısınmış telefonda bulunan düzey kalıcı olmasın */for(int i=0;i<Mathf.Clamp(k-1,0,3);i++)Hafiflet(++kademe);}}
  void AkiciYaz()=>PlayerPrefs.SetString("sk-akici",D.grafik+"|"+olcek.ToString("0.###",System.Globalization.CultureInfo.InvariantCulture)+"|"+kademe);
  void AkiciTick(){float u=Time.unscaledDeltaTime;if(st!=Durum.Oyun||Application.isEditor&&!akiciDene){akT=akN=0;return;}if(u<.12f){akT+=u;akN++;}if(akT<1||akN==0)return;float ms=akT/akN*1000;akT=akN=0;AkiciOlc(ms);}
  /// <summary>Bir saniyelik ortalama kare süresine göre çözünürlüğü, yetmezse ayrıntıyı düşürür; uzun süre rahatsa geri yükseltir.</summary>
