@@ -32,6 +32,7 @@ Yeni malzemede ad `Boya` ile başlıyorsa boya, ışıma varsa ışık, pürüzl
     python donustur.py <.bytes klasörü> <çıktı> [ad ...]            # oyundan Blender'a
     python aktar.py <temel .bytes klasörü> <çıktı> <.blend/klasör>  # Blender'dan oyuna
     python onizle.py <dosya.blend> <çıktı.png> [açı]                # görüntü
+    python yuzcevir.py <dosya.blend ...>                          # ters bakan (oyunda delik görünen) yüzleri çevirir, dosyanın üstüne yazar
 
 `donustur.py` var olan .blend dosyalarının üstüne yazar; düzenlenmiş dosyaların klasörüne çalıştırılmaz.
 Cam ya da gövde biçimi değişirse `arkacam.txt` (arka cam yazısı) ayrıca yenilenmelidir. Motosiklet sürücüsünün elleri gidona göre yerleştirilmiştir; gidon taşınırsa sürücü de düzenlenir.
