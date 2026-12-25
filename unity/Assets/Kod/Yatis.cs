@@ -19,15 +19,16 @@ public struct Yatis{
   kol=Mathf.MoveTowards(kol,g.st,h*(g.st==0?14:4.6f));
   float en=Mathf.Min(g.v*.36f,7f)*Mathf.Min(1.12f,g.cevik)*(g.tek?.6f:1);
   float hedef=Mathf.Clamp(kol*en,-Mathf.Sqrt(6.5f*g.sol),Mathf.Sqrt(6.5f*g.sag));// kenara yaklaştıkça yumuşar
-  float w=Mathf.Lerp(15.5f,12.5f,v5)*Mathf.Sqrt(g.ag),tL=Mathf.Min(g.lm,Mathf.Atan(g.sinir*.95f/G)),aL=G*Mathf.Tan(tL),aD=G*Mathf.Tan(g.lm*.82f);
+  // şerit değiştirirken gövde az yatar (aS), yana gidişin kalanını lastik taşır (pay); böylece motor çabuk ama sakin döner
+  float w=Mathf.Lerp(13f,10.5f,v5)*Mathf.Sqrt(g.ag),tL=Mathf.Min(g.lm,Mathf.Atan(g.sinir*.95f/G)),aL=G*Mathf.Tan(tL),aD=G*Mathf.Tan(g.lm*.82f),aS=G*Mathf.Tan(g.lm*.52f);
   // gövdenin gecikmesi önceden hesaba katılır: motor bırakınca karşıya savrulmadan doğrulur
   float on=vx+(ax-g.viraj)*1.25f/w,ist=(hedef-on)*Mathf.Lerp(6.4f,5.4f,v5);if(ist*vx>=0)ist=Mathf.Clamp(ist,-aD,aD);// en derin yatış viraja kalır
   float bos=vx>0?g.sag:g.sol,V=Mathf.Abs(vx);if(V>.6f&&bos<V*.35f+V*V/11)ist=-Mathf.Sign(vx)*V*V/(2*Mathf.Max(.2f,bos-V*.12f));
   // toparlanma: karşı yöne tam yatmak yerine motor dikilir, yanal hızı lastik keser; bırakınca gittiği yerde kalır
-  bool topla=ist*vx<0&&V>.15f;float top=Mathf.Clamp(ist+g.viraj,-aL,aL),yatTop=topla?Mathf.Clamp(Mathf.Clamp(ist*.45f,-aD*.45f,aD*.45f)+g.viraj,-aL,aL):top,dogTop=topla?Mathf.Clamp(ist*1.9f+g.viraj,-aL*1.6f,aL*1.6f):top;
-  lr+=((Mathf.Atan(yatTop/G)*yol-la)*w*w-lr*w*1.8f)*h;lr=Mathf.Clamp(lr,-5.2f*g.ag,5.2f*g.ag);la+=lr*h;
+  bool topla=ist*vx<0&&V>.15f;float top=Mathf.Clamp(ist+g.viraj,-aL,aL),yatTop=Mathf.Clamp((topla?Mathf.Clamp(ist*.3f,-aS*.4f,aS*.4f):Mathf.Clamp(ist,-aS,aS))+g.viraj,-aL,aL),dogTop=topla?Mathf.Clamp(ist*1.9f+g.viraj,-aL*1.6f,aL*1.6f):top;
+  lr+=((Mathf.Atan(yatTop/G)*yol-la)*w*w-lr*w*2f)*h;lr=Mathf.Clamp(lr,-3.4f*g.ag,3.4f*g.ag);la+=lr*h;
   if(Mathf.Abs(la)>g.lm){la=Mathf.Clamp(la,-g.lm,g.lm);lr=0;}
-  pay=Mathf.MoveTowards(pay,topla?.95f:.35f,h*14);
+  pay=Mathf.MoveTowards(pay,topla?.95f:.62f,h*14);
   float yat=G*Mathf.Tan(la);ax=(yat+(dogTop-yat)*pay)*(g.hava?.1f:1);
   vx+=((ax-g.viraj)*yol+(hedef-vx)*8*(1-yol))*h;
  }
