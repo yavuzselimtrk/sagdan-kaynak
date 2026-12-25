@@ -41,14 +41,14 @@ public partial class Oyun:MonoBehaviour{
  IEnumerator BitGoster(float s){yield return new WaitForSecondsRealtime(s);if(st==Durum.Bitti)ui.Goster("bitti");}
  public void Titret(){if(D.titresim)Titresim.Kisa(70);}
  /* ---------- çarpışma ---------- */
- public void Crash(float d,Arac o,char side='F',float off=0){combo=0;kyPuan=0;cln=0;shake=Mathf.Min(1.2f,d/16);if(d>9)cr++;bool cu=o!=null&&o.cu;
+ public void Crash(float d,Arac o,char side='F',float off=0){if(pv.moto&&P.fall>0&&P.hp>0)return;/* yerdeki sürücü yeniden çarpmaz */combo=0;kyPuan=0;cln=0;shake=Mathf.Min(1.2f,d/16);if(d>9)cr++;bool cu=o!=null&&o.cu;
   if(mode!="kaos"&&!FX(olmez))P.hp-=Mathf.Min(.4f,d*.0115f)*P.hpk*(FX(dev)?.4f:1)*(cu?.4f:1);else P.hp=Mathf.Max(.2f,P.hp-d*.002f);bool pt_=cu&&d<12;if(cu){o.dm+=d;if(o.dm>PolCan(o))PolWreck(o,"Ekibi yoldan çıkardın");}
-  if(pv.moto&&!FX(olmez)&&!pt_)P.hp=0;if(FX(polisF)&&P.hp>0&&cr>=3&&mode!="kaos")CopGo();if(fareVar&&fare.ph&&d>7)Say(Sec(new[]{"Aman evladım yavaş!","Ben burada ineyim!","Çoluk çocuğum var benim!"}),1.8f);
+  bool dus=pv.moto&&!(cu&&d<12&&P.hp>0)&&(d>(side is'L'or'R'&&o!=null?10.5f:8.5f)||Mathf.Abs(P.wh)>.45f||P.hp<=0);if(dus&&!FX(olmez)&&mode!="kaos")P.hp=d>19?0:P.hp-.14f;if(pv.moto&&!dus)salla=1;/* hafif sürtme düşürmez, gidonu sallar */if(FX(polisF)&&P.hp>0&&cr>=3&&mode!="kaos")CopGo();if(fareVar&&fare.ph&&d>7)Say(Sec(new[]{"Aman evladım yavaş!","Ben burada ineyim!","Çoluk çocuğum var benim!"}),1.8f);
   Ses.Gurultu(.7f,900,.5f);Ses.Gurultu(.3f,4000,.3f);if(d>9)Ses.Gurultu(.5f,300,.8f);float X=P.x+(side=='L'?-pvw:side=='R'?pvw:off),S=P.s+(side=='F'?pvL/2:side=='B'?-pvL/2:0);
   for(int i=0;i<16;i++)Puff(X,.7f,S,i%2>0?C_sari:Color.white,(R()-.5f)*9,2+R()*4,P.v+(R()-.5f)*8,.5f,.12f);for(int i=0;i<3;i++)Puff(X,.6f,S,C_toz,(R()-.5f)*2,1.2f,P.v*.7f,.9f,.7f,1.6f);SmashP(d,side,off);if(d>15&&D.yavas)slow=.55f;Titret();
-  if(pv.moto&&!(pt_&&P.hp>0)&&(d>8.5f||Mathf.Abs(P.wh)>.45f||P.hp<=0))MotoFall(d,side);
+  if(pv.moto&&(dus||P.hp<=0))MotoFall(d,side);
   if(P.hp<=0){P.hp=0;if(D.hasar){foreach(var k in new[]{"hood","fb","dL","dR","gf","gr","mL","mR","ust","rack","boot","sp"})if(R()<.8f)LoseP(k);if(!pv.moto)foreach(var w in pWheels)if(R()<.55f){w.lost=true;Debris(pv.teker,null,pv.wr,P.x+w.s*pvw,pv.wr,P.s+w.z,0,w.s*(2+R()*4),3+R()*4,P.v*(.8f+R()*.5f));}}
-   for(int i=0;i<12;i++)Puff(P.x,1,P.s+1,i%2>0?C_alev:C_kara,(R()-.5f)*2,2.5f,P.v*.5f,1,.7f,2.4f);if(D.yavas)slow=1.5f;Over(pv.moto?"Kaza yaptın":"Araba pert",pv.moto?"Motorda tek kaza bölümü bitirir. Sürücü iyi, kask işini yaptı.":"Çekici yolda, parçaları toplayan toplayana.");}}
+   for(int i=0;i<12;i++)Puff(P.x,1,P.s+1,i%2>0?C_alev:C_kara,(R()-.5f)*2,2.5f,P.v*.5f,1,.7f,2.4f);if(D.yavas)slow=1.5f;Over(pv.moto?"Kaza yaptın":"Araba pert",pv.moto?"Motorda sert çarpma bölümü bitirir. Sürücü iyi, kask işini yaptı.":"Çekici yolda, parçaları toplayan toplayana.");}}
  static readonly string[] YEL={"Uçsam uçacağım abi!","Nereye geçeyim kardeşim?","Acelen varsa dün çıksaydın!","Basma şu kornaya!","Önüm dolu, görmüyor musun?"},YOK={"Geç abicim geç.","Tamam tamam, yol senin.","Buyur geç, hayırlı işler."};
  static readonly float[] GT={.19f,.33f,.49f,.66f,.84f,1.04f},GE={1.05f};bool vtOn;
  /* ---------- bir sürüş adımı ---------- */
@@ -59,7 +59,7 @@ public partial class Oyun:MonoBehaviour{
   if(Rq(P.gr)>(gas||bo?.97f:.72f))Vites(1);else if(P.gr>0&&Rq(P.gr-1)<(gas?.8f:.55f))Vites(-1);
   float q=Rq(P.gr);P.rp=Le(P.rp,Cl(.13f+q*.85f+(P.v<3&&gas?.25f:0),.13f,1.03f),M1(dt*(P.sh>0?16:9)));float pw=1-Mathf.Pow(P.v/vm,1.6f);
   if(c.vt){bool on=P.rp>.72f&&(gas||bo)&&P.sh<=0;if(on){pw=Mathf.Max(pw,.08f)*1.34f;if(!vtOn){Ses.Gurultu(.1f,2600,.18f);shake=Mathf.Max(shake,.1f);}}vtOn=on;}if(!c.ev&&q>1.04f)pw=-.25f;
-  float eskiV=P.v,ky_m=(gas||bo?P.a*(bo?1.7f:1)*pw:-1.6f)-(P.y<.05f?9.8f*Yol.Egim(P.s)*.75f:0),ky_f=K.down||dur?P.br*Le(1,mu,.85f):0;P.v+=(gas||bo?P.a*(bo?1.7f:1)*pw:-1.6f)*dt;if(K.down||dur)P.v-=P.br*(pv.moto?mbr:1)*Le(1,mu,.85f)*(1-.45f*P.sl)*dt;if(P.v>1&&P.y<.05f)P.v-=9.8f*Yol.Egim(P.s)*.75f*dt;P.v=Mathf.Max(0,P.v);
+  float eskiV=P.v,ky_m=(gas||bo?P.a*(bo?1.7f:1)*pw:-1.6f)-(P.y<.05f?9.8f*Yol.Egim(P.s)*.75f:0),ky_f=K.down||dur?P.br*Le(1,mu,.85f):0;P.v+=(gas||bo?P.a*(bo?1.7f:1)*pw:pv.moto?-2.6f:-1.6f)*dt;if(K.down||dur)P.v-=P.br*(pv.moto?mbr:1)*Le(1,mu,.85f)*(1-.45f*P.sl)*dt;if(P.v>1&&P.y<.05f)P.v-=9.8f*Yol.Egim(P.s)*.75f*dt;P.v=Mathf.Max(0,P.v);
   float hedef=K.dir!=0?K.dir:(K.right?1:0)-(K.left?1:0);{float dg=slow>0?dt/.3f:dt;if(hedef*P.st<0)P.st=0;P.st=Le(P.st,hedef,M1(dg*(hedef!=0?22:18)));}bool air=P.y>.05f;float v_=P.v,kp=Yol.KX(P.s)*2,ac=air?0:kp*v_*v_,gr=P.g*Le(1,mu,.62f)*(1-.5f*P.sl)*(air?.45f:1),hv=Mathf.Pow(4.6f/Mathf.Max(4.6f,pvL),.6f);
   // ağırlık aktarımı: fren önü bastırır, gaz önü hafifletir
   P.wt=Le(P.wt,K.down?1:gas||bo?-.7f:.4f,M1(dt*4));float cap=9.8f*Cl(P.g,.7f,1.5f)*Le(1,mu,.8f)*(1+.16f*P.wt)*(air?.15f:1),z_=Cl((Mathf.Abs(ac)/cap-.5f)/.6f,0,1);us=z_*z_*(3-2*z_);
@@ -69,7 +69,7 @@ public partial class Oyun:MonoBehaviour{
    P.x+=(P.vx-ac*.27f*(1+1.7f*us))*dt;if(v_>8&&!air)P.v-=(us*2+Mathf.Pow(M1(Mathf.Abs(axG)/cap),2)*.9f)*dt;
    sq=!air&&(us>.3f||Mathf.Abs(axG)>cap*1.05f);if(sq&&v_>9&&HV!=1&&HV!=3){if(R()<dt*(16+us*20))Puff(P.x+(kp>0||kp==0&&P.ax>0?-1:1)*pvw*.8f,.15f,P.s+(us>.3f?pvL*.3f:-pvL*.3f),C_acik,(R()-.5f)*2,.6f,v_*.3f,.6f,.3f,1.3f);}}
   if(us>.45f&&v_>14&&!uw&&++uwn<4){uw=true;Say(pv.moto?"Viraja hızlı girdin, dik tut ve frenle":"Viraja hızlı girdin, gazı kes",1.5f);}if(us<.1f)uw=false;
-  if((uwT-=dt)<0){uwT=.12f;float m=0;for(int i=1;i<8;i++)m=Mathf.Max(m,Mathf.Abs(Yol.KX(P.s+v_*i*.4f)));vr=v_>13&&m*2*v_*v_>(pv.moto?Mathf.Min(cap,9.8f*Mathf.Tan(pv.lm))*.72f:cap*.62f);}
+  if((uwT-=dt)<0){uwT=.12f;float m=0;for(int i=1;i<8;i++)m=Mathf.Max(m,Mathf.Abs(Yol.KX(P.s+v_*i*.4f)));vr=v_>13&&m*2*v_*v_>(pv.moto?Mathf.Min(cap,9.8f*Mathf.Tan(pv.lm))*.82f:cap*.62f);}
   Tutus(dt,gas,bo);if(st!=Durum.Oyun)return;if(pv.moto){MotoPlay(dt,gas||bo);if(st!=Durum.Oyun)return;}
   YanOlcu();float lo=Yol.Sol(P.s)+yEn,hi=Yol.SagO(P.s)-yEn;if(P.x>hi&&P.x<Yol.Sag(P.s)-yEn+.3f&&Yol.CikisAgzi(P.s)){float n=Mathf.Max(hi,P.x-7*dt);P.vx=Mathf.Min(P.vx,0);P.x=n;hi=n;}if((P.x<lo||P.x>hi)&&P.y>1.1f)P.x=Cl(P.x,lo,hi);else if(P.x<lo||P.x>hi){float s=P.x<lo?-1:1;P.x=s<0?lo:hi;if(Mathf.Abs(P.vx)>(pv.moto?6.8f:3.5f)&&P.inv<=0){Crash(Mathf.Abs(P.vx)*1.1f,null,s<0?'L':'R');P.inv=.5f;}P.vx*=-.35f;P.v*=1-dt*.9f;if(kayar)ky.r=Le(ky.r,-Sg(ky.psi)*1.4f,.5f);if(P.v>8&&R()<dt*60)Puff(P.x+s*yEn,.5f,P.s+R()*2,C_kiv,(R()-.5f)*2,2,P.v*.7f,.3f,.1f);}
   P.s+=P.v*dt;km+=P.v*dt;cln+=P.v*dt;if((evt+=P.v*dt)>100){Ev("km",evt/1000);evt=0;Ev("temiz",cln/1000,true);Ev("hiz",Mathf.Round(P.v*3.6f),true);}P.inv-=dt;if(!OnEm())sc+=P.v*dt*(1+Mathf.Max(0,P.v-25)*.04f);
