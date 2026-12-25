@@ -4,7 +4,7 @@ public class Zincir{public int n,sh;public float t;public bool pl;public HashSet
 /// <summary>Yoldaki bir araç: trafik, rakip, polis, arızalı araç ya da barikat.</summary>
 public class Arac{
  public string k,n;public AracModel v_;public float s,x,v,vt,L=4,w=.9f,off,lc,hit,rot,vx,rv,ps,ay,vy,ra,rr,fs,dk,sv,svx,cdn,pd;public int ln,tow,dg,fin,i;public bool dead,fell,kz,ask,r,arz,cu,cop,blk,on,br;
- public Zincir ch;public Yama lt;public float go,sx,dm,atk,st,ak,sd=1;public int ro;public bool ku;/* takip ekibi: bekleme türü, döndürme ve dürtme süreleri */public int bek;public float pit,ram,ak2,gec,vurT,yav;public int ez;public bool cayan;
+ public Zincir ch;public Yama lt;public float go,sx,dm,atk,st,ak,sd=1;public int ro;public bool ku;/* takip ekibi: bekleme türü, döndürme ve dürtme süreleri */public int bek;public float pit,ram,hx,yv,pl,gec,vurT,yav;public int ez;public bool cayan;
  // akış: bağlantı kolu ve kol üstündeki yol, hedef çıkış, yan yol; sürücü huyu (am ivme, T takip süresi, nz sabır), sinyal
  public Kol bag,cik;public Hat hat;public float u,yk,eg,am=2,T=1.2f,nz,fz,sin,yh;public int si,hl=-1,sy;public MeshRenderer sn;
  public Transform t;public MeshFilter mf;public MeshRenderer mr,bk;public Govde gov;public GameObject rb;public Vector4 iz1,iz2;MeshFilter bkf;int bolge=-1;bool uzakta;static MaterialPropertyBlock pb;float ta;static readonly int TEKER=Shader.PropertyToID("_Teker"),BOYA=Shader.PropertyToID("_Boya");
@@ -67,12 +67,12 @@ public partial class Oyun{
    else{float gap=99,lv=0;bool mo=t.k=="moto";for(int i=0;i<=act.Count;i++){float os,ox,ov,oL,ow;if(i<act.Count){var o=act[i];if(o==t)continue;os=o.s;if(os-t.s<=0||os-t.s>=90)continue;ox=o.x;ov=o.v;oL=o.L;ow=Ex(o);}else{if(!oy||t.cop||P.y>=1.2f)continue;os=P.s;ox=P.x;ov=P.v;oL=pvL;ow=pvw;}
      float g=os-t.s;if(g>0&&g<90&&Mathf.Abs(ox-t.x)<ow+t.w+(mo?.05f:.25f)){float q=g-(oL+t.L)/2;if(q<gap){gap=q;lv=ov;}}}
     float vt=t.vt*(t.r?1:HVK[hv]);if(Mathf.Abs(t.s-P.s)<260){float k_=Mathf.Abs(Yol.KX(t.s))*2*vt*vt/9.8f;if(k_>.08f)vt*=1-Mathf.Min(.28f,(k_-.08f)*.9f);}bool J=t.s>jamS&&t.s<jamE;if(J&&!t.r)vt=mo?18:10+t.ln;if(t.ps>0){t.ps-=dt;vt=2;}
-    if(t.cu)vt=PolHiz(t);else if(t.cop)vt=Cl(P.v+Cl((P.s-t.s)*.28f,-9,15),6,72);else if(t.r){float df=t.s-P.s;vt=t.vt*(df>120?.86f:df<-120?1.14f:1)*(J?.75f:1);}
+    if(t.cop)vt=Cl(P.v+Cl((P.s-t.s)*.28f,-9,15),6,72);else if(t.r){float df=t.s-P.s;vt=t.vt*(df>120?.86f:df<-120?1.14f:1)*(J?.75f:1);}
     // biten şeridi önceden boşalt
     int ilk_=Mathf.Max(Yol.Ilk(t.s),Yol.Ilk(t.s+150)),son_=Mathf.Min(Yol.Son(t.s),Yol.Son(t.s+150))-(mo?1:0)-(mn?1:0);if(t.off==0||mo)if(t.ln<ilk_||t.ln>son_){int l=t.ln<ilk_?t.ln+1:t.ln-1;if(LaneFree(t,Yol.LN[l]+t.off,4,2)||l==(t.ln<ilk_?Yol.Ilk(t.s):Yol.Son(t.s)-(mo?1:0))){t.ln=l;t.lc=Mathf.Max(t.lc,2);}else vt*=.7f;}
     if(t.sv>0){t.x+=t.svx*dt;t.rot=-t.svx*.05f;}float a=Cl((vt-t.v)*.9f,-5,t.r?7:2.6f),sf=2.5f+t.v*(t.r?.5f:.85f);if(gap<sf+Mathf.Max(0,(t.v-lv)*1.3f))a=Mathf.Min(a,Cl((lv-t.v)*1.6f-(sf-gap)*.7f,t.cu?-10.5f:t.r?-13:t.dk>this.t?0:hv==3||hv==1?-7:-10.5f,1));t.v=Mathf.Max(0,t.v+a*dt);t.br=a<-1.2f;
     t.lc-=dt*(gap<25?2.2f:1);if(t.lc<0||t.ask){int q0=R()<.5f?-1:1;bool ok=false;for(int j=0;j<2;j++){int l=t.ln+(j==0?q0:-q0);if(l<ilk_||l>son_)continue;if(LaneFree(t,Yol.LN[l]+t.off,t.r?9:12,t.r?5:t.k=="minibus"?3:9)){t.ln=l;ok=true;break;}}t.lc=t.r?.35f+R()*.5f:ok?5+R()*9:1.5f;if(t.r&&gap>40)t.lc=1;if(t.k=="minibus"&&!J&&R()<.18f&&t.ln==son_)t.ps=1.6f;t.ask=false;}
-    if(FX(deli)&&!t.r&&R()<dt*.5f)t.lc=-1;float tx=t.sv>0?t.x:t.cu?PolX(t):t.cop&&Mathf.Abs(t.s-P.s)<26?P.x:Yol.LN[t.ln]+t.off,dx=tx-t.x,lv2=Cl(dx*1.6f,-1,1)*(t.r?4.6f:mo?2.6f:1.9f)*Mathf.Min(1,t.v/6);t.x=Cl(t.x+lv2*dt,Yol.Sol(t.s)+t.w,Yol.Sag(t.s)-t.w);t.rot=Le(t.rot,-lv2/Mathf.Max(8,t.v)*.9f,M1(dt*8));t.s+=t.v*dt;}
+    if(FX(deli)&&!t.r&&R()<dt*.5f)t.lc=-1;float tx=t.sv>0?t.x:t.cop&&Mathf.Abs(t.s-P.s)<26?P.x:Yol.LN[t.ln]+t.off,dx=tx-t.x,lv2=Cl(dx*1.6f,-1,1)*(t.r?4.6f:mo?2.6f:1.9f)*Mathf.Min(1,t.v/6);t.x=Cl(t.x+lv2*dt,Yol.Sol(t.s)+t.w,Yol.Sag(t.s)-t.w);t.rot=Le(t.rot,-lv2/Mathf.Max(8,t.v)*.9f,M1(dt*8));t.s+=t.v*dt;}
    {float q=t.s-P.s;bool g=Gorunur(q);t.Gor(g);if(g){t.t.localPosition=new Vector3(t.x,t.ay+t.yk+RollY(t.ra,t.fell?.2f:t.w,t.v_.r),q);t.t.localRotation=t.eg!=0?Depo.Y(t.rot)*Depo.X(t.eg)*Depo.Z(t.ra):Depo.Y(t.rot)*Depo.Z(t.ra);SinyalGor(t);t.bk.enabled=t.br||t.dead||gece||t.hit>0;t.Uzaklik(q,golge);t.Don(t.fell?0:t.v,dt);}if(t.dead&&R()<dt*3&&q<150)Puff(t.x,1,t.s-t.L*.4f,C_duman,(R()-.5f)*2,1.2f,0,1.3f,.7f,1.5f);}}
   ChainTick(dt);
   KolBesle(dt);KarsiSur(dt);YanTrafik(dt);
