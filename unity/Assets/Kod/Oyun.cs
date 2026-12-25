@@ -19,7 +19,7 @@ public partial class Oyun:MonoBehaviour{
  public int HV=>D.hava==4?hvn:D.hava;public int hvn;float GR=1;
  public Arayuz ui;public float popT,sayT,yuk;
  public void Pop(string a,string b="",float s=1.1f){ui.Pop(a,b);popT=s;}public void Say(string a,float s=2.6f){ui.Soyle(a);sayT=s;}
- IEnumerator Start(){I=this;QualitySettings.maxQueuedFrames=2;Titresim.KenarSerbest();Screen.sleepTimeout=SleepTimeout.NeverSleep;Kayit.Yukle();gameObject.AddComponent<Ses>();ui=gameObject.AddComponent<Arayuz>();ui.Hazirla();ui.Yukleniyor(0);yield return null;
+ IEnumerator Start(){I=this;QualitySettings.maxQueuedFrames=2;Titresim.KenarSerbest();Screen.sleepTimeout=SleepTimeout.NeverSleep;Kayit.Yukle();gameObject.AddComponent<Ses>();gameObject.AddComponent<Tani>();ui=gameObject.AddComponent<Arayuz>();ui.Hazirla();ui.Yukleniyor(0);yield return null;
   foreach(var q in Depo.Yukle()){yuk=q;ui.Yukleniyor(q);yield return null;}
   GorselKur();TrafikKur();ModKur();GorevDoldur();Grafik();SetTime();SetCar();AracKur(D.arac);yield return Isit();Menu();SesAyar();ui.IadeBildir();}
  public void SesAyar(){Ses.Ana=D.ses;Ses.Muzik=D.muzik*.5f;Ses.Istasyon=D.istasyon;}
