@@ -19,6 +19,8 @@ float3 skBuk(float3 w){
  return float3(px+w.x*yn.y+tasma*yn.x,y,_SkBas+min(hd,0.)+pz-w.x*yn.x+tasma*yn.y);}
 // uzaklık pusu: yavaş artan hava perspektifi + sahne sonunda tam örtme
 float skSisK(float3 w){float d=-mul(UNITY_MATRIX_V,float4(w,1.)).z;d=max(d*SK_SISK,0.);float h=1.-exp(-d*_SkSis.z);return max(h,smoothstep(_SkSis.x,_SkSis.y,d));}
+// ince çizgi: piksele düşen genişlik (f) çizgiden büyükse çizgi incelmez, solar; uzakta titremez. x: çizgi ortasına uzaklık, y: yarı genişlik
+float skCizgi(float x,float y,float f){f=max(f,.008);return saturate((y-x)/f+.5)*min(1.,2.*y/f);}
 float hh(float2 p){p=frac(p*float2(.1031,.1030));p+=dot(p,p.yx+33.33);return frac((p.x+p.y)*p.x*37.);}
 float nn(float2 p){float2 i=floor(p),f=frac(p);f=f*f*(3.-2.*f);return lerp(lerp(hh(i),hh(i+float2(1,0)),f.x),lerp(hh(i+float2(0,1)),hh(i+float2(1,1)),f.x),f.y);}
 // ---- doğrusal ışık: renkler kareyle doğrusala çevrilir, sonuç film eğrisiyle ekrana iner ----
@@ -32,7 +34,8 @@ float3 skTon(float3 x){x=max(x,0.);float3 f=min(max(x-3.,0.)*.22,2.)*_SkHdr;x=(x
 #define SK_GUNES 2.15
 #define SK_ORTAM .62
 float3 skGunes(){return _SkGunesR.rgb*_SkGunesR.rgb*(_SkGunesG*SK_GUNES);}
-float3 skOrtam(float y){float3 a=_SkYer.rgb*_SkYer.rgb*.8,b=_SkGok.rgb*_SkGok.rgb;return lerp(a,b,y*.5+.5)*(_SkHemiG*SK_ORTAM);}
+// alt yarı: yerden seken güneş ışığı gölgede kalan yüzleri ısıtır
+float3 skOrtam(float y){float3 a=_SkYer.rgb*_SkYer.rgb*.8,b=_SkGok.rgb*_SkGok.rgb;b=lerp(dot(b,float3(.3,.59,.11)).xxx,b,.68);/* gölge masmavi kalmasın */return lerp(a,b,y*.5+.5)*(_SkHemiG*SK_ORTAM)+skGunes()*float3(.100,.090,.072)*(saturate(_SkGunesY.y)*(.5-.5*y));}
 // ekran renginde gök: ufuk parlak ve puslu, güneş yönü sıcak
 float3 skPus(float3 p){float y=saturate(p.y),s=saturate(dot(p,_SkGunesY.xyz)*.5+.5);float3 u=lerp(_SkU.rgb,_SkB.rgb,s*s);float3 k=lerp(u,_SkA.rgb,saturate(1.04-1.04*exp(-y*3.4)));float s2=s*s;s2*=s2;s2*=s2;return k+_SkC.rgb*(s2*.13+s2*s2*s2*.12)*(1.-k);}
 float4 skBulut(float3 p,float lod){float e=max(p.y,.001);float2 uv=float2(atan2(p.x,p.z)*.1591549,pow(asin(min(e,1.))*.6366198,.6));float4 t=SAMPLE_TEXTURE2D_LOD(_SkBulut,sampler_SkBulut,uv,lod);

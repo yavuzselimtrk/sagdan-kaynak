@@ -84,7 +84,7 @@ public partial class Oyun{
  /// <summary>Garajda gölge haritası yalnız odayı kaplar: aynı harita çok daha keskin kenar verir.</summary>
  void GolgeAyar(float uz){golgeUz=uz;if(odaAcik&&Ga(A_GOL)>0)uz=18;bool v=uz>0,yum=odaAcik||kademe<2;int b=Ga(A_GOL)>2?4096:Ga(A_GOL)>1||odaAcik?2048:1024;GolgeHat(v?uz:0,b,Ga(A_GOL)>2&&!odaAcik&&kademe<1?2:1,!yum?0:odaAcik||Ga(A_GOL)>2&&kademe<1?2:1);}
  // 1: kenar yumuşatma ve parıltı, 2: gölge ve ayrıntı kısılır, 3: gölge kalkar, trafik ve uzak parçalar azalır
- void Hafiflet(int k){if(k==1){Parilti(false);Cizim.Ortam(false);sahneAA=1;if(golge)GolgeAyar(Mathf.Min(50,golgeUz));}else if(k==2){if(golge)GolgeAyar(Mathf.Min(38,golgeUz));Shader.SetGlobalFloat(H_DET,0);Depo.Aniso(2);}else{golge=false;GolgeAyar(0);seyrek=true;gorus=Mathf.Min(gorus,.8f);SetTime();}}
+ void Hafiflet(int k){if(k==1){Parilti(false);Cizim.Ortam(false);sahneAA=Mathf.Min(sahneAA,2);if(golge)GolgeAyar(Mathf.Min(50,golgeUz));}else if(k==2){if(golge)GolgeAyar(Mathf.Min(38,golgeUz));Shader.SetGlobalFloat(H_DET,0);Depo.Aniso(2);}else{golge=false;GolgeAyar(0);seyrek=true;gorus=Mathf.Min(gorus,.8f);SetTime();}}
  /* ---------- kare görüntüsü ---------- */
  public static readonly string[] KAM={"Takip","Yakın","Kaput","Tepeden","Yandan","Araç içi"};static readonly int[] KMI={0,1,3,4,5,2};float sL,sD=1;public float menuKay,menuKayX;bool ilk=true;public bool kapali;
  void Gorsel(float dt){bool mn=st==Durum.Menu,run=st==Durum.Oyun;Hayat(dt);if(D.saat=="akan"&&run){dayT=(dayT+dt/210)%1;if((dt2-=dt)<0){dt2=.8f;SetTime();}}Yerles();string zk=Yol.K(P.s);float kx=mn?0:Yol.KX(P.s);
