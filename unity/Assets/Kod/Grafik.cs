@@ -31,19 +31,20 @@ public partial class Oyun{
  /// <summary>Seçilen kare hızında bir karenin sürmesi beklenen süre; ekranın tazeleme hızının tam bölenine yuvarlanır.</summary>
  static float HedefMs(){double r=Tazeleme();return(float)(1000/r*Math.Max(1,Math.Ceiling(r/GA_HIZ[D.kareSinir]-.1)));}
  /// <summary>Ayar sayfasındaki canlı bilgi satırı.</summary>
- public string GrafikDurum()=>fps+" kare/sn   ·   "+(sahneR?sahneR.width+"×"+sahneR.height:"")+(D.otoHiz&&(kademe>0||olcek<OL_COK-.01f)?"   ·   akıcılık için kısıldı":"");
+ public string GrafikDurum()=>fps+" kare/sn   ·   "+(D.duz?"güvenli görüntü":sahneR?sahneR.width+"×"+sahneR.height:"")+(D.otoHiz&&(kademe>0||olcek<OL_COK-.01f)?"   ·   akıcılık için kısıldı":"");
 }
 public partial class Arayuz{
  string grafDon="ayar";Text grafT;float grafN;public void GrafikAc(string don){grafDon=don;Goster("grafik");}
  void GrafikS(){var k=Panel("Grafik ayarları",out float w,out float h,true);float lw=w-16,e=lw-14;Dgm(k,w-98,8,84,34,"Tamam",14,OTO,BEY,()=>Goster(grafDon));
   grafT=Yaz(k,16,42,w-32,18,G.GrafikDurum(),11,YZ2,TextAnchor.MiddleLeft,false);Sigdir(grafT,8);
-  var l=Liste(k,8,64,lw,h-72,5*34+14*66+5*58+56);float y=0;
+  var l=Liste(k,8,64,lw,h-72,5*34+15*66+5*58+56);float y=0;
   void Bas_(string n){Yaz(l,8,y+6,e-8,24,n,15,SAR);y+=34;}
   void Se(string n,string ac,string[] s,int v,Action<int> f){Yaz(l,8,y,e*.42f,20,n,13,YZ);Sigdir(Yaz(l,8+e*.42f,y,e*.58f-8,20,ac,11,YZ2,TextAnchor.MiddleRight,false),8);Sec(l,6,y+21,e-4,36,s,v,i=>{f(i);Kayit.Yaz();Yenile();},13);y+=66;}
   void Ay(int a,string n,string ac,params string[] s)=>Se(n,ac,s,Oyun.Ga(a),i=>G.AyarSec(a,i));
   void Su(string n,float v,Action<float> f){Yaz(l,8,y+8,100,36,n,13,YZ);Surgu(l,112,y+8,e-124,v,q=>{f(q);G.RenkUygula();});y+=58;}
   Bas_("Hazır seçim");Se("Kalite",D.grafik==Oyun.OZEL?"Şu an: özel ayar":"Hepsini birden değiştirir",Oyun.HAZIR,D.grafik,i=>G.HazirSec(i));
   Se("Kendini ayarlama","Oyun kasarsa ayrıntıyı kısar",new[]{"Kapalı","Açık"},D.otoHiz?1:0,i=>{D.otoHiz=i==1;G.Grafik();});
+  Se("Güvenli görüntü","Ekran bozulur ya da kararırsa aç",new[]{"Kapalı","Açık"},D.duz?1:0,i=>D.duz=i==1);
   Bas_("Görüntü");Ay(Oyun.A_COZ,"Çözünürlük","Hıza etkisi en büyük ayar","%50","%62","%75","%88","%100");
   int hn=Oyun.HizSay();Se("Kare hızı sınırı","30 pili az tüketir",new[]{"30","60","90","120"}[..hn],Mathf.Min(D.kareSinir,hn-1),i=>{D.kareSinir=i;G.Grafik();});
   Se("Kare hızını göster","Sürüşte ekranda yazar",new[]{"Kapalı","Açık"},D.fps?1:0,i=>D.fps=i==1);
