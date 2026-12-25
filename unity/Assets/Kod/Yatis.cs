@@ -24,10 +24,10 @@ public struct Yatis{
   float on=vx+(ax-g.viraj)*1.25f/w,ist=(hedef-on)*Mathf.Lerp(6.4f,5.4f,v5);if(ist*vx>=0)ist=Mathf.Clamp(ist,-aD,aD);// en derin yatış viraja kalır
   float bos=vx>0?g.sag:g.sol,V=Mathf.Abs(vx);if(V>.6f&&bos<V*.35f+V*V/11)ist=-Mathf.Sign(vx)*V*V/(2*Mathf.Max(.2f,bos-V*.12f));
   // toparlanma: karşı yöne tam yatmak yerine motor dikilir, yanal hızı lastik keser; bırakınca gittiği yerde kalır
-  bool topla=ist*vx<0&&V>.15f;float top=Mathf.Clamp(ist+g.viraj,-aL,aL),yatTop=topla?Mathf.Clamp(Mathf.Clamp(ist*.45f,-aD*.45f,aD*.45f)+g.viraj,-aL,aL):top,dogTop=topla?Mathf.Clamp(ist*1.5f+g.viraj,-aL*1.45f,aL*1.45f):top;
+  bool topla=ist*vx<0&&V>.15f;float top=Mathf.Clamp(ist+g.viraj,-aL,aL),yatTop=topla?Mathf.Clamp(Mathf.Clamp(ist*.45f,-aD*.45f,aD*.45f)+g.viraj,-aL,aL):top,dogTop=topla?Mathf.Clamp(ist*1.9f+g.viraj,-aL*1.6f,aL*1.6f):top;
   lr+=((Mathf.Atan(yatTop/G)*yol-la)*w*w-lr*w*1.8f)*h;lr=Mathf.Clamp(lr,-5.2f*g.ag,5.2f*g.ag);la+=lr*h;
   if(Mathf.Abs(la)>g.lm){la=Mathf.Clamp(la,-g.lm,g.lm);lr=0;}
-  pay=Mathf.MoveTowards(pay,topla?.8f:.35f,h*9);
+  pay=Mathf.MoveTowards(pay,topla?.95f:.35f,h*14);
   float yat=G*Mathf.Tan(la);ax=(yat+(dogTop-yat)*pay)*(g.hava?.1f:1);
   vx+=((ax-g.viraj)*yol+(hedef-vx)*8*(1-yol))*h;
  }
