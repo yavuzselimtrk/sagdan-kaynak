@@ -19,7 +19,7 @@ public partial class Oyun{
   var k=Camera.main;if(!k){var g=new GameObject("Kamera");g.tag="MainCamera";k=g.AddComponent<Camera>();g.AddComponent<AudioListener>();}cam=k;kamT=k.transform;cam.clearFlags=CameraClearFlags.SolidColor;cam.nearClipPlane=.25f;cam.farClipPlane=2600;cam.allowHDR=false;cam.useOcclusionCulling=false;cam.cullingMask=~(1<<Vitrin.KAT);
   gunes=new GameObject("Güneş").AddComponent<Light>();gunes.type=LightType.Directional;gunes.shadowStrength=1;UrpKur();RenderSettings.fog=false;RenderSettings.ambientMode=AmbientMode.Flat;RenderSettings.ambientLight=Color.black;
   YolKur();
-  var so=GameObject.CreatePrimitive(PrimitiveType.Sphere);Destroy(so.GetComponent<Collider>());gok=so.transform;gok.name="Gökyüzü";gok.localScale=Vector3.one*2400;var gr=so.GetComponent<MeshRenderer>();gr.sharedMaterial=Depo.Gok;gr.shadowCastingMode=ShadowCastingMode.Off;gr.receiveShadows=false;
+  var so=GameObject.CreatePrimitive(PrimitiveType.Sphere);Destroy(so.GetComponent<SphereCollider>());gok=so.transform;gok.name="Gökyüzü";gok.localScale=Vector3.one*2400;var gr=so.GetComponent<MeshRenderer>();gr.sharedMaterial=Depo.Gok;gr.shadowCastingMode=ShadowCastingMode.Off;gr.receiveShadows=false;
   for(int i=0;i<2;i++){ufukM[i]=new Material(Depo.DuzS);ufukM[i].renderQueue=1010+i;ufuk[i]=Basit("Ufuk",Depo.Diger["ufuk"+i],ufukM[i],dunya);ufuk[i].sharedMaterials=new[]{ufukM[i]};ufuk[i].localBounds=DEV;}
   TabelaKur();
   edsD=Depo.Nesne("EDS",Depo.Diger["eds"],dunya);edsD.localBounds=DEV;
