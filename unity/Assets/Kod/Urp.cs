@@ -26,8 +26,19 @@ public partial class Oyun{
   var h=Cizim.Ayar;if(!h)return;h.shadowDistance=Mathf.Max(1,uz);h.mainLightShadowmapResolution=boy;h.shadowCascadeCount=kademeN;h.cascade2Split=.22f;}
  static readonly int H_KOK=Shader.PropertyToID("_Kok");RenderTexture kokR;
  /// <summary>Araç içi, saydam zeminli kendi dokusuna çizilir ve sahnenin üstüne Ekran gölgelendiricisinde konur. URP'nin kamera yığını (Overlay) kullanılmaz: kenar yumuşatmayla birlikte bazı telefonlarda bütün ekranı karartıyor.</summary>
- void KokpitDoku(){if(sW==0||!sahneI)return;if(!kokR||kokR.width!=sW||kokR.height!=sH||kokR.antiAliasing!=sAA){var y=new RenderTexture(sW,sH,24,RenderTextureFormat.ARGB32){antiAliasing=sAA,filterMode=FilterMode.Bilinear,name="Araç içi",useMipMap=false};y.Create();koK.targetTexture=y;if(kokR)StartCoroutine(DokuBirak(kokR));kokR=y;sahneI.material.SetTexture(H_KOK,y);sahneI.material.EnableKeyword("_KOKPIT");}
+ void KokpitDoku(){if(sW==0||!sahneI)return;if(!kokR||kokR.width!=sW||kokR.height!=sH||kokR.antiAliasing!=sAA){var y=new RenderTexture(sW,sH,24,RenderTextureFormat.ARGB32){antiAliasing=sAA,filterMode=FilterMode.Bilinear,name="Araç içi",useMipMap=false};y.Create();koK.targetTexture=y;if(kokR)StartCoroutine(DokuBirak(kokR));kokR=y;KokpitBagla();}
   else if(!kokR.IsCreated())kokR.Create();}
- void KokpitDokuSil(){if(koK){koK.enabled=false;koK.targetTexture=null;}if(!kokR)return;sahneI.material.DisableKeyword("_KOKPIT");sahneI.material.SetTexture(H_KOK,null);StartCoroutine(DokuBirak(kokR));kokR=null;}
+ void KokpitDokuSil(){if(koK){koK.enabled=false;koK.targetTexture=null;}if(!kokR)return;StartCoroutine(DokuBirak(kokR));kokR=null;KokpitBagla();}
+ /// <summary>Araç içi görüntüsü bir kez konur: kenar yumuşatma açıksa orada, değilse ekrana büyütülürken.</summary>
+ void KokpitBagla(){void B(Material m,bool a){if(!m)return;m.SetTexture(H_KOK,kokR);if(a)m.EnableKeyword("_KOKPIT");else m.DisableKeyword("_KOKPIT");}B(sahneI?sahneI.material:null,kokR&&!kesR);B(kesM,kokR);}
+ RenderTexture kesR;Material kesM;CommandBuffer kesC;
+ /// <summary>Çoklu örnekleme kullanılamayan telefonda kenar yumuşatmanın dokusunu hazır tutar; kapatılınca siler.</summary>
+ void KenarKur(bool a){bool var_=kesR;if(!a){if(kesR){StartCoroutine(DokuBirak(kesR));kesR=null;}}
+  else if(!kesR||kesR.width!=sW||kesR.height!=sH){if(!kesM)kesM=new Material(Resources.Load<Shader>("Golge/Kenar"));var y=new RenderTexture(sW,sH,0,RenderTextureFormat.ARGB32){filterMode=FilterMode.Bilinear,name="Kenar",useMipMap=false};y.Create();if(kesR)StartCoroutine(DokuBirak(kesR));kesR=y;}
+  else if(!kesR.IsCreated())kesR.Create();if(var_!=(bool)kesR)KokpitBagla();}
+ /// <summary>Sahne ve araç içi çizildikten sonra, ekran kamerasından hemen önce çalışır; görüntü bir kare gecikmez.</summary>
+ void KenarCiz(ScriptableRenderContext c,Camera k){if(!this||k!=ekranK||!kesR||!sahneR)return;kesC??=new CommandBuffer{name="Kenar yumuşatma"};kesC.Clear();kesC.Blit(sahneR,kesR,kesM);c.ExecuteCommandBuffer(kesC);}
+ void OnEnable()=>RenderPipelineManager.beginCameraRendering+=KenarCiz;
+ void OnDisable()=>RenderPipelineManager.beginCameraRendering-=KenarCiz;
 }
 }

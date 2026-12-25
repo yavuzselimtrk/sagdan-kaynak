@@ -9,8 +9,8 @@ public partial class Oyun{
  const float EN_COK=1080;
  /// <summary>Sahnenin ekran boyuna oranı.</summary>
  public float olcek=.88f;public bool akiciDene;RenderTexture sahneR;RawImage sahneI;float akT,onceMs,tavan=1,tavanT;int akN,kotu,iyi,bekle,sahneAA=2,sW,sH,sAA;bool cozYok;
- static readonly int H_GOLU=Shader.PropertyToID("_SkGolU"),H_DET=Shader.PropertyToID("_SkDet"),H_DUZ=Shader.PropertyToID("_Duz"),H_KAR=Shader.PropertyToID("_Kar"),H_FX=Shader.PropertyToID("_Fx");
- static int aaCok;/// <summary>Telefonda çoklu örnekleme (MSAA) kullanılmaz: Mali ekran kartında Unity dokuyu 1× kurup çok örnekli sanıyor, URP'nin çizim geçişi açılmıyor ve ekran kararıyor, bozuluyor ya da iz bırakıyor. Kenarları bunun yerine Ekran gölgelendiricisi yumuşatır (_Fx).</summary>
+ static readonly int H_GOLU=Shader.PropertyToID("_SkGolU"),H_DET=Shader.PropertyToID("_SkDet"),H_DUZ=Shader.PropertyToID("_Duz"),H_KAR=Shader.PropertyToID("_Kar");
+ static int aaCok;/// <summary>Telefonda çoklu örnekleme (MSAA) kullanılmaz: Mali ekran kartında Unity dokuyu 1× kurup çok örnekli sanıyor, URP'nin çizim geçişi açılmıyor ve ekran kararıyor, bozuluyor ya da iz bırakıyor. Kenarları bunun yerine Kenar gölgelendiricisi yumuşatır (bkz. KenarKur).</summary>
  public static bool MsaaYok=>Application.isMobilePlatform||Tani.OrnekHatasi;
  /// <summary>Dokunun sahiden kurulabileceği örnek sayısı. Yeni kurulan her çizim dokusunda kullanılmalı.</summary>
  public static int KenarSay(int a){if(MsaaYok)return 1;if(aaCok==0)aaCok=Mathf.Max(1,SystemInfo.GetRenderTextureSupportedMSAASampleCount(new RenderTextureDescriptor(256,256,RenderTextureFormat.ARGB32,24){msaaSamples=8}));return Mathf.Clamp(a,1,aaCok);}
@@ -18,11 +18,11 @@ public partial class Oyun{
  public void EkranTick(){if(!cam)return;if(!sahneI){var g=new GameObject("Sahne görüntüsü");var c=g.AddComponent<Canvas>();c.renderMode=RenderMode.ScreenSpaceOverlay;c.sortingOrder=-100;var q=new GameObject("Görüntü",typeof(RectTransform));q.transform.SetParent(g.transform,false);sahneI=q.AddComponent<RawImage>();sahneI.raycastTarget=false;var r=sahneI.rectTransform;r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;r.offsetMin=r.offsetMax=Vector2.zero;sahneI.material=new Material(Resources.Load<Shader>("Golge/Ekran"));}
   // garajda araç yakından incelenir ve sahne hafiftir: sürüşte bulunan düşük düzey burada geçmez
   int aa=odaAcik?Mathf.Max(Ga(A_KEN)>0?4:2,GA_AA[Ga(A_KEN)]):sahneAA;aa=KenarSay(aa);float ol=odaAcik?Mathf.Max(olcek,OL_COK>.7f?1:.8f):olcek;ol*=Mathf.Min(1,EN_COK/Mathf.Min(Screen.width,Screen.height));int w=Mathf.Max(64,Mathf.RoundToInt(Screen.width*ol/8)*8),h=Mathf.Max(64,Mathf.RoundToInt(w*(float)Screen.height/Screen.width/2)*2);
-  if(D.duz)aa=1;sW=w;sH=h;sAA=aa;if(ekranK&&ekranK.enabled==D.duz)ekranK.enabled=!D.duz;bool gor=!D.duz||kokR;if(sahneI.enabled!=gor)sahneI.enabled=gor;var hat=Cizim.Ayar;int ha=D.duz?1:8;if(hat&&hat.msaaSampleCount!=ha)hat.msaaSampleCount=ha;sahneI.material.SetFloat(H_DUZ,D.duz?1:0);sahneI.material.SetFloat(H_FX,MsaaYok&&Ga(A_KEN)>0?1:0);sahneI.material.SetFloat(H_KAR,D.duz?(float)BlendMode.OneMinusSrcAlpha:0);
-  if(D.duz){if(cam.targetTexture)cam.targetTexture=null;if(sahneR){sahneI.texture=null;StartCoroutine(DokuBirak(sahneR));sahneR=null;}if(koK&&koK.enabled)KokpitDoku();return;}
-  if(!sahneR||sahneR.width!=w||sahneR.height!=h||sahneR.antiAliasing!=aa){var y=new RenderTexture(w,h,24,RenderTextureFormat.ARGB32){antiAliasing=aa,filterMode=FilterMode.Bilinear,name="Sahne",useMipMap=false};y.Create();sahneI.texture=y;if(sahneR)StartCoroutine(DokuBirak(sahneR));sahneR=y;}
+  if(D.duz)aa=1;sW=w;sH=h;sAA=aa;if(ekranK&&ekranK.enabled==D.duz)ekranK.enabled=!D.duz;bool gor=!D.duz||kokR;if(sahneI.enabled!=gor)sahneI.enabled=gor;var hat=Cizim.Ayar;int ha=D.duz?1:8;if(hat&&hat.msaaSampleCount!=ha)hat.msaaSampleCount=ha;sahneI.material.SetFloat(H_DUZ,D.duz?1:0);sahneI.material.SetFloat(H_KAR,D.duz?(float)BlendMode.OneMinusSrcAlpha:0);
+  if(D.duz){if(cam.targetTexture)cam.targetTexture=null;KenarKur(false);if(sahneR){sahneI.texture=null;StartCoroutine(DokuBirak(sahneR));sahneR=null;}if(koK&&koK.enabled)KokpitDoku();return;}
+  if(!sahneR||sahneR.width!=w||sahneR.height!=h||sahneR.antiAliasing!=aa){var y=new RenderTexture(w,h,24,RenderTextureFormat.ARGB32){antiAliasing=aa,filterMode=FilterMode.Bilinear,name="Sahne",useMipMap=false};y.Create();if(sahneR)StartCoroutine(DokuBirak(sahneR));sahneR=y;}
   else if(!sahneR.IsCreated())sahneR.Create();
-  if(cam.targetTexture!=sahneR)cam.targetTexture=sahneR;if(koK&&koK.enabled)KokpitDoku();}
+  if(cam.targetTexture!=sahneR)cam.targetTexture=sahneR;if(koK&&koK.enabled)KokpitDoku();KenarKur(MsaaYok&&Ga(A_KEN)>0);Texture gt=kesR?kesR:sahneR;if(sahneI.texture!=gt)sahneI.texture=gt;}
  /// <summary>Eski doku, ekran kartı son kareleri bitirene kadar bekletilir; çizim sürerken silinen doku bazı telefonlarda görüntüyü bozar.</summary>
  static IEnumerator DokuBirak(RenderTexture r){for(int i=0;i<4;i++)yield return null;if(r){r.Release();Destroy(r);}}
  /// <summary>Kalite ayarı değişince baştan başlar; önceki oturumda bulunan düzeyi hatırlar.</summary>
