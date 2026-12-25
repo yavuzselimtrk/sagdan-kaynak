@@ -35,10 +35,11 @@ public partial class Oyun{
  /// <summary>Ekibin gitmek istediği hiza; oraya nasıl gidileceğini sürücü bulur.</summary>
  float PolX(Arac t){float s=t.s;if(t.bek==3||pz.arama||pz.lv==0)return Yol.LN[Yakin(t.x,s)];if(BLK[0].on&&pz.gs-s>-4&&pz.gs-s<120)return Yol.LN[pz.g];float x=P.x;if(Mathf.Abs(s-P.s)<26)x+=t.sx;return Cl(x,Yol.Sol(s)+t.w+.1f,Yol.Sag(s)-t.w-.1f);}
  void PolSur(Arac t,float dt){float hx=PolX(t),vi=PolHiz(t);float fr=FREN*Mathf.Lerp(1,HVK[HV],.5f)*.7f,yv=YANHIZ*Mathf.Min(1,t.v/9+.12f);
-  if((t.pl-=dt)<=0){t.pl=.09f+R()*.03f;EngelTopla(t);float lo=Yol.Sol(t.s)+t.w+.08f,hi=Yol.Sag(t.s)-t.w-.08f,en=1e9f,iyi=t.x;
-   for(int i=-2;i<=20;i++){float x=i==-2?hx:i==-1?t.x:lo+i*.72f;if(i>=0&&x>hi)break;x=Cl(x,lo,hi);float q=YolDene(t,x,vi,yv,out var g,out var gv),k=KenarFren(t,x,yv,out _);
-    float c=Mathf.Max(0,q-.6f)*2.2f+Mathf.Max(0,q-fr)*5+Mathf.Max(0,k-1)*1.5f+Mathf.Abs(x-hx)*(Mathf.Abs(t.s-P.s)<26?1.1f:.45f)+Mathf.Abs(x-t.x)*.22f-(Mathf.Abs(x-t.hx)<.5f?1.1f:0)+(x>7&&hx<7?1.2f:0);if(c<en){en=c;iyi=x;}}
-   t.hx=iyi;}
+  if((t.pl-=dt)<=0){t.pl=.09f+R()*.03f;EngelTopla(t);float lo=Yol.Sol(t.s)+t.w+.08f,hi=Yol.Sag(t.s)-t.w-.08f,en=1e9f,iyi=t.x,eq=0;
+   for(int i=-3;i<=20;i++){float x=i==-3?t.hx:i==-2?hx:i==-1?t.x:lo+i*.72f;if(i>=0&&x>hi)break;x=Cl(x,lo,hi);float q=YolDene(t,x,vi,yv,out var g,out var gv),k=KenarFren(t,x,yv,out _);if(i==-3)eq=Mathf.Max(q,k);
+    float c=Mathf.Max(0,q-.6f)*2.2f+Mathf.Max(0,q-fr)*5+Mathf.Max(0,k-1)*1.5f+Mathf.Abs(x-hx)*(Mathf.Abs(t.s-P.s)<26?1.1f:.3f)+Mathf.Abs(x-t.x)*.22f-(Mathf.Abs(x-t.hx)<.5f?2.6f:0)+(Mathf.Abs(t.yv)>.6f&&(x-t.x)*t.yv<0?1.6f:0)+(x>7&&hx<7?1.2f:0);if(c<en){en=c;iyi=x;}}
+   // uzak bir hizaya ancak üç plan üst üste kazanırsa geçer, yoksa direksiyon titrer; eski hiza tehlikeliyse beklemez
+   if(Mathf.Abs(iyi-t.hx)<=1||eq>7){t.hx=iyi;t.an=0;}else{t.an=t.an>0&&Mathf.Abs(iyi-t.ax)<1.5f?t.an+1:1;t.ax=iyi;if(t.an>2){t.hx=iyi;t.an=0;}else t.hx=Cl(t.hx,lo,hi);}}
   else EngelTopla(t);
   // seçilen hizada hız: serbestse bas, çakışma varsa öndekine göre ayarla
   YolDene(t,t.hx,vi,yv,out var gap,out var ov);KenarFren(t,t.hx,yv,out var kg);if(kg<gap&&kg<900){gap=Mathf.Max(.5f,kg-3);ov=0;}
@@ -47,7 +48,7 @@ public partial class Oyun{
   float dx=t.hx-t.x,vy=YanHiz(dx,yv);
   // son denetim: yanında araç varken o yana kayma
   for(int i=0;i<engN;i++){ref var e=ref eng[i];if(e.o==3||e.d<-e.l-.5f||e.d>e.l+.6f+Mathf.Max(0,t.v-e.v)*.22f)continue;float y=e.x-t.x;if(y*vy>0&&Mathf.Abs(y)>=e.w-.1f&&Mathf.Abs(y)<e.w+.14f+Mathf.Abs(vy)*.03f+t.yv*t.yv*.011f)vy=0;}
-  t.yv=Mathf.MoveTowards(t.yv,vy,(Mathf.Abs(vy)<Mathf.Abs(t.yv)||vy*t.yv<0?48:26)*dt);t.x=Cl(t.x+t.yv*dt,Yol.Sol(t.s)+t.w,Yol.Sag(t.s)-t.w);t.rot=Le(t.rot,-t.yv/Mathf.Max(8,t.v)*.95f,M1(dt*10));t.s+=t.v*dt;t.ln=Yakin(t.x,t.s);t.lc=99;t.ask=false;
+  t.yv=Mathf.MoveTowards(t.yv,vy,(Mathf.Abs(vy)<Mathf.Abs(t.yv)||vy*t.yv<0?48:26)*dt);t.x=Cl(t.x+t.yv*dt,Yol.Sol(t.s)+t.w,Yol.Sag(t.s)-t.w);t.rot=Mathf.MoveTowards(t.rot,Le(t.rot,-t.yv/Mathf.Max(8,t.v)*.95f,M1(dt*8)),1.4f*dt);t.s+=t.v*dt;t.ln=Yakin(t.x,t.s);t.lc=99;t.ask=false;
   float q_=t.s-P.s;bool gr=Gorunur(q_);t.Gor(gr);if(gr){t.t.localPosition=new Vector3(t.x,0,q_);t.t.localRotation=Depo.Y(t.rot);t.bk.enabled=t.br||tmN;t.Uzaklik(q_,golge);t.Don(t.v,dt);}}
  /// <summary>Sirenli ekip arkadan yaklaşıyor ya da yanındaysa trafik şeridinde kalır, önüne kırmaz.</summary>
  bool SirenVar(Arac t){foreach(var u in POL)if(u.on&&!u.ku&&u.bek==0){float d=t.s-u.s;if(d>-9&&d<14+Mathf.Max(0,u.v-t.v)*2.4f)return true;}return false;}
