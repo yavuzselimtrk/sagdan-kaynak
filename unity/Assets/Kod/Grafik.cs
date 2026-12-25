@@ -49,7 +49,8 @@ public partial class Arayuz{
   Bas_("Görüntü");Ay(Oyun.A_COZ,"Çözünürlük","Hıza etkisi en büyük ayar","%50","%62","%75","%88","%100");
   int hn=Oyun.HizSay();Se("Kare hızı sınırı","30 pili az tüketir",new[]{"30","60","90","120"}[..hn],Mathf.Min(D.kareSinir,hn-1),i=>{D.kareSinir=i;G.Grafik();});
   Se("Kare hızını göster","Sürüşte ekranda yazar",new[]{"Kapalı","Açık"},D.fps?1:0,i=>D.fps=i==1);
-  Ay(Oyun.A_KEN,"Kenar yumuşatma","Tırtıklı kenarları giderir","Kapalı","2×","4×","8×");Ay(Oyun.A_PAR,"Işık parlaması","Farlarda ve güneşte hâle","Kapalı","Açık");
+  if(Oyun.MsaaYok)Se("Kenar yumuşatma","Tırtıklı kenarları giderir",new[]{"Kapalı","Açık"},Mathf.Min(Oyun.Ga(Oyun.A_KEN),1),i=>G.AyarSec(Oyun.A_KEN,i));else Ay(Oyun.A_KEN,"Kenar yumuşatma","Tırtıklı kenarları giderir","Kapalı","2×","4×","8×");
+  Ay(Oyun.A_PAR,"Işık parlaması","Farlarda ve güneşte hâle","Kapalı","Açık");
   Bas_("Gölge ve yansıma");Ay(Oyun.A_GOL,"Gölge","","Kapalı","Düşük","Orta","Yüksek");Ay(Oyun.A_GUZ,"Gölge uzaklığı","","Yakın","Orta","Uzak","Çok uzak");Ay(Oyun.A_ORT,"Ortam gölgesi","Köşeleri koyultur; ince kenarlar titreyebilir","Kapalı","Açık");Ay(Oyun.A_YAN,"Yansıma","Gövde, cam ve ıslak yol","Basit","Orta","Yüksek");Ay(Oyun.A_AYN,"Dikiz aynası","Araç içi görüşte","Kapalı","Açık","Akıcı");
   Bas_("Çevre");Ay(Oyun.A_GOR,"Görüş uzaklığı","","Yakın","Orta","Uzak");Ay(Oyun.A_AYR,"Çevre ayrıntısı","Ağaç, ot ve uzak araçlar","Az","Orta","Çok","En çok");Ay(Oyun.A_YUZ,"Yol dokusu","","Düşük","Orta","Yüksek","En yüksek");Ay(Oyun.A_EFK,"Duman ve yağış","","Az","Orta","Yoğun");Ay(Oyun.A_TRA,"Trafik","","Az","Normal","Yoğun");
   Bas_("Renk ve kamera");Se("Renk tonu","",new[]{"Doğal","Sıcak","Soğuk"},D.renkTon,i=>{D.renkTon=i;G.RenkUygula();});Su("Parlaklık",D.parlak,v=>D.parlak=v);Su("Kontrast",D.kontrast,v=>D.kontrast=v);Su("Canlılık",D.canli,v=>D.canli=v);Su("Keskinlik",D.keskin,v=>D.keskin=v);Su("Görüş açısı",D.aci,v=>D.aci=v);

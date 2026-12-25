@@ -17,7 +17,7 @@ public class Tani:MonoBehaviour{
  void Bitti(ScriptableRenderContext c,Camera k){var o=Oyun.I;if(o&&k==o.AnaKamera)cizilen=Time.frameCount;}
  void Update(){var o=Oyun.I;if(!o||!o.AnaKamera)return;bool surus=o.st==Durum.Oyun;cizilmeyen=surus?Time.frameCount-cizilen:0;if(!surus)karanlik=0;
   if((t-=Time.unscaledDeltaTime)>0)return;t=1;if(surus)Olc(o.SahneDoku);
-  int hn;lock(kilit)hn=hatalar.Count;bool ac=Kayit.D.tani||hn>0&&surus||karanlik>1||cizilmeyen>20;if(ac&&!kutu)Kur();if(kutu&&kutu.activeSelf!=ac)kutu.SetActive(ac);if(ac)yazi.text=Metin(o);}
+  bool cok;lock(kilit)cok=hatalar.Exists(h=>h.n>60);/* zararsız tek hatalar oyuncuyu rahatsız etmesin */bool ac=Kayit.D.tani||surus&&cok||karanlik>1||cizilmeyen>20;if(ac&&!kutu)Kur();if(kutu&&kutu.activeSelf!=ac)kutu.SetActive(ac);if(ac)yazi.text=Metin(o);}
  /// <summary>Sahne dokusunun küçük bir kopyasını okur: tamamen siyahsa ya da hiç yazılmamışsa anlaşılır.</summary>
  void Olc(RenderTexture r){if(!r||bekliyor||!SystemInfo.supportsAsyncGPUReadback){if(!r){ozet="";karanlik=0;}return;}if(!kucuk)kucuk=new RenderTexture(32,18,0,RenderTextureFormat.ARGB32){name="Tanı"};Graphics.Blit(r,kucuk);bekliyor=true;
   AsyncGPUReadback.Request(kucuk,0,TextureFormat.RGBA32,q=>{bekliyor=false;if(!this)return;if(q.hasError){ozet="okunamadı";return;}int az=255,cok=0,top=0;var d=q.GetData<Color32>();for(int i=0;i<d.Length;i++){int v=Mathf.Max(d[i].r,Mathf.Max(d[i].g,d[i].b));az=Mathf.Min(az,v);cok=Mathf.Max(cok,v);top+=v;}ozet=az+"/"+top/d.Length+"/"+cok;karanlik=cok<4?karanlik+1:0;});}
