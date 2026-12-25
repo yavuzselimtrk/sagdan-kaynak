@@ -27,7 +27,7 @@ public class Arac{
 public class Deb{public bool on;public Transform t;public MeshRenderer mr;public MeshFilter mf;public float l,h,x,y,s,vx,vy,vs,ax,ay,az,rx,ry,rz,kc,wt,gx;public bool rdr,wk,surucu;public void Kapat(){on=rdr=wk=surucu=false;if(mr)mr.enabled=false;}}
 public partial class Oyun{
  public const int NT=46;public readonly Arac[] T=new Arac[NT],RV=new Arac[5],OP=new Arac[14],MB=new Arac[3],ARZ=new Arac[4];public readonly List<Arac> act=new();readonly Deb[] DB=new Deb[70];int di;float jamS=700,jamE=950,chT=40;Transform kok;public bool golge=true;
- static readonly (string k,float w)[] TY={("sedan",1),("hatch",2),("poyraz",1.6f),("devir",1.8f),("modern",2.2f),("suv",2),("cross",2.2f),("ev",1.4f),("perf",.7f),("ticari",2),("serce",.7f),("station",.6f),("mini",1.4f),("pikap",1),("panel",1.1f),("makam",.6f),("arazi",.7f),("klasik",.35f),("kupe",.5f),("kabrio",.6f),("kamyonet",1),("limo",.18f),("tir",.8f),("ambulans",.45f),("taksi",3),("minibus",2),("otobus",1),("kamyon",1.2f),("moto",1.6f)};
+ static readonly (string k,float w)[] TY={("sedan",2),("hatch",4),("poyraz",3.2f),("devir",3.6f),("modern",4.4f),("perf",1.4f),("mini",2.8f),("pikap",2),("makam",1.2f),("klasik",.7f),("kupe",1),("kamyonet",2),("tir",.8f),("taksi",3),("otobus",1),("kamyon",1.2f),("moto",1.6f)};
  static readonly Color[] TC=Array.ConvertAll(new[]{"#f1f2f2","#b9bec5","#24272d","#a81f27","#1f4a86","#6e7780","#e4e2dc","#3c5a4b","#8c96a3","#3b3f47"},Hex);
  static readonly Dictionary<string,List<AracModel>> cesit=new();
  public static Color Hex(string h){ColorUtility.TryParseHtmlString(h,out var c);return c;}
@@ -35,7 +35,7 @@ public partial class Oyun{
  static AracModel Cesit(string k){if(!cesit.TryGetValue(k,out var l)){l=new();if(Depo.Trafik.TryGetValue(k,out var m))l.Add(m);for(int i=0;i<12;i++)if(Depo.Trafik.TryGetValue(k+i,out m))l.Add(m);if(l.Count==0)l.Add(Depo.Trafik["sedan"]);cesit[k]=l;}return Sec(l);}
  void Dress(Arac q,string k){q.k=k;q.ra=q.rr=q.ay=q.vy=0;q.kz=q.fell=false;q.Model(Cesit(k),Sec(TC));Surucu(q);}
  void Sifir(Arac q){if(q.rb){Destroy(q.rb);q.rb=null;}q.dg=0;q.ch=null;q.dk=q.sv=q.cdn=0;q.tow=0;q.lc=1+R()*4;q.hit=q.rot=q.vx=q.ps=q.rv=0;q.dead=q.ask=false;}
- void TrafikKur(){kok=new GameObject("Trafik").transform;for(int i=0;i<NT;i++){T[i]=new Arac(kok);Dress(T[i],"sedan");}string[] ad={"Ekspres Nuri","Kurye Kaan","Taksici Selami","Dolmuşçu Hasan","Şahbaz Abla"};for(int i=0;i<5;i++){RV[i]=new Arac(kok,ad[i]){n=ad[i],r=true,i=i};Dress(RV[i],"hatch");}
+ void TrafikKur(){kok=new GameObject("Trafik").transform;for(int i=0;i<NT;i++){T[i]=new Arac(kok);Dress(T[i],"sedan");}string[] ad={"Ekspres Nuri","Kurye Kaan","Taksici Selami","Nakliyeci Hasan","Şahbaz Abla"};for(int i=0;i<5;i++){RV[i]=new Arac(kok,ad[i]){n=ad[i],r=true,i=i};Dress(RV[i],"hatch");}
   for(int i=0;i<14;i++){string k=Pick();if(k=="moto")k="sedan";var o=OP[i]=new Arac(kok,"Karşı yön");Dress(o,k);o.s=i*38;o.ln=i%4;o.vt=17+R()*8;o.v=-o.vt;o.t.localRotation=Depo.Y(Mathf.PI);}
   for(int i=0;i<3;i++){var o=MB[i]=new Arac(kok,"Metrobüs");Dress(o,"metrobus");o.s=i*190+60;int d=i%2>0?-1:1;o.x=d>0?-15.6f:-9.4f;o.v=d*21;if(d<0)o.t.localRotation=Depo.Y(Mathf.PI);}
   YanKur();for(int i=0;i<4;i++){ARZ[i]=new Arac(kok,"Arızalı"){arz=true};Dress(ARZ[i],"sedan");ARZ[i].s=-999;}
@@ -45,7 +45,7 @@ public partial class Oyun{
   q.x=Yol.LN[q.ln]+q.off;q.vt=Spd(q.k,q.ln);q.v=q.vt;q.pd=s-P.s;if(!mn&&R()<.32f)q.cik=KolBul(1,s-P.s+180,s-P.s+1100);foreach(var o in act)if(o!=q&&Mathf.Abs(o.x-q.x)<2.4f&&Mathf.Abs(o.s-s)<(o.L+q.L)/2+9)return false;return true;}
  void Dogur(Arac q,float a,float b){if(a>=200&&st==Durum.Oyun&&R()<.4f&&KolDogur(q))return;for(int i=0;i<9;i++)if(Place(q,P.s+a+R()*(b-a)))return;q.s=P.s-500;}
  void TrafikSifirla(){act.Clear();foreach(var q in T){Dogur(q,st==Durum.Menu?-60:35,430);act.Add(q);}foreach(var r in RV){r.on=false;r.Gor(false);}for(int i=0;i<IT.Length;i++){IT[i].s=P.s+150+i*160;IT[i].x=Yol.LN[Yol.Rast(IT[i].s)];IT[i].k=i%2;}jamS=P.s+1300;jamE=P.s+1480;foreach(var o in YY)YanDogur(o,true);}
- void YarisKur(){string[] k={"hatch","hatch","taksi","minibus","suv"};float[] vt={45,43,41,39,42};for(int i=0;i<5;i++){var r=RV[i];r.on=true;Dress(r,k[i]);r.s=P.s+8+i*7;r.ln=Mathf.Clamp(i%4,Yol.Ilk(r.s),Yol.Son(r.s));r.x=Yol.LN[r.ln];r.v=0;r.vt=vt[i]*(1+.02f*D.Gel(D.arac)[0]);r.lc=1;r.rot=r.hit=r.vx=r.rv=0;r.dead=false;r.off=0;r.fin=0;r.pd=r.s-P.s;}}
+ void YarisKur(){string[] k={"hatch","hatch","taksi","pikap","kamyonet"};float[] vt={45,43,41,39,42};for(int i=0;i<5;i++){var r=RV[i];r.on=true;Dress(r,k[i]);r.s=P.s+8+i*7;r.ln=Mathf.Clamp(i%4,Yol.Ilk(r.s),Yol.Son(r.s));r.x=Yol.LN[r.ln];r.v=0;r.vt=vt[i]*(1+.02f*D.Gel(D.arac)[0]);r.lc=1;r.rot=r.hit=r.vx=r.rv=0;r.dead=false;r.off=0;r.fin=0;r.pd=r.s-P.s;}}
  float Ex(Arac o)=>o.dead||o.hit>0?Ext(o).x:o.w;static Vector2 Ext(Arac t){float c=Mathf.Abs(Mathf.Cos(t.rot)),s=Mathf.Abs(Mathf.Sin(t.rot)),l=t.L/2;return new Vector2(t.w*c+l*s,l*c+t.w*s);}
  bool LaneFree(Arac t,float x,float ah,float bh){foreach(var o in act)if(o!=t&&Mathf.Abs(o.x-x)<Ex(o)+t.w+.3f){float d=o.s-t.s,l=(o.L+t.L)/2;if(d>-(bh+l)&&d<(o.dead||o.hit>0?ah+26:ah)+l)return false;}
   if(st==Durum.Oyun&&Mathf.Abs(P.x-x)<pvw+t.w+.3f){float d=P.s-t.s;if(d>-(bh+6)&&d<ah+6)return false;}return true;}

@@ -44,7 +44,7 @@ public partial class Oyun{
   foreach(var(x,z,c)in new[]{(-X+.55f,Z-.6f,0x1f4fa8u),(-X+1.25f,Z-.55f,0xc4222au),(-X+.60f,Z-1.35f,0x2b3036u)})b.Tornado(x,0,z,new[]{new Vector2(.30f,0),new(.30f,.28f),new(.315f,.30f),new(.30f,.32f),new(.30f,.58f),new(.315f,.60f),new(.30f,.62f),new(.30f,.90f),new(.0f,.90f)},16,Insa.R(c),Insa.PARLAK);
   var r=Depo.Nesne("Oda",b.Bitir().Kur(),oda.transform);r.localBounds=DEV;
   // lastik yığınları ve rafta jantlar: gerçek araç tekerleri
-  void Tkr(string k,Vector3 p,Quaternion q){var m=Depo.Oyuncu[k];var t=Depo.Nesne("Lastik",m.teker,oda.transform,1);t.transform.localPosition=p;t.transform.localRotation=q;T[0].Boya(t,Color.white);}for(int i=0;i<4;i++)Tkr("poyraz",new Vector3(X-.75f,.13f+i*.25f,Z-.8f),Quaternion.Euler(0,i*40,90));for(int i=0;i<3;i++)Tkr("arazi",new Vector3(X-1.65f,.13f+i*.25f,Z-.75f),Quaternion.Euler(0,i*50,90));string[] js={"hyper","gt","kupe","perf","volt"};for(int j=0;j<2;j++)for(int i=0;i<5;i++)Tkr(js[(i+j*2)%5],new Vector3(X-.34f,.40f+j*.80f+.35f,-3.0f+i*.88f),Quaternion.Euler(0,180,0));
+  void Tkr(string k,Vector3 p,Quaternion q){var m=Depo.Oyuncu[k];var t=Depo.Nesne("Lastik",m.teker,oda.transform,1);t.transform.localPosition=p;t.transform.localRotation=q;T[0].Boya(t,Color.white);}for(int i=0;i<4;i++)Tkr("poyraz",new Vector3(X-.75f,.13f+i*.25f,Z-.8f),Quaternion.Euler(0,i*40,90));for(int i=0;i<3;i++)Tkr("kamyonet",new Vector3(X-1.65f,.13f+i*.25f,Z-.75f),Quaternion.Euler(0,i*50,90));string[] js={"hyper","gt","kupe","perf","makam"};for(int j=0;j<2;j++)for(int i=0;i<5;i++)Tkr(js[(i+j*2)%5],new Vector3(X-.34f,.40f+j*.80f+.35f,-3.0f+i*.88f),Quaternion.Euler(0,180,0));
   foreach(int s in new[]{-1,1}){var g=new GameObject("Tabela");g.transform.SetParent(oda.transform,false);g.transform.localPosition=new Vector3(s<0?1.1f:0,s<0?3.05f:3.52f,s*(Z-.05f));g.transform.localRotation=Quaternion.Euler(0,s<0?180:0,0);var t=g.AddComponent<TextMesh>();t.font=font;t.anchor=TextAnchor.MiddleCenter;t.fontSize=96;t.characterSize=.055f;t.text="Sağdan Kaynak";var m=new Material(Depo.YaziS){mainTexture=font.material.mainTexture};m.SetFloat("_Harf",1);m.SetFloat("_Isikli",1);m.SetColor("_Renk",new Color(1,.80f,.12f));g.GetComponent<MeshRenderer>().sharedMaterial=m;Font.textureRebuilt+=f=>{if(f==font&&m)m.mainTexture=f.material.mainTexture;};}
   oda.SetActive(false);}
  /* ---------- yükseltmenin gerçek etkisi ---------- */
@@ -56,8 +56,8 @@ public class Dondur:MonoBehaviour,IDragHandler,IScrollHandler{float ara;public v
 /* ---------- garaj sayfası ---------- */
 public partial class Arayuz{
  string bolum="arac",yuva="renk",sec,bak;
- static readonly string[] BOL={"arac","gel","oz","pla"},URUN={"motor","fren","lastik","turbo","suspansiyon","koltuk","beyin","kafes"};static readonly int[] UELM={30,20,20,25,20,25,20,20};
- static int UFiyat(int l)=>Mathf.RoundToInt(1200*(l+1)*(l+1)/50f)*50;public static int ElmasFiyat(int p)=>Mathf.CeilToInt(p/600f);
+ static readonly string[] BOL={"arac","gel","oz","pla"},URUN={"motor","fren","lastik","turbo","suspansiyon","koltuk","beyin","kafes"};public static readonly int[] UELM={30,20,20,25,20,25,20,20};
+ public static int UFiyat(int l)=>Mathf.RoundToInt(1200*(l+1)*(l+1)/50f)*50;public static int ElmasFiyat(int p)=>Mathf.CeilToInt(p/600f);
  void Bakis(string k){bak=k;sec=null;G.onizle=null;var y=Montaj.Uygun(AracBilgi.Bul(k));if(!y.Exists(q=>q.k==yuva))yuva=y[0].k;G.AracKur(k);G.GarajBak(bolum=="oz"?yuva:"");Yenile();}
  void Dene(string v){sec=v;G.onizle=D.Gor(bak).Kopya();G.onizle.Koy(yuva,v);G.AracKur(bak);}
  void Tak(string v){D.Gor(bak).Koy(yuva,v);sec=null;G.onizle=null;Kayit.Yaz();G.AracKur(bak);Yenile();}

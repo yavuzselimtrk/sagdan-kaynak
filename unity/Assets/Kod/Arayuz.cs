@@ -41,7 +41,9 @@ public partial class Arayuz:MonoBehaviour{
  /* ---------- panel: dikeyde alt kart, yatayda sağ sütun ---------- */
  Transform Panel(string bas,out float w,out float h,bool araba){float x,y;if(dik){w=W-16;h=araba?Mathf.Min(430,H*.53f):H-NB-BB-20;x=8;y=H-NB-h-8;if(araba)G.menuKay=.5f-((BB+46+y-54)/2+kUst)*ol/ek.y+.02f;}else{w=araba?Mathf.Min(420,W*.52f):W-NE-16;h=H-UST-8;x=W-w-8;y=UST;if(araba)G.menuKayX=(w/2-NE/2)/W;}var k=Zem(sayfaK,x,y,w,h,PAN,null,12,true).transform;Cerceve(k,w,h,12,CIZ);if(bas!=null)Yaz(k,16,8,w-32,34,bas,20,YZ);return k;}
  Sprite okS;Sprite OkS()=>okS??=Ciz(128,(x,y)=>Mathf.Max((Mathf.Abs(y-64)*1.7f+x-122)*.507f,8-x),Vector4.zero);
- void Bilgi(string s){Soyle(s);StartCoroutine(BilgiK());}System.Collections.IEnumerator BilgiK(){yield return new WaitForSecondsRealtime(2.2f);SoyleKapat();}
+ void Bilgi(string s){Soyle(s);StartCoroutine(BilgiK());}System.Collections.IEnumerator BilgiK(float sure=2.2f){yield return new WaitForSecondsRealtime(sure);SoyleKapat();}
+ /// <summary>Kaldırılan eski araçlar için geri verilen parayı açılışta bir kez söyler.</summary>
+ public void IadeBildir(){if(Kayit.IadeArac==0)return;Soyle("Eski araçlar oyundan kaldırıldı. ₺"+Oyun.F(Kayit.IadePara)+(Kayit.IadeElmas>0?" ve "+Kayit.IadeElmas+" elmas":"")+" hesabına geri verildi.");StartCoroutine(BilgiK(6));Kayit.IadeArac=0;}
  /* ---------- ayarlar ---------- */
  void AyarS(){var k=Panel("Ayarlar",out float w,out float h,false);var l=Liste(k,8,44,w-16,h-52,14*50+34);float y=0;void Sat(string n){Yaz(l,8,y,130,40,n,14,YZ);}void Se(string n,string[] s,int v,Action<int> f){Sat(n);Sec(l,142,y+1,w-174,38,s,v,i=>{f(i);Kayit.Yaz();Yenile();},13);y+=50;}void Ac(string n,bool v,Action<bool> f)=>Se(n,new[]{"Kapalı","Açık"},v?1:0,i=>f(i==1));
   Sat("Ses");Surgu(l,146,y+2,w-190,D.ses,v=>{D.ses=v;G.SesAyar();});y+=50;Sat("Radyo sesi");Surgu(l,146,y+2,w-190,D.muzik,v=>{D.muzik=v;G.SesAyar();});y+=50;Sat("Radyo");Dgm(l,142,y+1,w-174,38,Ses.ST[D.istasyon%4].n,14,ZEM,INK,()=>{D.istasyon=(D.istasyon+1)%4;G.SesAyar();Kayit.Yaz();Yenile();});y+=50;

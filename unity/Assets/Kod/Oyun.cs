@@ -21,7 +21,7 @@ public partial class Oyun:MonoBehaviour{
  public void Pop(string a,string b="",float s=1.1f){ui.Pop(a,b);popT=s;}public void Say(string a,float s=2.6f){ui.Soyle(a);sayT=s;}
  IEnumerator Start(){I=this;QualitySettings.maxQueuedFrames=2;Titresim.KenarSerbest();Screen.sleepTimeout=SleepTimeout.NeverSleep;Kayit.Yukle();gameObject.AddComponent<Ses>();ui=gameObject.AddComponent<Arayuz>();ui.Hazirla();ui.Yukleniyor(0);yield return null;
   foreach(var q in Depo.Yukle()){yuk=q;ui.Yukleniyor(q);yield return null;}
-  GorselKur();TrafikKur();ModKur();GorevDoldur();Grafik();SetTime();SetCar();AracKur(D.arac);yield return Isit();Menu();SesAyar();}
+  GorselKur();TrafikKur();ModKur();GorevDoldur();Grafik();SetTime();SetCar();AracKur(D.arac);yield return Isit();Menu();SesAyar();ui.IadeBildir();}
  public void SesAyar(){Ses.Ana=D.ses;Ses.Muzik=D.muzik*.5f;Ses.Istasyon=D.istasyon;}
  public void SetCar(){var c=AracBilgi.Bul(D.arac);var u=D.Gel(D.arac);P.b=c;P.a=c.a*(1+.09f*u[0]+.035f*u[5]);P.vm=c.v*(1+.045f*u[0]);P.br=17*(1+.12f*u[1]+.03f*u[5]);P.g=c.g*(1+.06f*u[2]+.035f*u[4]);P.hpk=c.hp*(1-.13f*u[7]);P.tb=u[3];P.el=u[6];Ses.KornaTuru(D.korna==""?"std":D.korna);}
  void Sifirla(float s,float x){P.s=s;P.x=x;P.v=P.vx=P.st=P.yaw=P.sl=P.sy=P.yr=P.ax=P.wt=P.rv=P.nd=P.nv=P.rp=P.sh=P.inv=P.y=P.vy=P.at=P.pi=P.roll=0;P.gr=0;P.hp=1;P.bo=.35f;KaymaSil();TrafikSifirla();}
