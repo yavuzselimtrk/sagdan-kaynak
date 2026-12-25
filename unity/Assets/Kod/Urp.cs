@@ -24,7 +24,10 @@ public partial class Oyun{
  /// <summary>Gölge haritası. İki kademede harita ikiye bölünür: yakın yarı çok daha keskindir.</summary>
  void GolgeHat(float uz,int boy,int kademeN,int yumusak){bool v=uz>0;gunes.shadows=v?LightShadows.Hard:LightShadows.None;Shader.SetGlobalVector(H_GOLU,v?new Vector4(uz*.78f,uz*.97f,yumusak,kademeN):Vector4.zero);Shader.SetGlobalVector(H_GOLB,new Vector4(1f/boy,(kademeN==2?2f:1f)/boy,(kademeN==2?4f:2f)/boy,0));
   var h=Cizim.Ayar;if(!h)return;h.shadowDistance=Mathf.Max(1,uz);h.mainLightShadowmapResolution=boy;h.shadowCascadeCount=kademeN;h.cascade2Split=.22f;}
- /// <summary>Araç içi kamerası ana kameranın üstüne çizilir.</summary>
- void KokpitBagla(){var d=koK.GetUniversalAdditionalCameraData();d.renderType=CameraRenderType.Overlay;d.renderShadows=d.renderPostProcessing=false;d.volumeLayerMask=0;cam.GetUniversalAdditionalCameraData().cameraStack.Add(koK);}
+ static readonly int H_KOK=Shader.PropertyToID("_Kok");RenderTexture kokR;
+ /// <summary>Araç içi, saydam zeminli kendi dokusuna çizilir ve sahnenin üstüne Ekran gölgelendiricisinde konur. URP'nin kamera yığını (Overlay) kullanılmaz: kenar yumuşatmayla birlikte bazı telefonlarda bütün ekranı karartıyor.</summary>
+ void KokpitDoku(){if(sW==0||!sahneI)return;if(!kokR||kokR.width!=sW||kokR.height!=sH||kokR.antiAliasing!=sAA){var y=new RenderTexture(sW,sH,24,RenderTextureFormat.ARGB32){antiAliasing=sAA,filterMode=FilterMode.Bilinear,name="Araç içi",useMipMap=false};y.Create();koK.targetTexture=y;if(kokR)StartCoroutine(DokuBirak(kokR));kokR=y;sahneI.material.SetTexture(H_KOK,y);sahneI.material.EnableKeyword("_KOKPIT");}
+  else if(!kokR.IsCreated())kokR.Create();}
+ void KokpitDokuSil(){if(koK){koK.enabled=false;koK.targetTexture=null;}if(!kokR)return;sahneI.material.DisableKeyword("_KOKPIT");sahneI.material.SetTexture(H_KOK,null);StartCoroutine(DokuBirak(kokR));kokR=null;}
 }
 }

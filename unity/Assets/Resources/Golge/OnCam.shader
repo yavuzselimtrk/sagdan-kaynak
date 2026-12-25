@@ -2,7 +2,7 @@
 Shader "SK/OnCam"{
 Properties{_T("Süre",Float)=0 _Yag("Yağmur",Float)=0 _Kar("Kar",Float)=0 _Sil("Silecek (x1,x2,boy,faz)",Vector)=(-.27,.1,.5,0) _Hiz("Hız",Float)=0 _Boy("Cam boyu",Float)=.7}
 SubShader{Tags{"RenderPipeline"="UniversalPipeline" "Queue"="Transparent" "RenderType"="Transparent"}
-Pass{Blend SrcAlpha OneMinusSrcAlpha ZWrite Off Cull Off
+Pass{Blend SrcAlpha OneMinusSrcAlpha,One OneMinusSrcAlpha ZWrite Off Cull Off
 HLSLPROGRAM
 #pragma target 3.5
 #pragma vertex vert
