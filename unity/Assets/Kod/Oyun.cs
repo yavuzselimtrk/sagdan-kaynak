@@ -115,6 +115,8 @@ public static class Titresim{
  public static void Kisa(long ms){}public static void KenarSerbest(){}
 #endif
  // Unity'nin titreşim iznini bildirime eklemesi için
+#if UNITY_ANDROID
  static void Izin()=>Handheld.Vibrate();
+#endif
 }
 }
