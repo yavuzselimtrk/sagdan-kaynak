@@ -2,17 +2,20 @@
 // 0 lastik/plastik 1 cilalı metal 2 döküm 3 parlak boya 4 karbon 5 elmas 6 ışıklı 7 altın 8 kumaş/deri 9 zemin 10 kâğıt
 Shader "SK/Urun"{
 Properties{_Kart("Kart rengi",Color)=(.11,.14,.17,1) _Golge("Zemin gölgesi (x,z,genişlik,derinlik)",Vector)=(0,0,1,1) _Olcek("Ürün boyu",Float)=1}
-SubShader{Tags{"RenderType"="Opaque" "Queue"="Geometry"}
+SubShader{Tags{"RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry"}
 Pass{Cull Back
-CGPROGRAM
+HLSLPROGRAM
 #pragma target 3.5
 #pragma vertex vert
 #pragma fragment frag
-#include "Ortak.cginc"
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+CBUFFER_START(UnityPerMaterial)
 float4 _Kart,_Golge;float _Olcek;
+CBUFFER_END
+#include "Ortak.hlsl"
 struct a{float4 vertex:POSITION;float4 normal:NORMAL;float4 color:COLOR;};
 struct v2f{float4 pos:SV_POSITION;float3 w:TEXCOORD0;float4 n:TEXCOORD1;float3 c:TEXCOORD2;float3 o:TEXCOORD3;};
-v2f vert(a v){v2f o;float3 w=mul(unity_ObjectToWorld,float4(v.vertex.xyz,1.)).xyz;o.pos=UnityWorldToClipPos(w);o.w=w;o.o=v.vertex.xyz/_Olcek;o.n=float4(mul((float3x3)unity_ObjectToWorld,v.normal.xyz),v.normal.w*127.);o.c=v.color.rgb;return o;}
+v2f vert(a v){v2f o;float3 w=mul(unity_ObjectToWorld,float4(v.vertex.xyz,1.)).xyz;o.pos=TransformWorldToHClip(w);o.w=w;o.o=v.vertex.xyz/_Olcek;o.n=float4(mul((float3x3)unity_ObjectToWorld,v.normal.xyz),v.normal.w*127.);o.c=v.color.rgb;return o;}
 float kutuI(float2 p,float2 o,float2 b,float y){float2 d=abs(p-o)-b;return smoothstep(y,-y,max(d.x,d.y));}
 // stüdyo: sol üstte büyük, sağda ince, tepede geniş ışık; koyu oda ve hafif aydınlık zemin
 float3 oda(float3 r,float yum){float az=atan2(r.x,-r.z),el=asin(clamp(r.y,-1.,1.));float y=.05+yum*.55;float3 k=lerp(float3(.035,.042,.052),float3(.12,.14,.17),smoothstep(-.2,1.2,el));
@@ -39,4 +42,4 @@ float4 frag(v2f i):SV_Target{int k=(int)(i.n.w+.5);float3 n=normalize(i.n.xyz),v
  float3 c=al*isik*(1.-met)*ao+y*lerp(f0+(1.-f0)*fr*(1.-yum),al*1.15,met)*lerp(1.,ao,.5);
  float nh=saturate(dot(n,normalize(L-v)));c+=(1.-met)*pow(nh,lerp(900.,14.,yum))*(yum<.1?1.6:.12*(1.-yum));
  return float4(skTon(c),1.);}
-ENDCG}}}
+ENDHLSL}}}

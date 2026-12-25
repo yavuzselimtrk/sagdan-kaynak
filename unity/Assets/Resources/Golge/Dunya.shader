@@ -1,24 +1,29 @@
 // Bütün dünya yüzeyleri. Malzeme türü normal.w içinde (Insa sabitleri), dokular tek dizide (_SkYuzey).
 Shader "SK/Dunya"{
 Properties{_Boya("Boya",Color)=(1,1,1,1) _Arac("Araç",Float)=0 _Parlak("Parlaklık",Float)=.6 _Teker("Teker (cos,sin,bulanıklık,yarıçap)",Vector)=(1,0,0,0) _SisK("Sis uzaklık çarpanı",Float)=1 _Cila("Cila: 1 mat, 2 metalik, 3 krom, 4 bukalemun",Float)=0 _Film("Cam filmi",Vector)=(0,0,0,0) _SusA("Süs: kaplama, dövme, çıkartma",Vector)=(0,0,0,0) _SusO("Süs ölçüsü: boy, yarı en, yükseklik, kayma",Vector)=(4,1,1.5,0) _DovR("Dövme rengi",Color)=(1,1,1,1) _CikY("Çıkartma: z, y, boy, kaput z",Vector)=(0,.6,.5,1.5) [NoScaleOffset]_Kap("Kaplama",2D)="black"{} [NoScaleOffset]_Dov("Dövme",2D)="black"{} [NoScaleOffset]_Cik("Çıkartma",2D)="black"{} [Enum(UnityEngine.Rendering.CullMode)]_Yuz("Yüz",Float)=2}
-SubShader{Tags{"RenderType"="Opaque" "Queue"="Geometry"}
-CGINCLUDE
+SubShader{Tags{"RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry"}
+HLSLINCLUDE
 #pragma target 3.5
-#include "Ortak.cginc"
-float4 _Boya,_Teker,_Film;float _Arac,_Parlak,_Cila;float4 _SusA,_SusO,_DovR,_CikY;sampler2D _Kap,_Dov,_Cik;
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+CBUFFER_START(UnityPerMaterial)
+float4 _Boya,_Teker,_Film,_SusA,_SusO,_DovR,_CikY;float _Arac,_Parlak,_Cila,_SisK;
+CBUFFER_END
+#define SK_SISK (_SisK>0.?_SisK:1.)
+#include "Ortak.hlsl"
+TEXTURE2D(_Kap);SAMPLER(sampler_Kap);TEXTURE2D(_Dov);SAMPLER(sampler_Dov);TEXTURE2D(_Cik);SAMPLER(sampler_Cik);
 struct appdata{float4 vertex:POSITION;float4 normal:NORMAL;float4 color:COLOR;float2 dingil:TEXCOORD0;};
 // Teker köşeleri: dingil = (yarıçap, z). Ayrı teker nesnesinde _Teker.w yarıçaptır ve dönüş nesneden gelir.
 float tekerDon(inout float3 p,inout float3 n,float2 q){if(_Arac<.5)return 0.;if(_Teker.w>0.)return length(p.yz)/_Teker.w;if(q.x<.01)return 0.;float2 e=p.yz-q,c=_Teker.xy;if(dot(c,c)<.5)c=float2(1.,0.);p.yz=q+float2(e.x*c.x-e.y*c.y,e.x*c.y+e.y*c.x);n.yz=float2(n.y*c.x-n.z*c.y,n.y*c.y+n.z*c.x);return length(e)/q.x;}
-ENDCG
-Pass{Tags{"LightMode"="ForwardBase"} Cull [_Yuz]
-CGPROGRAM
+// köşenin yol eğrisi üzerindeki yeri; bitkiler rüzgârla eğilir
+float3 golYer(appdata v,out float3 w){w=mul(unity_ObjectToWorld,float4(v.vertex.xyz,1.)).xyz;if(_Arac<.5&&v.color.a>.002&&abs(v.normal.w*127.-14.)<.5)w=skEg(w,v.color.a*31.875,0.);return skBuk(w);}
+ENDHLSL
+Pass{Tags{"LightMode"="UniversalForward"} Cull [_Yuz]
+HLSLPROGRAM
 #pragma vertex vert
 #pragma fragment frag
-#pragma multi_compile_fwdbase nolightmap nodynlightmap nodirlightmap novertexlight
-#include "AutoLight.cginc"
-#include "Golge.cginc"
+#include "Golge.hlsl"
 float _SkDet;
-struct v2f{float4 pos:SV_POSITION;float4 col:TEXCOORD4;float4 w:TEXCOORD0;float4 n:TEXCOORD1;float4 gor:TEXCOORD2;float3 yp:TEXCOORD5;float3 yb:TEXCOORD6;SHADOW_COORDS(3)};
+struct v2f{float4 pos:SV_POSITION;float4 col:TEXCOORD4;float4 w:TEXCOORD0;float4 n:TEXCOORD1;float4 gor:TEXCOORD2;float3 yp:TEXCOORD5;float3 yb:TEXCOORD6;};
 v2f vert(appdata v){v2f o;float tk=tekerDon(v.vertex.xyz,v.normal.xyz,v.dingil);float3 w=mul(unity_ObjectToWorld,float4(v.vertex.xyz,1.)).xyz;if(_Arac<.5&&v.color.a>.002&&abs(v.normal.w*127.-14.)<.5)w=skEg(w,v.color.a*31.875,0.);float3 b=skBuk(w);
  float3 n=normalize(mul((float3x3)unity_ObjectToWorld,v.normal.xyz));
  o.w=float4(w,skSisK(b));o.n=float4(n,v.normal.w*127.);
@@ -26,7 +31,7 @@ v2f vert(appdata v){v2f o;float tk=tekerDon(v.vertex.xyz,v.normal.xyz,v.dingil);
  o.col=float4(v.color.a>.5?saturate(_Boya.rgb*v.color.r*2.):v.color.rgb,v.color.a*255.);
  o.gor=float4(b-_WorldSpaceCameraPos,tk);
  o.yp=v.vertex.xyz;o.yb=mul((float3x3)unity_WorldToObject,b-_WorldSpaceCameraPos);
- v.vertex=mul(unity_WorldToObject,float4(b,1.));o.pos=UnityWorldToClipPos(b);TRANSFER_SHADOW(o);return o;}
+ o.pos=TransformWorldToHClip(b);return o;}
 // Pencere: q cam içi 0..1, boy metre, rs rastgele, vt bakışın duvar düzlemindeki eğimi. Söve derinliği ve perde ötelemeyle hesaplanır.
 void pencere(float2 q,float2 boy,float rs,float2 vt,float2 fw,out float3 alb,out float cam,out float isikli){
  float2 p=q*boy,h=p+vt*.17,e=min(h,boy-h);float ic=min(e.x,e.y),aa=max(fw.x,fw.y)+.004;float rv=smoothstep(-aa,aa,ic);
@@ -45,14 +50,14 @@ void aracCam(float3 p,float3 r,float3 vd,out float3 d,out float3 ek){float3 o=sk
 // Kaplama ve dövme gövdeye yandan ve üstten yansıtılır (dokunun alt yarısı yan, üst yarısı üst; sağ uç aracın önü). Çıkartma kapıda ve kaputta düz okunur.
 void susle(inout float3 c,float3 p,float3 n,float3 gx,float3 gy){p.y-=_SusO.w;bool u=n.y>.6||abs(n.z)>.8;float zb=1./_SusO.x,yb=.5/_SusO.z,xb=.25/_SusO.y;
  float2 q=float2(p.z*zb+.5,u?.75+clamp(p.x*xb,-.247,.247):clamp(p.y*yb,.003,.496)),a=u?float2(gx.z*zb,gx.x*xb):float2(gx.z*zb,gx.y*yb),b=u?float2(gy.z*zb,gy.x*xb):float2(gy.z*zb,gy.y*yb);
- if(_SusA.x>.5){float4 t=tex2Dgrad(_Kap,q,a,b);c=lerp(c,t.rgb,t.a);}
- if(_SusA.y>.5){float4 t=tex2Dgrad(_Dov,q,a,b);c=lerp(c,_DovR.rgb,t.r*t.a);}
- if(_SusA.z>.5){float s=1./_CikY.z,g=n.x<0.?-1.:1.;float2 e=u?float2(-p.x,_CikY.w-p.z)*s+.5:float2((p.z-_CikY.x)*g,p.y-_CikY.y)*s+.5;if(n.z>-.8&&all(e>0.)&&all(e<1.)){float2 k=u?float2(gx.x,gx.z)*s:float2(gx.z,gx.y)*s,l=u?float2(gy.x,gy.z)*s:float2(gy.z,gy.y)*s;float4 t=tex2Dgrad(_Cik,e,k,l);c=lerp(c,t.rgb,t.a);}}}
-float4 frag(v2f i,fixed yuz:VFACE):SV_Target{
- int k=(int)(i.n.w+.5);float3 n=normalize(i.n.xyz);if(_Arac>.5&&yuz<0.)n=-n;float3 n0=n;
+ if(_SusA.x>.5){float4 t=SAMPLE_TEXTURE2D_GRAD(_Kap,sampler_Kap,q,a,b);c=lerp(c,t.rgb,t.a);}
+ if(_SusA.y>.5){float4 t=SAMPLE_TEXTURE2D_GRAD(_Dov,sampler_Dov,q,a,b);c=lerp(c,_DovR.rgb,t.r*t.a);}
+ if(_SusA.z>.5){float s=1./_CikY.z,g=n.x<0.?-1.:1.;float2 e=u?float2(-p.x,_CikY.w-p.z)*s+.5:float2((p.z-_CikY.x)*g,p.y-_CikY.y)*s+.5;if(n.z>-.8&&all(e>0.)&&all(e<1.)){float2 k=u?float2(gx.x,gx.z)*s:float2(gx.z,gx.y)*s,l=u?float2(gy.x,gy.z)*s:float2(gy.z,gy.y)*s;float4 t=SAMPLE_TEXTURE2D_GRAD(_Cik,sampler_Cik,e,k,l);c=lerp(c,t.rgb,t.a);}}}
+float4 frag(v2f i,FRONT_FACE_TYPE yuz:FRONT_FACE_SEMANTIC):SV_Target{
+ int k=(int)(i.n.w+.5);float3 n=normalize(i.n.xyz);if(_Arac>.5&&!IS_FRONT_VFACE(yuz,true,false))n=-n;float3 n0=n;
  float3 w=i.w.xyz,ek=float3(0.,0.,0.);float2 gp=float2(w.x,w.z+_SkS);float uzk=length(i.gor.xyz);float3 vd=i.gor.xyz/uzk;
  float3 sisR=skSisR(vd);if(i.w.w>.992&&k!=3)return float4(sisR,1.);// pusun içinde kaybolan yüzey
- float golge=SK_GOLGE(i,uzk);
+ float golge=skGolge(_WorldSpaceCameraPos+i.gor.xyz,uzk);
  if(k==3)return float4(lerp(i.col.rgb,sisR,i.w.w*.85),1.);
  float3 sgx=ddx(i.yp),sgy=ddy(i.yp);if(_Arac>.5&&i.col.a>200.&&_SusA.x+_SusA.y+_SusA.z>.5)susle(i.col.rgb,i.yp,normalize(mul((float3x3)unity_WorldToObject,n0)),sgx,sgy);
  float3 d=i.col.rgb*i.col.rgb;
@@ -60,7 +65,7 @@ float4 frag(v2f i,fixed yuz:VFACE):SV_Target{
  float ust=step(.75,abs(n.y));float2 T=normalize(float2(-n.z,n.x)+float2(1e-4,0.));float u=dot(gp,T);
  float2 duv=k==17?float2(u,-dot(gp,n.xz)/max(length(n.xz)*max(n.y,.2),.05)):lerp(float2(u,w.y),gp,ust);
  float ka=k==5?0.:k==12?2.:(k==9||k==18||k==0)?3.:k==15?4.:k==6?5.:k==17?6.:1.;float olc=k==6?.0625:.25;
- float2 du=ddx(duv),dv=ddy(duv);float4 t=UNITY_SAMPLE_TEX2DARRAY(_SkYuzey,float3(duv*olc+(k==6?_SkT*float2(.012,.02):float2(0.,0.)),ka));float4 m=UNITY_SAMPLE_TEX2DARRAY(_SkYuzey,float3(duv*(k==6?.015625:.03125)+(k==6?_SkT*float2(-.004,.003):float2(0.,0.)),k==5?1.:k==6?5.:ka));
+ float2 du=ddx(duv),dv=ddy(duv);float4 t=skYuzey(float3(duv*olc+(k==6?_SkT*float2(.012,.02):float2(0.,0.)),ka));float4 m=skYuzey(float3(duv*(k==6?.015625:.03125)+(k==6?_SkT*float2(-.004,.003):float2(0.,0.)),k==5?1.:k==6?5.:ka));
  float2 fd=abs(du)+abs(dv);float2 tn=t.xy*2.-1.;float bz=t.b*2.,mz=m.b*2.;
  float yk=0.,yl=2.,sp=0.,spk=0.,sg=60.,ao=1.;float3 f0=1.;// f0: yansımanın rengi
  #define EG(s) n=normalize(n+(ust>.5?float3(tn.x,0.,tn.y):float3(T.x*tn.x,tn.y,T.y*tn.x))*(s))
@@ -93,7 +98,7 @@ float4 frag(v2f i,fixed yuz:VFACE):SV_Target{
   if(kr>0.)d=lerp(d,float3(.74,.79,.86)*(.8+.2*bz),kr*clamp(.2+.75*smoothstep(.3,.75,nn(gp*float2(.6,.11)+3.))-iz*.62,0.,.85));
   if(kr>0.){float2 sv=gp*float2(.9,.22)-_SkRuz.xy*_SkRuz.w*float2(.9,.22)*1.7;float sr=nn(sv+nn(gp*.35)*1.4)*nn(gp*float2(.13,.05)-_SkRuz.xy*_SkRuz.w*.11);d=lerp(d,float3(.80,.85,.92),kr*smoothstep(.30,.62,sr)*.55);}
  }else if(k==6){// deniz: iki ölçekli dalga, Fresnel, güneş pırıltısı
-  float2 m2=m.xy*2.-1.;float zay=1./(1.+uzk*.006);float2 e=(tn*.55+m2*.55)*zay;float2 e2=(UNITY_SAMPLE_TEX2DARRAY(_SkYuzey,float3(gp.yx*.171-_SkT*.03,5.)).xy*2.-1.)*.35*saturate(1.2-uzk*.012);n=normalize(float3(e.x+e2.x,1.,e.y+e2.y));
+  float2 m2=m.xy*2.-1.;float zay=1./(1.+uzk*.006);float2 e=(tn*.55+m2*.55)*zay;float2 e2=(skYuzey(float3(gp.yx*.171-_SkT*.03,5.)).xy*2.-1.)*.35*saturate(1.2-uzk*.012);n=normalize(float3(e.x+e2.x,1.,e.y+e2.y));
   float c=saturate(dot(-vd,n));yk=.02+.98*pow(1.-c,5.)*.85;d=lerp(float3(.010,.052,.070),float3(.022,.110,.120),saturate(mz*.6+t.b*.5-.35));yl=2.5;spk=7.;sg=lerp(420.,90.,saturate(uzk*.004));
   float kop=smoothstep(1.50,1.85,bz*.62+mz*.62);d=lerp(d,.65,kop*.55);yk*=1.-kop*.6;
  }else if(k==1){// metal ve cam levha
@@ -110,7 +115,7 @@ float4 frag(v2f i,fixed yuz:VFACE):SV_Target{
    if(bl>.5){float yan=step(0.,min(min(q2.x,1.-q2.x),min(q2.y,1.-q2.y)));pa=lerp(d*.35,pa*.55,yan);cm*=yan;isk*=yan;float kor=step(q.y,.36);pa=lerp(pa,frac(th*9.)>.5?d*1.05:lerp(pa,float3(.05,.055,.06),step(.8,frac(u*8.))+step(.33,q.y)),kor);cm*=1.-kor*step(.5,frac(th*9.));pa*=1.-.45*smoothstep(.6,1.,q.y);}
    float ort=lerp(.42,ic,uz);float3 ort3=lerp(d*.35+.02,pa,uz);d=lerp(d,ort3,ort*(1.-zm));cm=lerp(.5,cm,uz);
    d*=1.-(1.-ic)*uz*.22*smoothstep(.34,.0,ky)*step(.2,bx)*step(bx,.8)*mz;
-   float2 sq=float2(frac(u/5.5),yuk/3.05);float dh=hh(float2(floor(u/5.5),th*31.));float3 vt3=lerp(float3(.05,.055,.06),float3(.35,.30,.22),.5*hh(float2(floor(u*1.7),dh*9.)));float4 tb=UNITY_SAMPLE_TEX2DARRAY_LOD(_SkYuzey,float3(frac((floor(dh*16.)*float2(.5,.125)))+saturate(float2(sq.x,(sq.y-.78)/.18))*float2(.5,.125),7.),2.);vt3=lerp(vt3,tb.rgb*tb.rgb,step(.78,sq.y));d=lerp(d,lerp(d*.7,vt3,step(.04,sq.x)*step(sq.x,.96)*step(.06,sq.y)*step(sq.y,.96)),zm*max(uz,.35));
+   float2 sq=float2(frac(u/5.5),yuk/3.05);float dh=hh(float2(floor(u/5.5),th*31.));float3 vt3=lerp(float3(.05,.055,.06),float3(.35,.30,.22),.5*hh(float2(floor(u*1.7),dh*9.)));float4 tb=skYuzeyL(float3(frac((floor(dh*16.)*float2(.5,.125)))+saturate(float2(sq.x,(sq.y-.78)/.18))*float2(.5,.125),7.),2.);vt3=lerp(vt3,tb.rgb*tb.rgb,step(.78,sq.y));d=lerp(d,lerp(d*.7,vt3,step(.04,sq.x)*step(sq.x,.96)*step(.06,sq.y)*step(sq.y,.96)),zm*max(uz,.35));
    float yn=step(1.-_SkPencere*.42,hh(float2(bn+7.,kn+th*53.)));ek=lerp(float3(1.,.58,.22),float3(.75,.88,1.),step(.8,rs))*(ort*yn*(1.-zm)*lerp(.4,isk,uz)+zm*step(.25,yuk)*.5*step(.3,dh))*_SkPencere*1.5;yk=ort*cm*(1.-zm)*(.06+.7*pow(1.-c0,4.));yl=0.;spk=yk*4.;sg=300.;
   }else{float kt=yuk/3.7,kn=floor(kt),ky=frac(kt),bn=floor(u/1.65),bx=frac(u/1.65);float cz=max(smoothstep(.06+fw.x/1.65,.03,min(bx,1.-bx)),smoothstep(.17,.13,ky))*uz;float rs=hh(float2(bn,kn));
    float2 z=frac(float2(bx,ky)+vt*float2(.3,.14));d*=.16+.20*rs*uz+.15*step(.55,z.y)*uz;d=lerp(d,th>.5?float3(.55,.57,.58):float3(.05,.055,.06),cz);n=normalize(n+float3(.014*(rs-.5),.010*(hh(float2(kn,bn))-.5),.014*(rs-.5)));yk=(1.-cz)*(.16+.75*pow(1.-c0,3.));yl=0.;spk=(1.-cz)*4.;sg=500.;
@@ -121,7 +126,7 @@ float4 frag(v2f i,fixed yuz:VFACE):SV_Target{
   float2 q=i.col.rg;float rs=i.col.b;int bt=(int)(i.col.a+.5);float2 bo=k==20?float2(4.6,3.):bt==0?float2(1.5,1.45):bt==1?float2(2.3,2.25):bt==2?float2(.75,1.2):float2(2.9,1.55);float c0=max(-dot(vd,n),.12);float2 vt=clamp(float2(dot(vd.xz,T),vd.y)/c0,-3.,3.);float2 fw=(abs(ddx(q))+abs(ddy(q)))*bo;float cm,isk;
   if(k==19){pencere(q,bo,rs,vt,fw,d,cm,isk);float yn=step(1.-_SkPencere*.45,frac(rs*17.3));ek=lerp(float3(1.,.60,.25),float3(.75,.88,1.),step(.8,frac(rs*41.)))*isk*yn*_SkPencere*1.7;}
   else{float tb=step(.76,q.y);float2 h=q+vt*.35/bo;float2 rf=(q+vt*1.6/bo)*float2(7.,5.);float3 ic=lerp(float3(.03,.03,.03),float3(.45,.36,.25)*(.35+.65*hh(floor(rf)+rs*91.)),step(.18,frac(rf.y))*step(.1,frac(rf.x)))*.55;float cr=max(step(min(q.x,1.-q.x),.02),max(step(abs(q.x-.36),.012),step(q.y,.10)));cm=(1.-cr)*(1.-tb);d=lerp(ic,float3(.09,.09,.10),cr);
-   float si=floor(rs*15.99);float2 uv=(float2(fmod(si,2.),floor(si*.5))+saturate(float2(q.x,(q.y-.76)/.24))*float2(.97,.94)+float2(.015,.03))*float2(.5,.125);float4 ts=UNITY_SAMPLE_TEX2DARRAY_LOD(_SkYuzey,float3(uv,7.),clamp(log2(max(fw.x,fw.y)*112.),0.,6.));d=lerp(d,ts.rgb*ts.rgb,tb);ek=(tb>.5?ts.rgb*ts.rgb*.9:ic*float3(2.6,2.2,1.6)*(1.-cr))*(.10+_SkPencere*1.2);isk=1.;}
+   float si=floor(rs*15.99);float2 uv=(float2(fmod(si,2.),floor(si*.5))+saturate(float2(q.x,(q.y-.76)/.24))*float2(.97,.94)+float2(.015,.03))*float2(.5,.125);float4 ts=skYuzeyL(float3(uv,7.),clamp(log2(max(fw.x,fw.y)*112.),0.,6.));d=lerp(d,ts.rgb*ts.rgb,tb);ek=(tb>.5?ts.rgb*ts.rgb*.9:ic*float3(2.6,2.2,1.6)*(1.-cr))*(.10+_SkPencere*1.2);isk=1.;}
   yk=cm*(.07+.85*pow(1.-c0,4.));yl=0.;spk=cm*3.;sg=500.;ao=k==20?.8:1.;
  }else if(k==12){// çim ve toprak
   float g2=nn(gp*.071+4.);d*=bz*(.55+.45*mz);float3 kuru=float3(.27,.225,.145)*bz;d=lerp(d,kuru,saturate(t.a*.75+smoothstep(.52,.85,g2)*.35-.05));d*=.72;EG(.6);if(_SkKar>0.)d=lerp(d,float3(.78,.83,.90)*(.8+.2*bz),_SkKar*step(.4,n0.y)*.94);
@@ -133,7 +138,7 @@ float4 frag(v2f i,fixed yuz:VFACE):SV_Target{
  }else if(k==15){d*=bz*bz*(.6+.4*mz);EG(1.);ao=lerp(saturate(.6+w.y*.2),1.,ust);
  }else if(k==17){d*=bz*(.62+.38*mz);float2 yn=normalize(n0.xz+1e-4);n=normalize(n+float3(T.x*tn.x-yn.x*tn.y,0.,T.y*tn.x-yn.y*tn.y)*.7);if(_SkKar>0.)d=lerp(d,float3(.80,.85,.92),_SkKar*.9);
  }else{// boyalı metal, yol çizgisi ve düz yüzeyler
-  bool cz=ust>.5&&w.y<.03&&(d.r+d.g+d.b)>.9;if(cz){float4 a=UNITY_SAMPLE_TEX2DARRAY(_SkYuzey,float3(gp*.25,0.));float as=saturate((a.b*1.1+m.b*.9-.86)*3.2);d=lerp(d*.92*(.72+.5*a.b),float3(.085,.085,.09),saturate(1.-as)*.55);}else d*=lerp(1.,bz,.5)*(.72+.28*mz);
+  bool cz=ust>.5&&w.y<.03&&(d.r+d.g+d.b)>.9;if(cz){float4 a=skYuzey(float3(gp*.25,0.));float as=saturate((a.b*1.1+m.b*.9-.86)*3.2);d=lerp(d*.92*(.72+.5*a.b),float3(.085,.085,.09),saturate(1.-as)*.55);}else d*=lerp(1.,bz,.5)*(.72+.28*mz);
   if(_SkKar>0.)d=lerp(d,float3(.78,.83,.90),_SkKar*step(.4,n.y)*.94);ao=lerp(saturate(.62+w.y*.5),1.,ust);yk=.03*pow(1.-saturate(dot(-vd,n)),3.);yl=4.;}
  if(_SkKar>0.)yk*=.5;
  float3 L=_SkGunesY.xyz;float nl=dot(n,L);nl=k==14?saturate(nl*.65+.35):saturate(nl);float3 gun=skGunes()*golge;
@@ -141,15 +146,21 @@ float4 frag(v2f i,fixed yuz:VFACE):SV_Target{
  float3 r=reflect(vd,n);if(yk>.004){if(k==5||k==6)r.y=abs(r.y);float3 ya=skYansi(r,yl);if(_Arac>.5||k==10||k==20)ya=skYanY(ya,w,r);if(_Arac>.5||k==5&&_SkIslak>0.)ya+=skLambaY(w,r);c=lerp(c,ya*f0*lerp(1.,ao,.6),saturate(yk));}
  if(spk>0.){float3 h=normalize(L-vd);float nh=saturate(dot(n,h));c+=gun*(spk*pow(nh,sg)*(k==6?1.:nl)+sp*pow(nh,24.)*nl);}
  return float4(lerp(skTon(c),sisR,i.w.w),1.);}
-ENDCG}
+ENDHLSL}
 Pass{Tags{"LightMode"="ShadowCaster"} Cull Off
-CGPROGRAM
+HLSLPROGRAM
 #pragma vertex vg
 #pragma fragment fg
-#pragma multi_compile_shadowcaster
-struct vs{V2F_SHADOW_CASTER;};
-struct ag{float4 vertex:POSITION;float4 normal:NORMAL;float4 color:COLOR;};
-vs vg(ag v){vs o;float3 w=mul(unity_ObjectToWorld,float4(v.vertex.xyz,1.)).xyz;if(_Arac<.5&&v.color.a>.002&&abs(v.normal.w*127.-14.)<.5)w=skEg(w,v.color.a*31.875,0.);float3 b=skBuk(w);v.vertex=mul(unity_WorldToObject,float4(b,1.));TRANSFER_SHADOW_CASTER_NORMALOFFSET(o)return o;}
-float4 fg(vs i):SV_Target{SHADOW_CASTER_FRAGMENT(i)}
-ENDCG}
+#include "Golge.hlsl"
+float4 vg(appdata v):SV_POSITION{float3 w;float3 b=golYer(v,w);return skGolgeYer(b,normalize(mul((float3x3)unity_ObjectToWorld,v.normal.xyz)));}
+float4 fg():SV_Target{return 0.;}
+ENDHLSL}
+// Yalnız derinlik: ortam gölgesi (SSAO) açıkken kullanılabilir
+Pass{Tags{"LightMode"="DepthOnly"} Cull [_Yuz] ColorMask R
+HLSLPROGRAM
+#pragma vertex vd
+#pragma fragment fd
+float4 vd(appdata v):SV_POSITION{tekerDon(v.vertex.xyz,v.normal.xyz,v.dingil);float3 w;return TransformWorldToHClip(golYer(v,w));}
+float4 fd(float4 p:SV_POSITION):SV_Target{return p.z;}
+ENDHLSL}
 }}

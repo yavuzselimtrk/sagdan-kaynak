@@ -17,7 +17,7 @@ public partial class Oyun{
  static readonly Bounds DEV=new(Vector3.zero,Vector3.one*4000);
  void GorselKur(){dunya=new GameObject("Dünya").transform;font=Resources.Load<Font>("Yazi/Overpass-Kalin");
   var k=Camera.main;if(!k){var g=new GameObject("Kamera");g.tag="MainCamera";k=g.AddComponent<Camera>();g.AddComponent<AudioListener>();}cam=k;kamT=k.transform;cam.clearFlags=CameraClearFlags.SolidColor;cam.nearClipPlane=.25f;cam.farClipPlane=2600;cam.allowHDR=false;cam.useOcclusionCulling=false;cam.cullingMask=~(1<<Vitrin.KAT);
-  gunes=new GameObject("Güneş").AddComponent<Light>();gunes.type=LightType.Directional;gunes.shadows=LightShadows.Soft;gunes.shadowStrength=1;gunes.shadowBias=.15f;gunes.shadowNormalBias=.7f;RenderSettings.fog=false;RenderSettings.ambientMode=AmbientMode.Flat;RenderSettings.ambientLight=Color.black;
+  gunes=new GameObject("Güneş").AddComponent<Light>();gunes.type=LightType.Directional;gunes.shadowStrength=1;UrpKur();RenderSettings.fog=false;RenderSettings.ambientMode=AmbientMode.Flat;RenderSettings.ambientLight=Color.black;
   YolKur();
   var so=GameObject.CreatePrimitive(PrimitiveType.Sphere);Destroy(so.GetComponent<Collider>());gok=so.transform;gok.name="Gökyüzü";gok.localScale=Vector3.one*2400;var gr=so.GetComponent<MeshRenderer>();gr.sharedMaterial=Depo.Gok;gr.shadowCastingMode=ShadowCastingMode.Off;gr.receiveShadows=false;
   for(int i=0;i<2;i++){ufukM[i]=new Material(Depo.DuzS);ufukM[i].renderQueue=1010+i;ufuk[i]=Basit("Ufuk",Depo.Diger["ufuk"+i],ufukM[i],dunya);ufuk[i].sharedMaterials=new[]{ufukM[i]};ufuk[i].localBounds=DEV;}
@@ -79,12 +79,12 @@ public partial class Oyun{
   fwOn=sea&&tmN&&HV!=2;if(fwOn&&(fwT-=dt)<0){fwT=.5f+R()*1.5f;foreach(var f in FW)if(f.l<=0){f.l=2.2f;f.x=(R()<.5f?-1:1)*(50+R()*150);f.y=55+R()*55;f.z=170+R()*170;f.r=16+R()*20;f.c=Hex(Sec(new[]{"#ff4a5a","#ffd24a","#5ad1ff","#8cff7a","#ff8ae0","#ffffff"}));if(st==Durum.Oyun)Ses.Gurultu(.1f,170,.7f,.5f);break;}}foreach(var f in FW)if(f.l>0)f.l-=dt;}
  void FisekCiz(){if(!fwOn)return;Vector3 r=kamT.right,u=kamT.up;foreach(var f in FW)if(f.l>0){float q=1-f.l/2.2f,e=1-(1-q)*(1-q)*(1-q);var c=f.c;c.a=Mathf.Max(0,1-q*q*1.05f);float h=(2.8f-q*1.6f)*.35f;var o=new Vector3(f.x,f.y-q*q*9,f.z);Color32 cc=c;foreach(var d in fwD)Kare4(o+d*(.5f+f.r*e),r*h,u*h,cc);}}
  /* ---------- grafik ayarı ---------- */
- // tek kademeli gölge haritası: boyu sabit, uzakta yumuşakça söner
+ // gölge haritası uzakta yumuşakça söner; yalnız "Yüksek" gölgede iki kademelidir
  float golgeUz;
  /// <summary>Garajda gölge haritası yalnız odayı kaplar: aynı harita çok daha keskin kenar verir.</summary>
- void GolgeAyar(float uz){golgeUz=uz;if(odaAcik&&Ga(A_GOL)>0)uz=18;bool v=uz>0,yum=odaAcik||kademe<2;int b=Ga(A_GOL)>2?4096:Ga(A_GOL)>1||odaAcik?2048:1024;QualitySettings.shadows=v?ShadowQuality.HardOnly:ShadowQuality.Disable;gunes.shadows=v?LightShadows.Hard:LightShadows.None;gunes.shadowCustomResolution=b;QualitySettings.shadowDistance=Mathf.Max(1,uz);QualitySettings.shadowCascades=1;Shader.SetGlobalVector(H_GOLU,new Vector4(uz*.78f,uz*.97f,1f/b,yum?1:0));}
+ void GolgeAyar(float uz){golgeUz=uz;if(odaAcik&&Ga(A_GOL)>0)uz=18;bool v=uz>0,yum=odaAcik||kademe<2;int b=Ga(A_GOL)>2?4096:Ga(A_GOL)>1||odaAcik?2048:1024;GolgeHat(v?uz:0,b,Ga(A_GOL)>2&&!odaAcik&&kademe<1?2:1,!yum?0:odaAcik||Ga(A_GOL)>2&&kademe<1?2:1);}
  // 1: kenar yumuşatma ve parıltı, 2: gölge ve ayrıntı kısılır, 3: gölge kalkar, trafik ve uzak parçalar azalır
- void Hafiflet(int k){if(k==1){if(son)son.enabled=false;sahneAA=1;if(golge)GolgeAyar(Mathf.Min(50,golgeUz));}else if(k==2){if(golge)GolgeAyar(Mathf.Min(38,golgeUz));Shader.SetGlobalFloat(H_DET,0);Depo.Aniso(2);}else{golge=false;GolgeAyar(0);seyrek=true;gorus=Mathf.Min(gorus,.8f);SetTime();}}
+ void Hafiflet(int k){if(k==1){Parilti(false);Cizim.Ortam(false);sahneAA=1;if(golge)GolgeAyar(Mathf.Min(50,golgeUz));}else if(k==2){if(golge)GolgeAyar(Mathf.Min(38,golgeUz));Shader.SetGlobalFloat(H_DET,0);Depo.Aniso(2);}else{golge=false;GolgeAyar(0);seyrek=true;gorus=Mathf.Min(gorus,.8f);SetTime();}}
  /* ---------- kare görüntüsü ---------- */
  public static readonly string[] KAM={"Takip","Yakın","Kaput","Tepeden","Yandan","Araç içi"};static readonly int[] KMI={0,1,3,4,5,2};float sL,sD=1;public float menuKay,menuKayX;bool ilk=true;public bool kapali;
  void Gorsel(float dt){bool mn=st==Durum.Menu,run=st==Durum.Oyun;Hayat(dt);if(D.saat=="akan"&&run){dayT=(dayT+dt/210)%1;if((dt2-=dt)<0){dt2=.8f;SetTime();}}Yerles();string zk=Yol.K(P.s);float kx=mn?0:Yol.KX(P.s);
@@ -97,7 +97,7 @@ public partial class Oyun{
   dark=Le(dark,zk=="tunel"?1:0,ilk?1:M1(dt*2.5f));Shader.SetGlobalFloat(G_[17],tm.s*SK_[HV]*(1-dark*.95f));Shader.SetGlobalFloat(G_[16],Le(tm.h*(HV==1?.95f:1),.62f,dark));var fc=Color.Lerp(cF,tF,dark*.8f);Shader.SetGlobalVector(G_[5],new Vector4(fc.r,fc.g,fc.b,1));Shader.SetGlobalFloat("_SkTun",dark);deniz=Le(deniz,zk is"kopru"or"sahil"?1:0,ilk?1:M1(dt*.8f));Shader.SetGlobalFloat("_SkDeniz",deniz);
   Kamera(dt,mn);acc=Le(acc,(P.v-lvv)/Mathf.Max(dt,.004f),M1(dt*6));lvv=P.v;var kp=kamT.position;float bas=Mathf.Max(0,kp.z);Yol.Bukum(P.s+bas,false);Shader.SetGlobalVectorArray(G_[18],Yol.N);Shader.SetGlobalVectorArray(G_[22],Yol.Z);Shader.SetGlobalFloat(G_[19],bas);Shader.SetGlobalFloat(G_[20],Mathf.Repeat(P.s,5120));Shader.SetGlobalFloat(G_[21],Time.time%2000);
   float ux=kp.x*.9f+Yol.X(430)*.6f,uy=Cl(Yol.Y(430)*.55f,-34,26)+(zk=="kopru"?-46:0);double hs=(P.s+Yol.Ds)%Harita.TUR;bool su=hs<46000||hs>168000;/* şehir ufku yalnız merkez kesimlerinde */for(int i=0;i<2;i++){ufuk[i].enabled=dark<.6f&&su;ufuk[i].transform.localPosition=new Vector3(ux,uy,i==0?640:560);}AynaCiz();gok.position=kp;pBrake.enabled=plB.gameObject.activeSelf&&(K.down||ab||st==Durum.Bitti);FxTick(dt);ParcaTick(dt);NeonTick();GarajTick(mn&&kapali);ilk=false;}
- float plX,deniz,motE;Son son;
+ float plX,deniz,motE;
  void Kay(float k,float kx=0){cam.ResetProjectionMatrix();if(k!=0||kx!=0){var m=cam.projectionMatrix;m[1,2]=-2*k;m[0,2]=2*kx;cam.projectionMatrix=m;}}
  void Kamera(float dt,bool mn){float w_=Screen.width,h_=Screen.height;bool nar=w_/h_<.8f,gz=true;float fov=fovT>0?fovT:cam.fieldOfView,kay=0;cam.aspect=w_/h_;var tr=kamT;
   bool tg=!(mn&&kapali);if(kok.gameObject.activeSelf!=tg)kok.gameObject.SetActive(tg);if(!tg)fov=GarajKam(dt,nar,out kay);else if(mn){orb+=dt;float a=.5f+Mathf.Sin(orb*.18f)*.12f,r=(pv.moto?4.6f:4.9f+pv.L*.62f)*(nar?1.5f:1);var cp=new Vector3(P.x-Mathf.Sin(a)*r,1.75f,-Mathf.Cos(a)*r);tr.position=ilk?cp:Vector3.Lerp(tr.position,cp,1-Mathf.Exp(-5*dt));tr.LookAt(new Vector3(P.x,.72f,0));fov=nar?62:50;kay=menuKay;}
