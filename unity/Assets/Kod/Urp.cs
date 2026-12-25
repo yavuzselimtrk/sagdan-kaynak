@@ -17,12 +17,12 @@ public partial class Oyun{
   // sahne dokuya çizildiği için ekrana çizen bir kamera kalmaz; URP arayüzü ancak böyle bir kamerayla çizer
   ekranK=new GameObject("Ekran kamerası").AddComponent<Camera>();ekranK.cullingMask=0;ekranK.clearFlags=CameraClearFlags.SolidColor;ekranK.backgroundColor=Color.black;ekranK.depth=50;ekranK.allowHDR=ekranK.allowMSAA=ekranK.useOcclusionCulling=false;Cizim.Yalin(ekranK);
   sonP=ScriptableObject.CreateInstance<VolumeProfile>();var b=sonP.Add<Bloom>();b.threshold.Override(1);b.intensity.Override(.55f);b.scatter.Override(.62f);b.downscale.Override(BloomDownscaleMode.Quarter);b.maxIterations.Override(4);
-  var v=sonP.Add<Vignette>();v.intensity.Override(.22f);v.smoothness.Override(.45f);sonP.Add<ColorAdjustments>().saturation.Override(6);
+  var v=sonP.Add<Vignette>();v.intensity.Override(.22f);v.smoothness.Override(.45f);sonP.Add<ColorAdjustments>().saturation.Override(3);
   var o=new GameObject("Son görüntü").AddComponent<Volume>();o.isGlobal=true;o.sharedProfile=sonP;}
  /// <summary>Işık parlaması: sahne geniş aralıklı dokuya çizilir, yalnız beyazı aşan ışıklar hâle yapar.</summary>
  void Parilti(bool a){cam.GetUniversalAdditionalCameraData().renderPostProcessing=a;cam.allowHDR=a;Shader.SetGlobalFloat(H_HDR,a?1:0);}
  /// <summary>Gölge haritası. İki kademede harita ikiye bölünür: yakın yarı çok daha keskindir.</summary>
- void GolgeHat(float uz,int boy,int kademeN,int yumusak){bool v=uz>0;gunes.shadows=v?LightShadows.Hard:LightShadows.None;Shader.SetGlobalVector(H_GOLU,v?new Vector4(uz*.78f,uz*.97f,yumusak,kademeN):Vector4.zero);Shader.SetGlobalVector(H_GOLB,new Vector4(1f/boy,(kademeN==2?2f:1f)/boy,0,0));
+ void GolgeHat(float uz,int boy,int kademeN,int yumusak){bool v=uz>0;gunes.shadows=v?LightShadows.Hard:LightShadows.None;Shader.SetGlobalVector(H_GOLU,v?new Vector4(uz*.78f,uz*.97f,yumusak,kademeN):Vector4.zero);Shader.SetGlobalVector(H_GOLB,new Vector4(1f/boy,(kademeN==2?2f:1f)/boy,(kademeN==2?4f:2f)/boy,0));
   var h=Cizim.Ayar;if(!h)return;h.shadowDistance=Mathf.Max(1,uz);h.mainLightShadowmapResolution=boy;h.shadowCascadeCount=kademeN;h.cascade2Split=.22f;}
  /// <summary>Araç içi kamerası ana kameranın üstüne çizilir.</summary>
  void KokpitBagla(){var d=koK.GetUniversalAdditionalCameraData();d.renderType=CameraRenderType.Overlay;d.renderShadows=d.renderPostProcessing=false;d.volumeLayerMask=0;cam.GetUniversalAdditionalCameraData().cameraStack.Add(koK);}
