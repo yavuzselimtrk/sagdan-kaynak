@@ -26,7 +26,14 @@ public class GorevTanim{public readonly string k,m;public readonly int[] n;publi
  static Kayit Oku(string ad){try{var s=PlayerPrefs.GetString(ad,"");return s.Length<2?null:JsonUtility.FromJson<Kayit>(s);}catch(Exception){return null;}}
  /// <summary>Kayıt bozuksa bir önceki açılıştaki yedeğe döner; eksik ya da geçersiz alanları onarır.</summary>
  public static void Yukle(){D=Oku(AD);if(D!=null){PlayerPrefs.SetString(YEDEK,PlayerPrefs.GetString(AD));}else D=Oku(YEDEK)??new Kayit();D.Onar();}
- void Onar(){Oyun.AyarOnar(this);tuslar??=new();if(fx==null||fx.Length!=9)fx=new bool[9];garaj??=new();parca??=new();gel??=new();gorev??=new();rekor??=new();gor??=new();islem??=new();yakalanma??=new();korna??="";foreach(var k in new[]{"poyraz","sehir","emektar","naked"})if(!garaj.Contains(k))garaj.Add(k);if(!garaj.Contains(arac))arac="poyraz";para=Mathf.Max(0,para);elmas=Mathf.Max(0,elmas);gel.RemoveAll(y=>y==null||y.k==null);foreach(var y in gel){if(y.u==null||y.u.Length!=8)Array.Resize(ref y.u,8);for(int i=0;i<8;i++)y.u[i]=Mathf.Clamp(y.u[i],0,5);}gor.RemoveAll(g=>g==null||g.k==null||g.d==null);if(!ColorUtility.TryParseHtmlString(renk??"",out _))renk="#c9262c";}
+ /// <summary>Oyundan kaldırılan araçlar için bu açılışta geri verilen para ve elmas; menüde bir kez söylenir.</summary>
+ public static int IadePara,IadeElmas,IadeArac;
+ /// <summary>Kaldırılan araçları kayıttan siler; satın alınmışsa aracın ve geliştirmelerinin bedelini geri verir. Alınan parçalar bütün araçlarda geçerli olduğu için kalır.</summary>
+ void EskiAraclar(){IadePara=IadeElmas=IadeArac=0;foreach(var e in Tablo.Kalkan){if(garaj.RemoveAll(k=>k==e.Key)==0)continue;IadeArac++;IadePara+=e.Value;var y=gel.Find(x=>x.k==e.Key);if(y!=null)for(int i=0;i<8;i++)for(int s=0;s<y.u[i];s++)if(s<4)IadePara+=Arayuz.UFiyat(s);else IadeElmas+=Arayuz.UELM[i];}
+  para=(int)Math.Min(int.MaxValue,(long)para+IadePara);elmas+=IadeElmas;
+  gel.RemoveAll(x=>Tablo.Kalkan.ContainsKey(x.k));gor.RemoveAll(x=>Tablo.Kalkan.ContainsKey(x.k));yakalanma.RemoveAll(x=>x==null||x.k==null||Tablo.Kalkan.ContainsKey(x.k));
+  if(arac is"chop"or"kasir")arac="naked";}
+ void Onar(){Oyun.AyarOnar(this);tuslar??=new();if(fx==null||fx.Length!=9)fx=new bool[9];garaj??=new();parca??=new();gel??=new();gorev??=new();rekor??=new();gor??=new();islem??=new();yakalanma??=new();korna??="";foreach(var k in new[]{"poyraz","sehir","emektar","naked"})if(!garaj.Contains(k))garaj.Add(k);para=Mathf.Max(0,para);elmas=Mathf.Max(0,elmas);gel.RemoveAll(y=>y==null||y.k==null);foreach(var y in gel){if(y.u==null||y.u.Length!=8)Array.Resize(ref y.u,8);for(int i=0;i<8;i++)y.u[i]=Mathf.Clamp(y.u[i],0,5);}gor.RemoveAll(g=>g==null||g.k==null||g.d==null);EskiAraclar();if(!garaj.Contains(arac))arac="poyraz";if(!ColorUtility.TryParseHtmlString(renk??"",out _))renk="#c9262c";}
  public static void Yaz(){PlayerPrefs.SetString(AD,JsonUtility.ToJson(D));PlayerPrefs.Save();}
  public Gorunum Gor(string k){var g=gor.Find(x=>x.k==k);if(g==null){g=new Gorunum{k=k};gor.Add(g);}return g;}
  public int[] Gel(string k){var y=gel.Find(x=>x.k==k);if(y==null){y=new Yukseltme{k=k};gel.Add(y);}return y.u;}

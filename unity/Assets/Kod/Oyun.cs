@@ -21,23 +21,23 @@ public partial class Oyun:MonoBehaviour{
  public void Pop(string a,string b="",float s=1.1f){ui.Pop(a,b);popT=s;}public void Say(string a,float s=2.6f){ui.Soyle(a);sayT=s;}
  IEnumerator Start(){I=this;QualitySettings.maxQueuedFrames=2;Titresim.KenarSerbest();Screen.sleepTimeout=SleepTimeout.NeverSleep;Kayit.Yukle();gameObject.AddComponent<Ses>();ui=gameObject.AddComponent<Arayuz>();ui.Hazirla();ui.Yukleniyor(0);yield return null;
   foreach(var q in Depo.Yukle()){yuk=q;ui.Yukleniyor(q);yield return null;}
-  GorselKur();TrafikKur();ModKur();GorevDoldur();Grafik();SetTime();SetCar();AracKur(D.arac);yield return Isit();Menu();SesAyar();}
+  GorselKur();TrafikKur();ModKur();GorevDoldur();Grafik();SetTime();SetCar();AracKur(D.arac);yield return Isit();Menu();SesAyar();ui.IadeBildir();}
  public void SesAyar(){Ses.Ana=D.ses;Ses.Muzik=D.muzik*.5f;Ses.Istasyon=D.istasyon;}
  public void SetCar(){var c=AracBilgi.Bul(D.arac);var u=D.Gel(D.arac);P.b=c;P.a=c.a*(1+.09f*u[0]+.035f*u[5]);P.vm=c.v*(1+.045f*u[0]);P.br=17*(1+.12f*u[1]+.03f*u[5]);P.g=c.g*(1+.06f*u[2]+.035f*u[4]);P.hpk=c.hp*(1-.13f*u[7]);P.tb=u[3];P.el=u[6];Ses.KornaTuru(D.korna==""?"std":D.korna);}
  void Sifirla(float s,float x){P.s=s;P.x=x;P.v=P.vx=P.st=P.yaw=P.sl=P.sy=P.yr=P.ax=P.wt=P.rv=P.nd=P.nv=P.rp=P.sh=P.inv=P.y=P.vy=P.at=P.pi=P.roll=0;P.gr=0;P.hp=1;P.bo=.35f;KaymaSil();TrafikSifirla();}
- public void Menu(){st=Durum.Menu;K.Sil();foreach(var d in DB)d.Kapat();CopKapat();PolSifirla();pvk=1;slow=0;SetCar();AracKur(D.arac);MotoSifirla();MenuYer();D.hava=Mathf.Clamp(D.hava,0,4);hvn=0;SetTime();popT=sayT=0;ui.Goster("oyna");Kayit.Yaz();}
+ public void Menu(){st=Durum.Menu;K.Sil();foreach(var d in DB)d.Kapat();VarisSil();CopKapat();PolSifirla();pvk=1;slow=0;SetCar();AracKur(D.arac);MotoSifirla();MenuYer();D.hava=Mathf.Clamp(D.hava,0,4);hvn=0;SetTime();popT=sayT=0;ui.Goster("oyna");Kayit.Yaz();}
  public void MenuYer(){Yol.Ds=Yol.ZN[D.semt].s*40.0;float s=360;for(int i=0;i<16&&!Yol.Omuz(s);i++)s-=20;Sifirla(s,Mathf.Min(8.25f,Yol.Sag(s)-pvw-.2f));}
  public void Basla(string m){mode=m;st=Durum.Oyun;K.Sil();SetCar();AracKur(D.arac);GR=FX(moon)?.2f:1;pvk=FX(dev)?1.7f:1;pvw=pv.w*pvk;pvL=pv.L*pvk;pl.localScale=Vector3.one*pvk;var z=Yol.ZN[D.semt];
   t=sc=cash=ct=km=shake=slow=horn=us=cln=evt=wtMax=oc=0;combo=nm=kay=fin=cr=emn=hur=tas=chMax=0;em=0;ab=false;uw=false;uwn=0;mu=1;pt="";slw=false;slh=0;cnt=0;wnd=false;dyn=22;hvn=0;arm=false;bomb=0;fareVar=false;wed=20+R()*25;mel=0;lg=0;sq=false;vr=false;cn=0;ptT=12;chT=25+R()*25;
-  Yol.Ds=z.s*40.0;Sifirla(45,1.7f);foreach(var d in DB)d.Kapat();CopKapat();PolSifirla();MotoSifirla();if(D.hava==4)SetTime();YamaSifirla();IzSil();YolSifirla();zi=Yol.At(P.s).i;s0=P.s;time=Mathf.Max(58,Mathf.Round(Yol.Kalan(P.s)/26)+8);cd=3.2f;P.v=0;eds=P.s+700;edsOk=1;if(m=="kaos")time=90;
+  Yol.Ds=z.s*40.0;Sifirla(45,1.7f);VarisSil();if(m=="mesai")MesaiKur();foreach(var d in DB)d.Kapat();CopKapat();PolSifirla();MotoSifirla();if(D.hava==4)SetTime();YamaSifirla();IzSil();YolSifirla();zi=Yol.At(P.s).i;s0=P.s;time=m=="mesai"?MesaiSure():Mathf.Max(58,Mathf.Round(Yol.Kalan(P.s)/26)+8);cd=3.2f;P.v=0;eds=P.s+700;edsOk=1;if(m=="kaos")time=90;
   if(m=="yaris")YarisKur();foreach(var q in T)if(Mathf.Abs(q.s-P.s)<60)Dogur(q,120,430);ui.Goster("hud");
-  Say(m switch{"mesai"=>"Patron aradı, masanı soruyor. Bas!","sonsuz"=>"Yol senin. Kaportaya dikkat.","polis"=>"İleride devriye var. 110’u geçersen peşine takılır.","kaos"=>"90 saniye! Ne kadar hurda, o kadar para.","bomba"=>"Arabada hız bombası var. 80’in altına düşme!","yolcu"=>"Işıklı halkada bekleyen yolcuyu al.",_=>"5 kilometre. İlk üçe ödül var."},3.5f);}
+  Say(m switch{"mesai"=>"Patron saatine bakıyor! İş yeri "+Yakl(vrS-P.s)+" ileride, sağda.","sonsuz"=>"Yol senin. Kaportaya dikkat.","polis"=>"İleride devriye var. 110’u geçersen peşine takılır.","kaos"=>"90 saniye! Ne kadar hurda, o kadar para.","bomba"=>"Arabada hız bombası var. 80’in altına düşme!","yolcu"=>"Işıklı halkada bekleyen yolcuyu al.",_=>"5 kilometre. İlk üçe ödül var."},3.5f);}
  public void MolaVer(){if(st!=Durum.Oyun)return;st=Durum.Mola;K.Sil();SesKes();ui.Goster("mola");}
  public void Devam(){if(st!=Durum.Mola)return;st=Durum.Oyun;Kayit.Yaz();ui.Goster("hud");}
  void OnApplicationPause(bool p){if(p&&st!=Durum.Yukleniyor){MolaVer();Kayit.Yaz();}}
  void OnApplicationFocus(bool f){if(!f&&!Application.isEditor)MolaVer();}
  public string bitB,bitA;public bool bitRekor;public int bitKazanc,bitSira;Coroutine bitC;
- public void Over(string h,string p,int win=0){if(st!=Durum.Oyun)return;st=Durum.Bitti;int[] od={0,6000,3500,2000,600,300,100};int prize=mode=="yaris"&&win>0?od[Mathf.Min(win,6)]:0,s=Mathf.RoundToInt(sc);bitKazanc=Mathf.Max(0,Mathf.RoundToInt((s/9f+cash+prize)*(FX(turbo)||FX(olmez)||FX(dev)?.5f:1)*(D.parca.Contains("vip:para")?1.5f:1)));D.para+=bitKazanc;if(mode=="yaris"&&win>0&&win<4)Ev("yaris");XpEkle(Mathf.RoundToInt(s/25f)+Mathf.RoundToInt(km/40));bitRekor=s>D.Rek(mode);if(bitRekor)D.RekYaz(mode,s);Kayit.Yaz();bitB=h;bitA=p;bitSira=win;K.Sil();if(bitC!=null)StopCoroutine(bitC);bitC=StartCoroutine(BitGoster(P.hp<=0?3.2f:.9f));CopKapat();}
+ public void Over(string h,string p,int win=0){if(st!=Durum.Oyun)return;st=Durum.Bitti;int[] od={0,6000,3500,2000,600,300,100};int prize=mode=="yaris"&&win>0?od[Mathf.Min(win,6)]:0,s=Mathf.RoundToInt(sc);bitKazanc=Mathf.Max(0,Mathf.RoundToInt((s/9f+cash+prize)*(FX(turbo)||FX(olmez)||FX(dev)?.5f:1)*(D.parca.Contains("vip:para")?1.5f:1)));D.para+=bitKazanc;if(mode=="yaris"&&win>0&&win<4)Ev("yaris");XpEkle(Mathf.RoundToInt(s/25f)+Mathf.RoundToInt(km/40));bitRekor=s>D.Rek(mode);if(bitRekor)D.RekYaz(mode,s);Kayit.Yaz();bitB=h;bitA=p;bitSira=win;K.Sil();if(bitC!=null)StopCoroutine(bitC);bitC=StartCoroutine(BitGoster(P.hp<=0?3.2f:vrs==3?3.4f:.9f));CopKapat();}
  IEnumerator BitGoster(float s){yield return new WaitForSecondsRealtime(s);if(st==Durum.Bitti)ui.Goster("bitti");}
  public void Titret(){if(D.titresim)Titresim.Kisa(70);}
  /* ---------- çarpışma ---------- */
@@ -52,7 +52,7 @@ public partial class Oyun:MonoBehaviour{
  static readonly string[] YEL={"Uçsam uçacağım abi!","Nereye geçeyim kardeşim?","Acelen varsa dün çıksaydın!","Basma şu kornaya!","Önüm dolu, görmüyor musun?"},YOK={"Geç abicim geç.","Tamam tamam, yol senin.","Buyur geç, hayırlı işler."};
  static readonly float[] GT={.19f,.33f,.49f,.66f,.84f,1.04f},GE={1.05f};bool vtOn;
  /* ---------- bir sürüş adımı ---------- */
- void Oyna(float dt){var c=P.b;t+=dt;if(cd>0){cd-=dt;int n=Mathf.CeilToInt(cd-.2f);if(n!=cn&&n>0){Pop(n.ToString());Ses.Ding(440);}if(n<=0&&cn>0){Pop("Bas gaza!");Ses.Ding(880);}cn=n;if(n>0){foreach(var r in RV)r.v=0;P.v=0;return;}}
+ void Oyna(float dt){var c=P.b;t+=dt;if(cd>0){cd-=dt;int n=Mathf.CeilToInt(cd-.2f);if(n!=cn&&n>0){Pop(n.ToString());Ses.Ding(440);}if(n<=0&&cn>0){Pop("Bas gaza!");Ses.Ding(880);}cn=n;if(n>0){foreach(var r in RV)r.v=0;P.v=0;return;}}if(vrs==2){ParkAdim(dt);return;}
   bool dur=ab||P.fall>0,oto=D.otoGaz&&!K.down,gas=(K.up||oto)&&!dur,bo=K.boost&&P.bo>0&&P.v>5;if(bo){if(!FX(turbo))P.bo=Mathf.Max(0,P.bo-dt*.26f*(1-.1f*P.tb));if(R()<dt*40)Puff(P.x+(R()-.5f)*pvw,.3f,P.s-pvL/2-.8f,C_gri,(R()-.5f)*2,.4f,P.v-5,.4f,.1f,1.1f);}
   float vm=P.vm*(bo?1.22f:1);var G=c.ev?GE:GT;P.gr=Mathf.Clamp(P.gr,0,G.Length-1);P.sh=Mathf.Max(0,P.sh-dt);float Rq(int g)=>P.v/(P.vm*G[g]);
   void Vites(int d){int g=P.gr+d;if(g<0||g>=G.Length||P.sh>.04f||d<0&&Rq(g)>1.08f)return;P.gr=g;P.sh=d>0?.16f:.1f;if(d>0&&(gas||bo)){if(P.rp>.8f){Ses.Gurultu(.3f,500,.12f);flB=1.15f;}}}
@@ -71,15 +71,15 @@ public partial class Oyun:MonoBehaviour{
   if(us>.45f&&v_>14&&!uw&&++uwn<4){uw=true;Say(pv.moto?"Viraja hızlı girdin, dik tut ve frenle":"Viraja hızlı girdin, gazı kes",1.5f);}if(us<.1f)uw=false;
   if((uwT-=dt)<0){uwT=.12f;float m=0;for(int i=1;i<8;i++)m=Mathf.Max(m,Mathf.Abs(Yol.KX(P.s+v_*i*.4f)));vr=v_>13&&m*2*v_*v_>(pv.moto?Mathf.Min(cap,9.8f*Mathf.Tan(pv.lm))*.82f:cap*.62f);}
   Tutus(dt,gas,bo);if(st!=Durum.Oyun)return;if(pv.moto){MotoPlay(dt,gas||bo);if(st!=Durum.Oyun)return;}
-  YanOlcu();float lo=Yol.Sol(P.s)+yEn,hi=Yol.SagO(P.s)-yEn;if(P.x>hi&&P.x<Yol.Sag(P.s)-yEn+.3f&&Yol.CikisAgzi(P.s)){float n=Mathf.Max(hi,P.x-7*dt);P.vx=Mathf.Min(P.vx,0);P.x=n;hi=n;}if((P.x<lo||P.x>hi)&&P.y>1.1f)P.x=Cl(P.x,lo,hi);else if(P.x<lo||P.x>hi){float s=P.x<lo?-1:1;P.x=s<0?lo:hi;if(Mathf.Abs(P.vx)>(pv.moto?6.8f:3.5f)&&P.inv<=0){Crash(Mathf.Abs(P.vx)*1.1f,null,s<0?'L':'R');P.inv=.5f;}P.vx*=-.35f;P.v*=1-dt*.9f;if(kayar)ky.r=Le(ky.r,-Sg(ky.psi)*1.4f,.5f);if(P.v>8&&R()<dt*60)Puff(P.x+s*yEn,.5f,P.s+R()*2,C_kiv,(R()-.5f)*2,2,P.v*.7f,.3f,.1f);}
+  YanOlcu();float lo=Yol.Sol(P.s)+yEn,hi=(Varis.Ek(P.s+Yol.Ds)>0?SagK(P.s):Yol.SagO(P.s))-yEn;if(P.x>hi&&P.x<Yol.Sag(P.s)-yEn+.3f&&Yol.CikisAgzi(P.s)){float n=Mathf.Max(hi,P.x-7*dt);P.vx=Mathf.Min(P.vx,0);P.x=n;hi=n;}if((P.x<lo||P.x>hi)&&P.y>1.1f)P.x=Cl(P.x,lo,hi);else if(P.x<lo||P.x>hi){float s=P.x<lo?-1:1;P.x=s<0?lo:hi;if(Mathf.Abs(P.vx)>(pv.moto?6.8f:3.5f)&&P.inv<=0){Crash(Mathf.Abs(P.vx)*1.1f,null,s<0?'L':'R');P.inv=.5f;}P.vx*=-.35f;P.v*=1-dt*.9f;if(kayar)ky.r=Le(ky.r,-Sg(ky.psi)*1.4f,.5f);if(P.v>8&&R()<dt*60)Puff(P.x+s*yEn,.5f,P.s+R()*2,C_kiv,(R()-.5f)*2,2,P.v*.7f,.3f,.1f);}
   P.s+=P.v*dt;km+=P.v*dt;cln+=P.v*dt;if((evt+=P.v*dt)>100){Ev("km",evt/1000);evt=0;Ev("temiz",cln/1000,true);Ev("hiz",Mathf.Round(P.v*3.6f),true);}P.inv-=dt;if(!OnEm())sc+=P.v*dt*(1+Mathf.Max(0,P.v-25)*.04f);
   TickFun(dt);TickRoad(dt);Temas();if(st!=Durum.Oyun)return;if((ct-=dt)<0)combo=0;
   horn-=dt;if(K.horn&&horn<=0){horn=1.1f;HornFx();Arac b=null;float bd=38;foreach(var o in act){float d=o.s-P.s;if(d>0&&d<bd&&Mathf.Abs(o.x-P.x)<1.8f&&!o.dead&&o.hit<=0){b=o;bd=d;}}if(b!=null){if(R()<.68f){b.ask=true;b.vt*=1.1f;if(R()<.4f)Say(Sec(YOK));}else Say(Sec(YEL));}}
   if(mode=="polis")eds=P.s+900;float ed=eds-P.s;if(ed<300&&edsOk==1){edsOk=2;Say("300 m sonra EDS: 130’u geçme, emniyet şeridine girme");}
-  if(ed<0){bool sh=OnEm();int f=sh?400:P.v*3.6f>130?250:0;if(f>0){ui.Flas(.85f);cash-=f;if(FX(polisF)&&R()<.6f)CopGo();Say((sh?"Emniyet şeridi":"Hız")+" cezası: ₺"+f);Ses.Ding(300,220);}else if(edsOk==2){cash+=60;Say("EDS temiz geçildi: +₺60",1.5f);}eds=P.s+900+R()*900;while(Yol.K(eds)=="tunel")eds+=400;edsOk=1;}
+  if(ed<0){bool sh=OnEm();int f=sh?400:P.v*3.6f>130?250:0;if(f>0){ui.Flas(.85f);cash-=f;if(FX(polisF)&&R()<.6f)CopGo();Say((sh?"Emniyet şeridi":"Hız")+" cezası: ₺"+f);Ses.Ding(300,220);}else if(edsOk==2){cash+=60;Say("EDS temiz geçildi: +₺60",1.5f);}eds=P.s+900+R()*900;while(Yol.K(eds)=="tunel"||VarisYakin(eds))eds+=400;edsOk=1;}
   Topla(dt);
-  var z=Yol.At(P.s);if(z.i!=zi){zi=z.i;Ev("semt");if(mode=="mesai"){int b=Mathf.RoundToInt(z.z.len*40/Mathf.Min(54,23+km/1000*.9f));time+=b;sc+=500;Pop(z.z.n,$"+{b} saniye");}else Pop(z.z.n);Ses.Ding(523,659,784);}
-  ModTick(dt);if(st!=Durum.Oyun)return;if(mode=="mesai"){time-=dt;if(time<=0){time=0;Over("Mesai başladı","Patron kapıda saatine bakıyor.");}}
+  var z=Yol.At(P.s);if(z.i!=zi){zi=z.i;Ev("semt");if(mode=="mesai"){sc+=500;Pop(z.z.n,"+500");}else Pop(z.z.n);Ses.Ding(523,659,784);}
+  ModTick(dt);if(st!=Durum.Oyun)return;
   if(mode=="yaris"){float L=s0+5000;foreach(var r in RV)if(r.fin==0&&r.s>=L)r.fin=++fin;if(P.s>=L){int p=fin+1;Over(p==1?"Birinci geldin":p+". bitirdin",p<4?"Ödül cebinde, çaylar senden.":"Trafik vardı dersin.",p);}}}
  /* oyuncunun trafikle teması ve kıl payı geçişler */
  void Temas(){for(int n=0;n<act.Count;n++){var o=act[n];if(st!=Durum.Oyun)return;if(P.y>o.v_.r*.7f+o.ay){o.pd=o.s-P.s;continue;}float d=o.s-P.s,dx=o.x-P.x,ol=o.L/2+yBoy,ow=o.w+yEn;
@@ -115,6 +115,8 @@ public static class Titresim{
  public static void Kisa(long ms){}public static void KenarSerbest(){}
 #endif
  // Unity'nin titreşim iznini bildirime eklemesi için
+#if UNITY_ANDROID
  static void Izin()=>Handheld.Vibrate();
+#endif
 }
 }

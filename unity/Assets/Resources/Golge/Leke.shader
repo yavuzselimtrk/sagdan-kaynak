@@ -1,17 +1,20 @@
 // Yoldaki su, buz, yağ, kum ve çamur lekesi. Kenar gürültüyle dağılır; yağda gökkuşağı zar, suda gök yansır.
 Shader "SK/Leke"{
 Properties{_Renk("Renk",Color)=(.2,.2,.2,1) _Tur("0 su 1 buz 2 yağ 3 kum 4 çamur",Float)=0}
-SubShader{Tags{"Queue"="Transparent-110" "RenderType"="Transparent" "DisableBatching"="True"}
+SubShader{Tags{"RenderPipeline"="UniversalPipeline" "Queue"="Transparent-110" "RenderType"="Transparent" "DisableBatching"="True"}
 Pass{Blend SrcAlpha OneMinusSrcAlpha ZWrite Off Cull Off Offset -1,-1
-CGPROGRAM
+HLSLPROGRAM
 #pragma target 3.0
 #pragma vertex vert
 #pragma fragment frag
-#include "Ortak.cginc"
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+CBUFFER_START(UnityPerMaterial)
 float4 _Renk;float _Tur;
+CBUFFER_END
+#include "Ortak.hlsl"
 struct a{float4 vertex:POSITION;float2 uv:TEXCOORD0;};
 struct v2f{float4 pos:SV_POSITION;float4 p:TEXCOORD0;float3 g:TEXCOORD1;float4 w:TEXCOORD2;};
-v2f vert(a v){v2f o;float3 w=mul(unity_ObjectToWorld,float4(v.vertex.xyz,1.)).xyz,b=skBuk(w);o.pos=UnityWorldToClipPos(b);o.g=b-_WorldSpaceCameraPos;
+v2f vert(a v){v2f o;float3 w=mul(unity_ObjectToWorld,float4(v.vertex.xyz,1.)).xyz,b=skBuk(w);o.pos=TransformWorldToHClip(b);o.g=b-_WorldSpaceCameraPos;
  // desen leke merkezine bağlı: yol akarken kaymaz
  float3 m=float3(unity_ObjectToWorld._m03,0.,unity_ObjectToWorld._m23);o.p=float4(v.vertex.xz,w.xz-m.xz);o.w=float4(w.x,w.z,v.uv.x,skSisK(b));return o;}
 float4 frag(v2f i):SV_Target{float2 p=i.p.xy,q=i.p.zw,t=i.w.zz*float2(1.,1.7);float uz=length(i.g);float3 vd=i.g/uz;
@@ -31,4 +34,4 @@ float4 frag(v2f i):SV_Target{float2 p=i.p.xy,q=i.p.zw,t=i.w.zz*float2(1.,1.7);fl
   float3 hv=normalize(_SkGunesY.xyz-vd);k+=skGunes()*pow(saturate(dot(n,hv)),buz?120.:420.)*(buz?.5:1.6);}
  else{float tn=uz<26.?nn(q*38.)*.5+nn(q*85.)*.3:.4;k=alb*(.62+.75*tn)*(.8+.4*ku)*(ort+gun);a*=.90*saturate(.35+kal+tn*.5);if(_Tur>3.5)k+=skYansi(reflect(vd,normalize(n+float3(0.,2.,0.))),4.)*.035*bu;}
  return float4(lerp(skTon(k),skSisR(vd),i.w.w),a);}
-ENDCG}}}
+ENDHLSL}}}

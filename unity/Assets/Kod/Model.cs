@@ -62,11 +62,11 @@ public class Govde{
 }
 public static class Depo{
  public static readonly Dictionary<string,AracModel> Oyuncu=new(),Trafik=new();public static readonly Dictionary<string,Mesh> Diger=new();
- public static Material Dunya,Arac,Saydam,Isik,Parca,Gok,Yaprak,Urun;public static Shader YaziS,DuzS,AlevS,SonS;
+ public static Material Dunya,Arac,Saydam,Isik,Parca,Gok,Yaprak,Urun;public static Shader YaziS,DuzS,AlevS;
  public static string Yazi(BinaryReader r){int n=r.ReadInt32();return Encoding.UTF8.GetString(r.ReadBytes(n));}
  static BinaryReader Ac(string n){var t=Resources.Load<TextAsset>("Veri/"+n);var b=t.bytes;Resources.UnloadAsset(t);return new BinaryReader(new MemoryStream(b));}
  static Shader S(string n)=>Resources.Load<Shader>("Golge/"+n);
- public static void Malzeme(){Dunya=new Material(S("Dunya"));Arac=new Material(Dunya);Arac.SetFloat("_Arac",1);Arac.SetFloat("_Yuz",0);Saydam=new Material(S("Saydam"));Isik=new Material(Saydam);Isik.SetFloat("_Hep",1);Parca=new Material(S("Parca"));Gok=new Material(S("Gokyuzu"));YaziS=S("Yazi");Urun=new Material(S("Urun"));DuzS=S("Duz");AlevS=S("Alev");SonS=S("Son");Yaprak=new Material(S("Yaprak"));Shader.SetGlobalTexture("_SkYuzey",Resources.Load<Texture2DArray>("Doku/yuzey"));Shader.SetGlobalTexture("_SkBulut",Resources.Load<Texture2D>("Doku/bulut"));Shader.SetGlobalTexture("_SkYaprak",Resources.Load<Texture2D>("Doku/yaprak"));}
+ public static void Malzeme(){Dunya=new Material(S("Dunya"));Arac=new Material(Dunya);Arac.SetFloat("_Arac",1);Arac.SetFloat("_Yuz",0);Saydam=new Material(S("Saydam"));Isik=new Material(Saydam);Isik.SetFloat("_Hep",1);Parca=new Material(S("Parca"));Gok=new Material(S("Gokyuzu"));YaziS=S("Yazi");Urun=new Material(S("Urun"));DuzS=S("Duz");AlevS=S("Alev");Yaprak=new Material(S("Yaprak"));Shader.SetGlobalTexture("_SkYuzey",Resources.Load<Texture2DArray>("Doku/yuzey"));Shader.SetGlobalTexture("_SkBulut",Resources.Load<Texture2D>("Doku/bulut"));Shader.SetGlobalTexture("_SkYaprak",Resources.Load<Texture2D>("Doku/yaprak"));}
  /// <summary>Modelleri kare kare yükler; her adımda ilerleme döner.</summary>
  public static IEnumerable<float> Yukle(){Malzeme();yield return .02f;
   {var a=Resources.Load<TextAsset>("Veri/rota");var b=Resources.Load<TextAsset>("Veri/cevre");var g=Resources.Load<TextAsset>("Veri/baglanti");Harita.Yukle(a.bytes,b.bytes,g?g.bytes:null);Resources.UnloadAsset(a);if(g)Resources.UnloadAsset(g);Resources.UnloadAsset(b);}yield return .1f;

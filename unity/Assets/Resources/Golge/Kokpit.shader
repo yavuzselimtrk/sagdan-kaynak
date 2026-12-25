@@ -1,23 +1,27 @@
 // Araç içi: kendi katmanında, ayrı kamerayla çizilir. Renk alfası = malzeme * 8. Güneş yalnız cam açıklıklarından girer.
 Shader "SK/Kokpit"{
-Properties{_Boya("Kaporta",Color)=(1,1,1,1) _Olcu("Tavan y, bel y, ön cam üst z, yarım en",Vector)=(1.4,1,.2,.9) _Goz("Gösterge yeri, ışığı",Vector)=(0,1,0,0) _Isik("Gösterge rengi",Color)=(1,.6,.3,1) _Acik("Üstü açık",Float)=0 _AynaVar("Ayna",Float)=0 _Ayna("Ayna görüntüsü",2D)="black"{}}
-SubShader{Tags{"RenderType"="Opaque" "Queue"="Geometry"}
+Properties{_Boya("Kaporta",Color)=(1,1,1,1) _Olcu("Tavan y, bel y, ön cam üst z, yarım en",Vector)=(1.4,1,.2,.9) _Goz("Gösterge yeri, ışığı",Vector)=(0,1,0,0) _Isik("Gösterge rengi",Color)=(1,.6,.3,1) _Acik("Üstü açık",Float)=0 _AynaVar("Ayna",Float)=0 _Px("Aracın yanal yeri",Float)=0 _Ayna("Ayna görüntüsü",2D)="black"{}}
+SubShader{Tags{"RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" "Queue"="Geometry"}
 Pass{Cull Off
-CGPROGRAM
+HLSLPROGRAM
 #pragma target 3.5
 #pragma vertex vert
 #pragma fragment frag
-#include "Ortak.cginc"
-float4 _Boya,_Olcu,_Goz,_Isik;float _Acik,_AynaVar,_Px;sampler2D _Ayna;
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+CBUFFER_START(UnityPerMaterial)
+float4 _Boya,_Olcu,_Goz,_Isik;float _Acik,_AynaVar,_Px;
+CBUFFER_END
+#include "Ortak.hlsl"
+TEXTURE2D(_Ayna);SAMPLER(sampler_Ayna);
 struct a{float4 vertex:POSITION;float3 normal:NORMAL;float4 color:COLOR;float2 uv:TEXCOORD0;};
 struct v2f{float4 pos:SV_POSITION;float4 c:TEXCOORD0;float3 p:TEXCOORD1;float3 n:TEXCOORD2;float3 g:TEXCOORD3;float2 uv:TEXCOORD4;};
-v2f vert(a v){v2f o;float3 w=mul(unity_ObjectToWorld,float4(v.vertex.xyz,1.)).xyz;o.pos=UnityWorldToClipPos(w);o.p=w;o.n=mul((float3x3)unity_ObjectToWorld,v.normal);o.g=w-_WorldSpaceCameraPos;o.c=float4(v.color.rgb,v.color.a*255.);o.uv=v.uv;return o;}
+v2f vert(a v){v2f o;float3 w=mul(unity_ObjectToWorld,float4(v.vertex.xyz,1.)).xyz;o.pos=TransformWorldToHClip(w);o.p=w;o.n=mul((float3x3)unity_ObjectToWorld,v.normal);o.g=w-_WorldSpaceCameraPos;o.c=float4(v.color.rgb,v.color.a*255.);o.uv=v.uv;return o;}
 // noktadan güneşe giden ışın ön camdan ya da yan camdan mı çıkıyor
 float pencereden(float3 p,float3 L){if(_Acik>.5)return 1.;float t=(_Olcu.x-p.y)/max(L.y,.05);float3 q=p+L*t;float on=smoothstep(-.03,.03,q.z-_Olcu.z);
  float s=L.x<0.?-1.:1.,ty=(_Olcu.w-p.x*s)/max(L.x*s,.001),y=p.y+L.y*ty;float yan=smoothstep(_Olcu.y,_Olcu.y+.03,y)*smoothstep(_Olcu.x-.03,_Olcu.x-.06,y)*step(0.,ty);return saturate(max(on,yan));}
 float4 frag(v2f i):SV_Target{
  int k=(int)(i.c.a/8.+.5);float3 vd=normalize(i.g),n=normalize(i.n);if(dot(n,vd)>0.)n=-n;
- if(k==8){if(_AynaVar>.5)return float4(tex2D(_Ayna,i.uv).rgb*.93,1.);return float4(skTon(skYansi(reflect(vd,n),2.)),1.);}
+ if(k==8){if(_AynaVar>.5)return float4(SAMPLE_TEXTURE2D(_Ayna,sampler_Ayna,i.uv).rgb*.93,1.);return float4(skTon(skYansi(reflect(vd,n),2.)),1.);}
  float3 d=(k==7?_Boya.rgb*i.c.rgb:i.c.rgb);d*=d;if(k==5)return float4(skTon(d*(.5+1.6*max(_SkGece,_SkTun))),1.);
  float v0=saturate(dot(-vd,n)),fr=pow(1.-v0,5.);float2 u=float2(i.p.x+i.p.y*.71,i.p.z-i.p.y*.71);
  float yk=0.,yl=5.,spk=.12,sg=14.;
@@ -34,4 +38,4 @@ float4 frag(v2f i):SV_Target{
  if(yk>.004)c=lerp(c,skYansi(reflect(vd,n),yl)*(dis?1.:ao*.55),saturate(yk));
  float3 h=normalize(L-vd);c+=gun*spk*pow(saturate(dot(n,h)),sg)*nl;
  return float4(skTon(c),1.);}
-ENDCG}}}
+ENDHLSL}}}

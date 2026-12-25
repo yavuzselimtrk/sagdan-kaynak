@@ -1,8 +1,12 @@
 // Yolun gerçek virajı ve eğimi köşe gölgelendiricide uygulanır; gökyüzü yansıması hesapla bulunur.
 #ifndef SK_ORTAK
 #define SK_ORTAK
-#include "UnityCG.cginc"
-float4 _SkN[31];float4 _SkZ[31];float _SisK;
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+// Uzaklık çarpanı yalnız _SisK özelliği olan malzemede vardır; gölgelendirici kendi SK_SISK değerini önceden tanımlar
+#ifndef SK_SISK
+#define SK_SISK 1.
+#endif
+float4 _SkN[31];float4 _SkZ[31];
 float _SkBas,_SkS,_SkT,_SkIslak,_SkKar,_SkGun,_SkPencere,_SkGece,_SkIslakIz,_SkHemiG,_SkGunesG,_SkYildiz;
 float4 _SkSisR,_SkSis,_SkGok,_SkYer,_SkGunesR,_SkGunesY,_SkA,_SkB,_SkC;
 // w: yol boyunca düz uzay (z ileri, x yanal). Sonuç: gerçek yol eğrisi üzerindeki yer
@@ -14,19 +18,27 @@ float3 skBuk(float3 w){
  float y=w.y+h0*a.z+h1*a.w+h2*b.z+h3*b.w+tasma*b.w;
  return float3(px+w.x*yn.y+tasma*yn.x,y,_SkBas+min(hd,0.)+pz-w.x*yn.x+tasma*yn.y);}
 // uzaklık pusu: yavaş artan hava perspektifi + sahne sonunda tam örtme
-float skSisK(float3 w){float d=-mul(UNITY_MATRIX_V,float4(w,1.)).z;d=max(d*(_SisK>0.?_SisK:1.),0.);float h=1.-exp(-d*_SkSis.z);return max(h,smoothstep(_SkSis.x,_SkSis.y,d));}
+float skSisK(float3 w){float d=-mul(UNITY_MATRIX_V,float4(w,1.)).z;d=max(d*SK_SISK,0.);float h=1.-exp(-d*_SkSis.z);return max(h,smoothstep(_SkSis.x,_SkSis.y,d));}
+// ince çizgi: piksele düşen genişlik (f) çizgiden büyükse çizgi incelmez, solar; uzakta titremez. x: çizgi ortasına uzaklık, y: yarı genişlik
+float skCizgi(float x,float y,float f){f=max(f,.008);return saturate((y-x)/f+.5)*min(1.,2.*y/f);}
 float hh(float2 p){p=frac(p*float2(.1031,.1030));p+=dot(p,p.yx+33.33);return frac((p.x+p.y)*p.x*37.);}
 float nn(float2 p){float2 i=floor(p),f=frac(p);f=f*f*(3.-2.*f);return lerp(lerp(hh(i),hh(i+float2(1,0)),f.x),lerp(hh(i+float2(0,1)),hh(i+float2(1,1)),f.x),f.y);}
 // ---- doğrusal ışık: renkler kareyle doğrusala çevrilir, sonuç film eğrisiyle ekrana iner ----
-UNITY_DECLARE_TEX2DARRAY(_SkYuzey);sampler2D _SkBulut;float4 _SkU,_SkBulutA;float _SkTun,_SkDeniz,_SkYanD;
-float3 skTon(float3 x){x=max(x,0.);x=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14);return sqrt(saturate(x));}
+TEXTURE2D_ARRAY(_SkYuzey);SAMPLER(sampler_SkYuzey);TEXTURE2D(_SkBulut);SAMPLER(sampler_SkBulut);
+float4 skYuzey(float3 u){return SAMPLE_TEXTURE2D_ARRAY(_SkYuzey,sampler_SkYuzey,u.xy,u.z);}
+float4 skYuzeyL(float3 u,float l){return SAMPLE_TEXTURE2D_ARRAY_LOD(_SkYuzey,sampler_SkYuzey,u.xy,u.z,l);}
+float4 _SkU,_SkBulutA;float _SkTun,_SkDeniz,_SkYanD;
+// _SkHdr: ışık parlaması açıkken 1. Beyazı aşan ışık (far, güneş yansıması, lamba) 1'in üstünde kalır ve yalnız o parlar
+float _SkHdr;
+float3 skTon(float3 x){x=max(x,0.);float3 f=min(max(x-3.,0.)*.22,2.)*_SkHdr;x=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14);return sqrt(saturate(x))+f;}
 #define SK_GUNES 2.15
 #define SK_ORTAM .62
 float3 skGunes(){return _SkGunesR.rgb*_SkGunesR.rgb*(_SkGunesG*SK_GUNES);}
-float3 skOrtam(float y){float3 a=_SkYer.rgb*_SkYer.rgb*.8,b=_SkGok.rgb*_SkGok.rgb;return lerp(a,b,y*.5+.5)*(_SkHemiG*SK_ORTAM);}
+// alt yarı: yerden seken güneş ışığı gölgede kalan yüzleri ısıtır
+float3 skOrtam(float y){float3 a=_SkYer.rgb*_SkYer.rgb*.8,b=_SkGok.rgb*_SkGok.rgb;b=lerp(dot(b,float3(.3,.59,.11)).xxx,b,.68);/* gölge masmavi kalmasın */return lerp(a,b,y*.5+.5)*(_SkHemiG*SK_ORTAM)+skGunes()*float3(.100,.090,.072)*(saturate(_SkGunesY.y)*(.5-.5*y));}
 // ekran renginde gök: ufuk parlak ve puslu, güneş yönü sıcak
 float3 skPus(float3 p){float y=saturate(p.y),s=saturate(dot(p,_SkGunesY.xyz)*.5+.5);float3 u=lerp(_SkU.rgb,_SkB.rgb,s*s);float3 k=lerp(u,_SkA.rgb,saturate(1.04-1.04*exp(-y*3.4)));float s2=s*s;s2*=s2;s2*=s2;return k+_SkC.rgb*(s2*.13+s2*s2*s2*.12)*(1.-k);}
-float4 skBulut(float3 p,float lod){float e=max(p.y,.001);float2 uv=float2(atan2(p.x,p.z)*.1591549,pow(asin(min(e,1.))*.6366198,.6));float4 t=tex2Dlod(_SkBulut,float4(uv,0.,lod));
+float4 skBulut(float3 p,float lod){float e=max(p.y,.001);float2 uv=float2(atan2(p.x,p.z)*.1591549,pow(asin(min(e,1.))*.6366198,.6));float4 t=SAMPLE_TEXTURE2D_LOD(_SkBulut,sampler_SkBulut,uv,lod);
  float l=dot(t.gba,_SkBulutA.xyz);l=1.-exp(-l*1.9);float3 golge=lerp(_SkA.rgb,_SkU.rgb,.55)*.74,isikli=lerp(_SkC.rgb,1.,.3)*lerp(1.,.42,_SkYildiz);float a=t.r*smoothstep(.045,.24,p.y);
  a=lerp(a,saturate(.72+.4*t.r),_SkBulutA.w*smoothstep(-.02,.2,p.y));return float4(lerp(golge,isikli,l*(1.-_SkBulutA.w*.55)),a);}
 float3 skGokR(float3 p){return skPus(p);}
