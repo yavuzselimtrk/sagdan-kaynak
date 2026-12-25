@@ -19,7 +19,7 @@ public class GorevTanim{public readonly string k,m;public readonly int[] n;publi
  public int para,xp,semt,hava,kamera,istasyon,yazi;public List<string> garaj=new(){"poyraz","sehir","emektar","naked"};public string arac="poyraz",renk="#c9262c",saat="sabah",mod="mesai",sonGorev="",neon="",plaka="34 SK 034",camYazi="MAŞALLAH";
  public List<string> parca=new();
  public List<Yukseltme> gel=new();public List<Gorev> gorev=new();public List<Rekor> rekor=new();public bool[] fx=new bool[9];
- public float ses=.7f,muzik=.5f;public int grafik=1,kontrol=0;/* grafik ayarları: bkz. Grafik.cs */public int[] ga;public int kareSinir=1,renkTon;public bool otoHiz=true;public float parlak=.5f,kontrast=.5f,canli=.5f,keskin=.5f,aci=.5f;public bool otoGaz,titresim=true,hasar=true,yavas=true,sarsinti=true,fps,duz/* güvenli görüntü: sahne doğrudan ekrana çizilir */;public List<TusYer> tuslar=new();public float tusSaydam=.95f;
+ public float ses=.7f,muzik=.5f;public int grafik=1,kontrol=0;/* grafik ayarları: bkz. Grafik.cs */public int[] ga;public int kareSinir=1,renkTon;public bool otoHiz=true;public float parlak=.5f,kontrast=.5f,canli=.5f,keskin=.5f,aci=.5f;public bool otoGaz,titresim=true,hasar=true,yavas=true,sarsinti=true,fps,duz/* güvenli görüntü: sahne doğrudan ekrana çizilir */,tani;public List<TusYer> tuslar=new();public float tusSaydam=.95f;
   // elmas, araç başına görünüm, günlük hediye ve teslim edilmiş gerçek satın almalar
  public int elmas=20,hediyeGun,hediyeSira;public string korna="";public List<Gorunum> gor=new();public List<string> islem=new();public List<Yakalanma> yakalanma=new();
  public static Kayit D;const string AD="sagdan-kaynak",YEDEK="sagdan-kaynak-yedek";
