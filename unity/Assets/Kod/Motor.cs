@@ -8,7 +8,7 @@ public partial class Oyun{
  void TrFail(string s){Pop(s);TR_=new Akro();Crash(12,null,P.vx>0?'R':'L');}
  Yatis yt;float salla;
  bool MotoYatis(float dt,bool gas,bool bo,bool air,float v_,float ac,float gr,float cap){float Lm=pv.lm,wet=Le(1,mu,.8f),lw=Cl((v_-2)/5,0,1);
-  yt.la=P.la;yt.lr=P.lr;yt.vx=P.vx;yt.Adim(dt,new Yatis.Girdi{st=K.dir!=0?K.dir:(K.right?1:0)-(K.left?1:0),v=v_,viraj=ac,cevik=gr*(1-.4f*TR_.hf),sinir=cap,lm=Lm,ag=pv.ag,sol=Mathf.Max(0,P.x-Yol.Sol(P.s)-pvw-.3f),sag=Mathf.Max(0,Yol.Sag(P.s)-pvw-.3f-P.x),tek=P.wh>.25f,hava=air});
+  yt.la=P.la;yt.lr=P.lr;yt.vx=P.vx;yt.Adim(dt,new Yatis.Girdi{st=K.dir!=0?K.dir:(K.right?1:0)-(K.left?1:0),v=v_,viraj=ac,cevik=gr*(1-.4f*TR_.hf),sinir=cap,lm=Lm,ag=pv.ag,sol=Mathf.Max(0,P.x-Yol.Sol(P.s)-pvw-.3f),sag=Mathf.Max(0,SagK(P.s)-pvw-.3f-P.x),tek=P.wh>.25f,hava=air});
   P.la=yt.la;P.lr=yt.lr;P.vx=yt.vx;P.ax=yt.ax;float al_=Mathf.Abs(P.la),aL=9.8f*Mathf.Tan(P.la)*(air?.1f:1);
   // arka kayarken motor burnunun gösterdiği yana da sürüklenir
   if(P.sl>.02f)P.vx+=(Mathf.Sin(-P.sy)*v_*.3f*P.sl-P.vx)*1.6f*P.sl*lw*dt;P.x+=P.vx*dt;mbr=1-.35f*al_/Lm;

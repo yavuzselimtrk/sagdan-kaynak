@@ -21,7 +21,7 @@ public partial class Oyun{
   ring=D_("halka",2);mus=D_("musteri");kapan=D_("kapan");for(int i=0;i<4;i++)ucgen[i]=D_("ucgen");for(int i=0;i<16;i++)levha[i]=D_("levha");
   heli=D_("heli").transform;pervane=Depo.Nesne("Pervane",Depo.Diger["pervane"],heli).transform;pervane.GetComponent<MeshRenderer>().localBounds=new Bounds(Vector3.zero,Vector3.one*40);projektor=D_("projektor",2);}
  bool Tun(float s)=>Yol.K(s)=="tunel";
- public void PutR(Rampa r,float a){r.s=a;for(int i=0;i<900&&!(Yol.Omuz(r.s-20)&&Yol.Omuz(r.s+30));i++)r.s+=40;}
+ public void PutR(Rampa r,float a){r.s=a;for(int i=0;i<900&&!(Yol.Omuz(r.s-20)&&Yol.Omuz(r.s+30)&&!VarisYakin(r.s));i++)r.s+=40;}
  bool RmpVar(float a,float b){foreach(var r in RMP)if(r.s>a&&r.s<b)return true;return false;}
  public void CopKapat(){COP.on=false;COP.Gor(false);ekipL(EKIP_N,true).enabled=ekipL(EKIP_N,false).enabled=false;}
  public void CopGo(){if(COP.on||st!=Durum.Oyun||mode=="yaris"||mode=="polis")return;Dress(COP,"polis");COP.on=true;COP.hit=COP.rot=COP.vx=0;COP.dead=false;COP.ln=1;COP.off=0;COP.lc=1;COP.s=P.s-70;COP.x=Yol.LN[1];COP.v=P.v+6;COP.vt=50;copT=26;copB=copSi=0;cr=0;Say("Polis peşinde! 26 saniye kaç, ya da dur.",3);}
@@ -44,15 +44,15 @@ public partial class Oyun{
  void Topla(float dt){foreach(var o in IT){if(Mathf.Abs(o.s-P.s)<2.6f&&Mathf.Abs(o.x-P.x)<pvw+.6f){if(o.k==2){P.hp=Mathf.Min(1,P.hp+.4f);AracKur(D.arac);Pop("Yol tamircisi","Araba toparlandı");}else if(o.k==1){cash+=80;Pop("Simit","+₺80");}else{P.bo=Mathf.Min(1,P.bo+.4f);Ev("cay");Pop("Demli çay","Turbo doldu");}Ses.Ding(660,880,1100);o.s=-99;}
    if(o.s<P.s-12){o.s=P.s+260+R()*420;o.x=R()<.16f&&Yol.Omuz(o.s)?8.4f:Yol.LN[Yol.Rast(o.s)];o.k=P.hp<.75f&&R()<.4f?2:R()<.5f?1:0;}}}
  /* ---------- emniyet şeridi ---------- */
- void PutArz(Arac a,float s){bool Uy(float x){if(!Yol.Omuz(x)||!Yol.Omuz(x-30)||RmpVar(x-90,x+100)||fareVar&&x>fare.s-80&&x<fare.s+95)return false;foreach(var q in ARZ)if(q!=a&&Mathf.Abs(q.s-x)<=120)return false;return true;}int n=0;while(!Uy(s)&&n++<800)s+=45;Dress(a,Sec(new[]{"sedan","hatch","ticari","pikap","modern","kamyon"}));a.s=s;a.x=8.75f;a.off=0;a.ln=3;a.hit=a.vx=a.v=a.vt=a.rv=0;a.dead=false;a.rot=(R()-.5f)*.1f;a.pd=s-P.s;a.ps=0;a.lc=99;a.tow=0;a.ch=null;a.dk=a.sv=0;}
+ void PutArz(Arac a,float s){bool Uy(float x){if(!Yol.Omuz(x)||!Yol.Omuz(x-30)||RmpVar(x-90,x+100)||fareVar&&x>fare.s-80&&x<fare.s+95||VarisYakin(x))return false;foreach(var q in ARZ)if(q!=a&&Mathf.Abs(q.s-x)<=120)return false;return true;}int n=0;while(!Uy(s)&&n++<800)s+=45;Dress(a,Sec(new[]{"sedan","hatch","ticari","pikap","modern","kamyon"}));a.s=s;a.x=8.75f;a.off=0;a.ln=3;a.hit=a.vx=a.v=a.vt=a.rv=0;a.dead=false;a.rot=(R()-.5f)*.1f;a.pd=s-P.s;a.ps=0;a.lc=99;a.tow=0;a.ch=null;a.dk=a.sv=0;}
  void YolSifirla(){foreach(var r in RMP)r.s=-999;for(int i=0;i<4;i++){ARZ[i].s=-999;PutArz(ARZ[i],P.s+260+i*230+R()*90);}}
- public bool EmOK()=>P.y>.05f||RmpVar(P.s-25,P.s+150)||fareVar&&mode=="yolcu"&&Mathf.Abs(fare.s-P.s)<170||P.v<8;public bool OnEm()=>P.x>7&&Yol.Omuz(P.s)&&!EmOK();
+ public bool EmOK()=>P.y>.05f||RmpVar(P.s-25,P.s+150)||fareVar&&mode=="yolcu"&&Mathf.Abs(fare.s-P.s)<170||VarisYakin(P.s)||P.v<8;public bool OnEm()=>P.x>7&&Yol.Omuz(P.s)&&!EmOK();
  void TickRoad(float dt){foreach(var a in ARZ)if(a.s<P.s-58){float m=P.s+420;foreach(var q in ARZ)m=Mathf.Max(m,q.s);PutArz(a,m+150+R()*200);}
   if(OnEm()){float o=em;em+=dt;if(o<.7f&&em>=.7f){Say("Emniyet şeridindesin, çık! Puan yazmıyor.",1.6f);Ses.Ding(300);}if(em>2.2f&&mode!="polis"){em=.9f;emn++;int f=100*Mathf.Min(3,emn);cash-=f;Pop("Emniyet şeridi cezası","−₺"+F(f));Ses.Ding(300,220);ui.Flas(.5f);if(emn%3==2&&FX(polisF))CopGo();}}else em=Mathf.Max(0,em-dt*1.4f);}
  /* ---------- mod kuralları ---------- */
  void ModTick(float dt){if(cd>0)return;if(mode=="polis"){TickPol(dt);return;}if(mode=="kaos"){time-=dt;P.bo=Mathf.Min(1,P.bo+dt*.07f);if(time<=0){time=0;Over("Süre doldu",hur+" çarpışmadan hurdacı bayram etti.");}}
   else if(mode=="bomba"){float v=P.v*3.6f;lim=Mathf.Min(140,80+Mathf.Floor(km/1000)*5);if(!arm&&v>90){arm=true;Pop("Bomba kuruldu",lim+" altına düşme");Ses.Ding(880,880);}if(arm){if(v<lim){float o=bomb;bomb+=dt;if((int)(o*4)!=(int)(bomb*4))Ses.Ding(1200);}else bomb=Mathf.Max(0,bomb-dt*1.5f);sc+=dt*25;if(bomb>3){P.hp=.0001f;bool f=D.fx[olmez];D.fx[olmez]=false;for(int i=0;i<14;i++)Puff(P.x+(R()-.5f)*3,1+R()*2,P.s+(R()-.5f)*4,i%2>0?C_alev:C_kara,(R()-.5f)*2,3,0,1.4f,.7f,5);Ses.Gurultu(1,200,1.4f);Crash(30,null);D.fx[olmez]=f;}}}
-  else if(mode=="yolcu")TickFare(dt);}
+  else if(mode=="yolcu")TickFare(dt);else if(mode=="mesai")MesaiTick(dt);}
  static readonly string[] YOLC={"Köprü ne kadar sürer usta?","Şuradan sağdan gitsen?","Memleket nere kaptan?","Klimayı açar mısın?","Geçen hafta 200 lira tutmuştu burası."};
  void TickFare(float dt){time-=dt;if(!fareVar)NewFare();var f=fare;float d=f.s-P.s;if(time<=0){time=0;ab=false;Over("Vardiya bitti",tas+" yolcu taşıdın.");return;}
   bool right=P.x>4.3f;float stop=P.v*P.v/(2*P.br*Le(1,mu,.85f))+5;for(int i=0;i<2;i++){float q=i==0?260:120;int b=1<<i;if(d<q&&(f.ms&b)==0){f.ms|=b;Say(i==0?f.ph?"Durak yaklaşıyor, sağ şeride geç":"Yolcu ileride, sağ şeride geç":right?"Yavaşla":"Sağa yanaş!",1.8f);Ses.Ding(i==0?660:880);}}
@@ -84,7 +84,7 @@ public partial class Oyun{
  /* ---------- mod nesnelerinin görünüşü ---------- */
  void ModGor(float dt){bool oy=st!=Durum.Menu;float tt=t;foreach(var r in RMP){float d=r.s-P.s;if(!oy)r.s=-999;r.m.enabled=oy&&d>-20&&d<480;r.m.transform.localPosition=new Vector3(8.35f,0,d);}
   ring.enabled=mus.enabled=false;if(mode=="yolcu"&&oy&&fareVar){var f=fare;float d=f.s-P.s;if(d<480&&d>-100){ring.enabled=true;ring.transform.localPosition=new Vector3(8,0,d);ring.transform.localScale=Vector3.one*(1+Mathf.Sin(tt*5)*.05f);if(!f.ph){mus.enabled=true;float q=f.w>0?Le(d,0,M1(f.w/f.need)):d;mus.transform.localPosition=new Vector3(9.5f,f.w>0?Mathf.Abs(Mathf.Sin(tt*14))*.12f:0,q);mus.transform.localRotation=Depo.Z(Mathf.Sin(tt*(f.w>0?14:8))*.07f);}}}
-  bool bl=(int)(tt*6)%2>0;ekipL(EKIP_N,true).enabled=COP.on&&bl;ekipL(EKIP_N,false).enabled=COP.on&&!bl;
+  VarisGor();bool bl=(int)(tt*6)%2>0;ekipL(EKIP_N,true).enabled=COP.on&&bl;ekipL(EKIP_N,false).enabled=COP.on&&!bl;
   if(mode=="polis"){bool on=mode=="polis"&&oy;for(int i=0;i<EKIP_N;i++){var u=POL[i];bool c=((int)(tt*6)+i)%2>0,v=u.on&&!u.ku&&u.mr.enabled&&pz.lv>0&&u.bek!=1&&Mathf.Abs(u.s-P.s)<150;ekipL(i,true).enabled=v&&c;ekipL(i,false).enabled=v&&!c;}
    kapan.enabled=on&&spkOn;kapan.transform.localPosition=new Vector3(spkX,0,spkS-P.s);bool hv=on&&pz.heli&&!Tun(P.s),yat=Screen.width>Screen.height;helY=Le(helY,hv?yat?10:13:34,M1(dt*.9f));bool g=on&&helY<33;heli.GetComponent<MeshRenderer>().enabled=pervane.GetComponent<MeshRenderer>().enabled=g;projektor.enabled=hv&&helY<20;
    if(g){/* yatay ekranda ortadaki yıldız kutusunun arkasında kalmasın */helX=Le(helX,yat?P.x+9.5f+Mathf.Sin(tt*.6f)*1.5f:P.x*.6f+Mathf.Sin(tt*.6f)*5,M1(dt*1.5f));heli.localPosition=new Vector3(helX,helY,34-Mathf.Sin(tt*.43f)*5);heli.localRotation=Depo.X(.14f)*Depo.Y(Mathf.Sin(tt*.3f)*.25f)*Depo.Z((P.x-helX)*-.03f);pervane.localRotation=Depo.Y(Time.time*34);projektor.transform.localPosition=new Vector3(P.x+Mathf.Sin(tt*1.1f)*1.3f,.02f,5-Mathf.Sin(tt*.8f)*2.5f);}}

@@ -70,7 +70,7 @@ public static class Harita{
  /// <summary>Noktanın yol kotuna göre zemin yüksekliği.</summary>
  public static float Yer(double s,float x){double q=s/10;int i=(int)Math.Floor(q);return Mathf.Lerp(YerI(i,x),YerI(i+1,x),(float)(q-i));}
  public static float YerI(int i,float x){int t=TurI(i);if(t==0){float l=SolKen(i),g=sag[M(i)]+.7f;if(x>l&&x<g)return 0;if(x<l){float px=l,ph=0;for(int k=4;k>=0;k--){if(XT[k]>l-4)continue;float h=Yuk(i,k);if(x>=XT[k])return Mathf.Lerp(h,ph,(x-XT[k])/(px-XT[k]));px=XT[k];ph=h;}return ph;}
-   {float px=g,ph=0;for(int k=5;k<10;k++){if(XT[k]<g+4)continue;float h=Yuk(i,k);if(x<=XT[k])return Mathf.Lerp(ph,h,(x-px)/(XT[k]-px));px=XT[k];ph=h;}return ph;}}
+   {float px=g,ph=Varis.Duz(i,g,0);for(int k=5;k<10;k++){if(XT[k]<g+4)continue;float h=Varis.Duz(i,XT[k],Yuk(i,k));if(x<=XT[k])return Mathf.Lerp(ph,h,(x-px)/(XT[k]-px));px=XT[k];ph=h;}return ph;}}
   if(x<=-180)return Yuk(i,0);for(int k=0;k<9;k++)if(x<=XT[k+1])return Mathf.Lerp(Yuk(i,k),Yuk(i,k+1),(x-XT[k])/(XT[k+1]-XT[k]));return Yuk(i,9);}
  /// <summary>Emniyet şeridi bu noktada tam genişlikte mi?</summary>
  public static bool Omuz(double s){for(int j=-6;j<=6;j++){int i=M(Orn(s)+j);if(sag[i]<9.8f||(bay[i]&2)!=0&&j is>-3 and <3)return false;}return true;}

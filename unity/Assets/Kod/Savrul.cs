@@ -47,7 +47,7 @@ public partial class Oyun{
   if(el&&P.v<=4&&!kayar)P.v=Mathf.Max(0,Mathf.Min(P.v,eskiV)-7*dt);
   if(!kayar&&!air&&P.v>4&&(el||Mathf.Abs(P.sy)>.22f&&P.sl>.3f))KaymaBasla();if(!kayar)return false;
   ky.vx=P.vx;ky.v=eskiV;if(air){ky.psi+=ky.r*dt;P.sy=-ky.psi;P.v=eskiV;P.x+=P.vx*dt;return true;}
-  float l=Mathf.Max(1.05f,pv.wz*pvk);ky.Adim(dt,new Kayma.Girdi{st=P.st,el=el,motor=el?0:motor,fren=fren,mu=Cl(P.g,.7f,1.45f)*.95f*mu,dingil=l,ceviklik=Cl(1.9f/l,1,1.6f),yardim=.86f+.012f*P.el,sol=P.x-Yol.Sol(P.s)-yEn,sag=Yol.Sag(P.s)-yEn-P.x});
+  float l=Mathf.Max(1.05f,pv.wz*pvk);ky.Adim(dt,new Kayma.Girdi{st=P.st,el=el,motor=el?0:motor,fren=fren,mu=Cl(P.g,.7f,1.45f)*.95f*mu,dingil=l,ceviklik=Cl(1.9f/l,1,1.6f),yardim=.86f+.012f*P.el,sol=P.x-Yol.Sol(P.s)-yEn,sag=SagK(P.s)-yEn-P.x});
   P.vx=ky.vx;P.v=ky.v;P.sy=-ky.psi;P.yaw=0;P.ax=Le(P.ax,ky.yan,M1(dt*18));P.x+=(P.vx-ac*.27f*(1+1.7f*us))*dt;if(motor>0&&!el&&ky.arka>.6f)P.rp=Le(P.rp,Mathf.Max(P.rp,.84f),M1(dt*8));
   float b=Mathf.Abs(ky.Aci);kySure+=dt;kyDur=!el&&b<.075f&&Mathf.Abs(ky.r)<.3f?kyDur+dt:0;if(kyDur>.06f||P.v<2.2f&&!el)KaymaBitir();return true;}
  /// <summary>Teker yerleri kayan gövdeyle birlikte döner: yan sağa, boy ileri.</summary>
