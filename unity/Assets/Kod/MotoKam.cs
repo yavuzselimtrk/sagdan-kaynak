@@ -8,9 +8,9 @@ public partial class Oyun{
   tr.position=new Vector3(mkX+jx,Le(p.y,h*(pvk>1?1.35f:1)+P.y*.9f,M1(kd*(P.y>0?7:4)))+jy,Le(p.z,-(z+P.v*.018f),M1(kd*4)));
   // bakış motora az döner: şerit değişince görüntü sağa sola savrulmaz, motor ekranda hafifçe kayar
   tr.LookAt(new Vector3(mkX+(P.x-mkX)*.35f+jx+Cl(Yol.X(38)*.21f,-1.6f,1.6f),(yakin?1.35f:1.5f)+P.y*.75f,9));}
- /// <summary>Sürücü gözü: baş, gövdenin yatışına yarı yarıya katılır ve dik kalmaya çalışır.</summary>
- void MotoGoz(Transform tr,Vector3 goz,Vector3 sar,Quaternion bak,bool nar,bool otur,float dt){if(otur){kafaY=P.ln;kafaH=0;}else if(dt>0)kafaY=Mathf.SmoothDamp(kafaY,P.ln,ref kafaH,.12f,99,dt);
-  var v=Depo.Z(kafaY*.6f-P.ln)*(plB.localPosition+plB.localRotation*goz);tr.position=pl.TransformPoint(v)+sar;
+ /// <summary>Sürücü gözü: baş gövdeyle birlikte kayar (gidon kadrajda kalır), bakış ise dik durur.</summary>
+ void MotoGoz(Transform tr,Vector3 goz,Vector3 sar,Quaternion bak,bool nar,bool otur,float dt){if(otur){kafaY=P.ln;kafaH=0;}else if(dt>0)kafaY=Mathf.SmoothDamp(kafaY,P.ln,ref kafaH,.08f,99,dt);
+  var v=Depo.Z(kafaY*.88f-P.ln)*(plB.localPosition+plB.localRotation*goz);tr.position=pl.TransformPoint(v)+sar;
   tr.rotation=Depo.Y(P.yaw*.45f)*bak*Depo.Z(Cl(kafaY*.14f,-.09f,.09f))*Depo.X(Cl(P.wh*.45f+(P.y>.05f?P.pi*.5f:0),-.5f,.5f)-(nar?.30f:.27f));}
 }
 }
