@@ -29,6 +29,7 @@ public static class Montaj{
   new("tv","Tavan",false,false,S("","Boş"),S("bagaj","Port bagaj",700),S("kutu","Tavan kutusu",1900),S("bavul","Memleket yükü",1600),S("led","LED bar",2400)),
   new("eg","Egzoz",false,false,S("","Fabrika çıkışı"),S("1","Çift çıkış",1400),S("2","Dört çıkış",3000),S("3","Geniş varil",2200),S("4","Yanık titanyum",0,25)),
   new("serit","Yarış şeridi",false,true,S("","Yok"),S("#f5f5f2","Beyaz",900),S("#15171c","Siyah",900),S("#e0262d","Kırmızı",900),S("#0a4fa3","Lacivert",900),S("#ffc800","Sarı",900)),
+  new("kask","Kask ve mont",true,true,S("","Motorla aynı"),S("#f4f4f1","Beyaz",900),S("#17191d","Siyah",900),S("#c9262c","Kırmızı",900),S("#1f5fd0","Mavi",900),S("#ffc61a","Sarı",900),S("#e97e2e","Turuncu",900),S("#2fae5a","Yeşil",900),S("#d9a441","Altın",2000),S("#ff2f9a","Neon pembe",0,15)),
   new("neon","Alt neon",true,true,S("","Yok"),S("#1f8bff","Mavi",1800),S("#ff2f9a","Pembe",1800),S("#23d36b","Yeşil",1800),S("#a24bff","Mor",1800),S("#ff7a1a","Turuncu",1800),S("gok","Gökkuşağı",0,35)),
   new("far","LED far",false,true,S("","Beyaz"),S("#58c8ff","Buz mavisi",1500),S("#ffd040","Amber",1500),S("#5cff8a","Yeşil",2000),S("#ff3040","Kırmızı",2500)),
   new("film","Cam filmi",false,true,S("","Standart"),S("#07090c","Zifiri",1000),S("#173a63","Mavi",1200),S("#5a4413","Bronz",1200),S("#4a1440","Mor",0,10)),
@@ -41,9 +42,13 @@ public static class Montaj{
  static string Anahtar(string yuva,string v)=>(yuva=="renk"?"col":yuva)+":"+v;// eski kayıtlardaki "col:" boyaları geçerli kalsın
  public static bool Var(string yuva,string v){var s=Sec(yuva,v);return s==null||s.para==0&&s.elmas==0||Kayit.D.parca.Contains(Anahtar(yuva,v));}
  public static void Ekle(string yuva,string v){if(!Var(yuva,v))Kayit.D.parca.Add(Anahtar(yuva,v));}
+ /// <summary>Sürücünün kaskı boyanabilir mi: boyalı yüzeyler alfa 255 ile gelir.</summary>
+ static bool KaskVar(AracModel m)=>m.moto&&m.surucuH!=null&&Array.Exists(m.surucuH.c,c=>c.a==255);
+ /// <summary>Kaskın ve montun boyalı yerlerinin rengi; seçilmemişse motorla aynı.</summary>
+ public static Color KaskRenk(AracBilgi b,Gorunum g){string r=g.Al("kask");return r==""?Renk(b,g):Oyun.Hex(r);}
  /// <summary>Bu araca takılabilen yuvalar.</summary>
  static readonly Dictionary<string,bool> tavanli=new();static bool TavanVar(AracModel m){if(!tavanli.TryGetValue(m.ad,out bool v))tavanli[m.ad]=v=Tavan(m,Yz(m),out _,out _,out _);return v;}
- public static List<Yuva> Uygun(AracBilgi b){var l=new List<Yuva>();var m=Depo.Oyuncu[b.k];foreach(var y in Katalog){if(b.ev&&(y.k is"eg"or"alev")||b.Moto&&!y.moto||b.sabit&&(y.k is"renk"or"cila"or"serit"or"kap"or"dov"or"dovr"or"cik")||m.L>9&&(y.k is"jant"or"kal"or"sp"or"kit"or"eg")||y.k=="kaput"&&!KaputVar(m)||m.kasa&&y.k=="sp"||y.k=="tv"&&(b.k=="kabrio"||!TavanVar(m)))continue;l.Add(y);}return l;}
+ public static List<Yuva> Uygun(AracBilgi b){var l=new List<Yuva>();var m=Depo.Oyuncu[b.k];foreach(var y in Katalog){if(b.ev&&(y.k is"eg"or"alev")||b.Moto&&!y.moto||y.k=="kask"&&!KaskVar(m)||b.sabit&&(y.k is"renk"or"cila"or"serit"or"kap"or"dov"or"dovr"or"cik")||m.L>9&&(y.k is"jant"or"kal"or"sp"or"kit"or"eg")||y.k=="kaput"&&!KaputVar(m)||m.kasa&&y.k=="sp"||y.k=="tv"&&(b.k=="kabrio"||!TavanVar(m)))continue;l.Add(y);}return l;}
  /* ---------- yüzey ölçümü ---------- */
  class Yuzey{readonly List<Vector3> t=new();readonly List<byte> mal=new();const float DIL=.1f;readonly List<int>[] dilim;readonly List<int> hep=new();readonly float zmin=1e9f;// üçgenler boyuna dilimlere ayrılır
   public Yuzey(AracModel m){for(int i=0;i<m.par.Length;i++){string a=m.parAd[i];if(a.StartsWith("w")||a is"mL"or"mR"or"sp"or"rack"or"eg0"or"kf"or"kr"or"kL"or"kR")continue;var h=m.par[i];for(int k=0;k<h.op.Length;k++){t.Add(h.p[h.op[k]]);if(k%3==0)mal.Add((byte)(h.n[h.op[k]]>>24));}}
@@ -149,7 +154,7 @@ public static class Montaj{
  static bool Metal(Color32 c)=>c.a==0&&Mathf.Max(c.r,Mathf.Max(c.g,c.b))>105&&Mathf.Max(c.r,Mathf.Max(c.g,c.b))-Mathf.Min(c.r,Mathf.Min(c.g,c.b))<40;
  static HamMesh JantBoya(HamMesh h,string renk){var k=h.Kopya();Color32 c=Oyun.Hex(renk);for(int i=0;i<k.c.Length;i++)if(k.n[i]>>24==0&&Metal(k.c[i])){float t=Mathf.Max(k.c[i].r,k.c[i].b)/200f;k.c[i]=new Color32((byte)Mathf.Min(255,c.r*t),(byte)Mathf.Min(255,c.g*t),(byte)Mathf.Min(255,c.b*t),100);}return k;}
  /// <summary>Seçimler uygulanmış model. Taban model değişmez; sonuç kullanılmayınca Birak çağrılmalı.</summary>
- public static AracModel Kur(string k,Gorunum g){var b=Depo.Oyuncu[k];bool ozel=false;foreach(var y in Katalog)if(y.k is not("renk"or"cila"or"neon"or"film"or"kap"or"dov"or"dovr"or"cik"or"duman"or"alev"or"iz")&&g.Al(y.k)!="")ozel=true;if(!ozel)return b;
+ public static AracModel Kur(string k,Gorunum g){var b=Depo.Oyuncu[k];bool ozel=false;foreach(var y in Katalog)if(y.k is not("renk"or"cila"or"neon"or"film"or"kap"or"dov"or"dovr"or"cik"or"duman"or"alev"or"iz"or"kask")&&g.Al(y.k)!="")ozel=true;if(!ozel)return b;
   var m=b.Esle();var yz=Yz(b);string v;m.ozel=true;
   if(!b.moto){if((v=g.Al("sp"))!=""&&!b.kasa){Cikar(m,"sp");Tak(m,"sp",Kanat(b,yz,v));}if((v=g.Al("kit"))!=""){foreach(var e in new[]{"kf","kr","kL","kR"})Cikar(m,e);Tak(m,"kit",Kit(b,yz,v,g.Al("eg")!=""));}if((v=g.Al("kaput"))!=""&&b.Par("hood")>=0){if(v=="3"){int i=m.Par("hood");var h=m.par[i].Kopya();var sb=Sabit(b);for(int q=0;q<h.c.Length;q++)if(h.c[q].a==255||sb is Color32 t&&h.c[q].r==t.r&&h.c[q].g==t.g&&h.c[q].b==t.b)h.c[q]=KARBON;m.par[i]=h;}else Tak(m,"kaput",KaputEk(b,yz,v));}
    if((v=g.Al("tv"))!=""){if(m.Par("rack")>=0)Cikar(m,"rack");Tak(m,"rack",TavanEk(b,yz,v));}if((v=g.Al("eg"))!=""&&b.L<9&&!AracBilgi.Bul(k).ev){Cikar(m,"eg0");Tak(m,"eg",EgzozEk(b,yz,v));}if((v=g.Al("serit"))!="")Tak(m,"serit",Serit(b,yz,v));
